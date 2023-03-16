@@ -1,0 +1,124 @@
+.home-categories-sections{
+    .home-category-section{
+        margin-bottom: 15px;
+        .home-cat-header{
+            @include home_block_name();
+        }
+        .home-cat-body{
+            .post-item{
+                a{
+                    color: $prussian-blue;
+                    &:hover , &:focus{
+                        color: $tennessee-orange;
+                        text-decoration: none;
+                    }
+                    .post-thumbnail{
+                        img{
+                            width: 100%;
+                            border-radius: 10px;
+                            box-shadow: $shadow_color 2.4px 2.4px 3.2px;
+                        }
+                    }
+                }
+                .post-title{
+                    margin-top: 10px;
+                    margin-bottom: 8px;
+                    font-family: $tajawal-medium;
+                    font-size: 16px;
+                    @include shave(2);
+                }
+                .post-date{
+                    color: $maximum-yellow;
+                    font-size: 13px;
+                    font-family: $tajawal-medium;
+                    &::before{
+                        content: "\f017";
+                        font-size: 13px;
+                        color: $maximum-yellow;
+                        font-family: $fontawesome-regular;
+                        margin-left: 5px;
+                    }
+                }
+            }
+        }
+    }
+    .home-category-section-vertical{
+        margin-bottom: 20px;
+        .home-cat-header-vertical{
+            @include home_block_name();
+        }
+        
+        .post-item-vertical{
+            margin: 10px 0;
+            a{
+                color: $prussian-blue;
+                &:hover , &:focus{
+                    text-decoration: none;
+                    color: $tennessee-orange;
+                }
+            }
+            .post-item-wrapper{
+                @include flex();
+                @include flex-wrap(nowrap);
+                @include align-items(center);
+                .post-thumbnail{
+                    width: 40%;
+                    img{
+                        width: 100%;
+                        max-height: 90px;
+                        border-radius: 10px;
+                        box-shadow: $shadow_color 2.4px 2.4px 3.2px;
+                    }
+                }
+                .post-item-body{
+                    width: 55%;
+                    margin-right: 5%;
+                    .post-title{
+                        @include shave(3);
+                        font-size: 15px;
+                        font-family: $tajawal-medium;
+                        
+                    }
+                }
+            }
+        }
+        .post-date{
+            margin-top: 10px;
+            color: $maximum-yellow;
+            font-size: 13px;
+            font-family: $tajawal-medium;
+            &::before{
+                content: "\f017";
+                font-size: 13px;
+                color: $maximum-yellow;
+                font-family: $fontawesome-regular;
+                margin-left: 5px;
+            }
+        }
+        
+    }
+    
+    .show-more{
+        margin: 10px  0;
+        font-size: 15px;
+        font-family: $tajawal-medium;
+        a{
+            color: $tennessee-orange;
+            display: flex;
+            flex-direction: row;
+            justify-content: flex-end;
+            align-items: center;
+            &:hover , &:focus{
+                color: $tennessee-orange;
+                text-decoration: none;
+            }
+            &::after{
+                content: '\f0a8';
+                font-family: $fontawesome-solid;
+                color: $tennessee-orange;
+                font-size: 20px;
+                margin-right: 8px;
+            }
+        }
+    }
+}

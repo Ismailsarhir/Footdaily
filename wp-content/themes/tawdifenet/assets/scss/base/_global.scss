@@ -1,0 +1,17 @@
+body{
+    background-color: $alabaster;
+    &.remove-scroll{
+        overflow: hidden;
+    }
+    .black-shadow{
+        &.active{
+            position: absolute;
+            top:  0;
+            left:  0;
+            right: 0;
+            height: 5000vh;
+            background-color: rgba($color: $shadow_color, $alpha: .5);
+            z-index: 9;
+        }
+    }
+}

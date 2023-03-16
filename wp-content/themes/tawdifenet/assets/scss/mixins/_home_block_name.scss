@@ -1,0 +1,17 @@
+@mixin home_block_name() {
+    font-size: 35px;
+    font-family: $tajawal-bold;
+    text-align: center;
+    color: $prussian-blue;
+    margin-bottom: 20px;
+    position: relative;
+
+    .h-line {
+        width: 10%;
+        height: 10px;
+        display: inline-block;
+        background-color: $maximum-yellow;
+        border-radius: 5px;
+        margin: 0 5px;
+    }
+}

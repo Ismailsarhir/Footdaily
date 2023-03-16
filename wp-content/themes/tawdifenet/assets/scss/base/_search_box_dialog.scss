@@ -1,0 +1,74 @@
+.search-box-dialog{
+    position: absolute;
+    top: -100vh;
+    height: auto;
+    background-color: $wheat-color;
+    border-radius: 10px;
+    left: 10%;
+    width: 80%;
+    z-index: 99;
+    padding: 20px;
+    padding-top: 0;
+    box-shadow: rgba($shadow_color , .5 ) 0px 5px 15px;
+    transition: all .5s;
+    &.active{
+        top: 100px;
+    }
+    .search-box-header{
+        display: flex;
+        flex-wrap: nowrap;
+        justify-content: space-between;
+        border-bottom: 2px solid rgba($shadow_color , .3 );
+        .search-box-title{
+            font-size: 18px;
+            font-family: $tajawal-bold;
+            color:  $prussian-blue;
+            padding-bottom: 3px;
+        }
+        button{
+            position: absolute;
+            top: 8px;
+            left: 10px;
+            
+        }
+    }
+    .search-box-body{
+        input{
+            width: 100%;
+            height:  40px;
+            background-color:rgba($shadow_color , .3 );
+            border: none;
+            border-radius: 15px;
+            margin: 15px 0;
+            padding: 0 15px;
+            color: rgba($white-color , .8 );
+            font-size: 12px;
+            font-family:$tajawal-medium;
+            &::placeholder{
+                color: rgba($white-color , .8 );
+            }
+            &:-ms-input-placeholder{
+                color: rgba($white-color , .8 );
+            }
+            &:hover , &:focus{
+                outline: none;
+                border: none;
+            }
+        }
+    }
+    .search-box-footer{
+        button{
+            float: left;
+            border-radius: 10px;
+            background-color: $tennessee-orange;
+            border-color:  $tennessee-orange;
+            font-family: $tajawal-medium;
+            &:hover , &:focus{
+                outline: none;
+            }
+            box-shadow: $shadow_color 0px 3px 3px;
+        }
+    }
+    
+    
+}
