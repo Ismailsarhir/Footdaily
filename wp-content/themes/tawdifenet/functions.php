@@ -1,5 +1,7 @@
 <?php
 
+require( 'include/functions/shortcodes.php');
+
 require_once('include/classes/posts_custom_fields.php');
 new Posts_custom_fields();
 
@@ -33,6 +35,10 @@ function enqueue_theme_styles()
     wp_enqueue_style('home_css', $style_path . "/assets/stylesheets/home.css");
   }elseif(is_single()){
     wp_enqueue_style('single_css', $style_path . "/assets/stylesheets/single.css");
+  }elseif(is_archive()){
+    wp_enqueue_style('archive_css', $style_path . "/assets/stylesheets/archive.css");
+  }elseif(is_search()){
+    wp_enqueue_style('search_css', $style_path . "/assets/stylesheets/search.css");
   }
 }
 
@@ -50,6 +56,13 @@ function core_enqueue_css_js(): void
   wp_enqueue_style('slick_css', $style_path . '/assets/global-css/slick.css', array(), CACHE_VERSION_CDN);
   wp_enqueue_script('core_main_js', $style_path . '/assets/javascripts/main.js', array('jquery'), CACHE_VERSION_CDN, true);
 }
+
+add_action( 'admin_enqueue_scripts', 'my_admin_scripts' );
+function my_admin_scripts() {
+  $style_path = get_template_directory_uri();
+  wp_enqueue_script('admin_js', $style_path . '/assets/javascripts/admin.js', array('jquery'), CACHE_VERSION_CDN, true);
+}
+
 
 function get_cache_version_cdn()
 {
@@ -87,7 +100,7 @@ function add_home_categories_sections()
   $categories = get_categories($args);
   $index = 0;
   if (!empty($categories)) {
-    $html .= '<div class="home-categories-sections col-xs-12 col-sm-12 col-md-8 col-lg-8 pull-right">';
+    $html .= '<div class="page-content home-categories-sections col-xs-12 col-sm-12 col-md-8 col-lg-8 pull-right">';
     foreach ($categories as $categorie) {
       $index++;
       $args = array(
@@ -288,8 +301,126 @@ function change_template_nav_menu($path)
   return $path;
 }
 
-add_action('before_page_content', 'add_header_pub_in_single');
+add_action('page_breadcrumbs', 'add_page_breadcrumbs');
 
-function add_header_pub_in_single(){
-  
+function add_page_breadcrumbs(){
+  get_breadcrumb();
 }
+
+
+function get_breadcrumb(){
+  global $post ;
+  $breadcrumb = array();
+  $breadcrumb_items = array();
+  $home_url = home_url();
+  if(!empty($home_url)){
+    $breadcrumb_items[] = array(
+      "الرئيسية",
+      $home_url
+    );
+  }
+
+  $breadcrumb[] = '<li class="" itemprop="itemListElement" itemscope itemtype="http://schema.org/ListItem">
+  <a href="'. home_url() .'" itemprop="item"><span itemprop="name">الرئيسية</span></a>
+  <meta itemprop="position" content="CNT_COUNT" /></li>';
+
+
+  $current_post_id = get_the_ID();
+  $current_post_permalink = get_permalink( $current_post_id );
+  $page_url = rawurldecode($current_post_permalink);
+  $link_current_page = str_replace(get_site_url().'/', '', $page_url);
+	$link_current_page = explode('/', $link_current_page);
+
+  for ($i=0; $i<count($link_current_page)-1; $i++) {
+    $link_part = $link_current_page[$i];
+    $cat_object = get_category_by_slug($link_part);
+    if (is_object($cat_object)) {
+      $cat_id = $cat_object->term_id;
+      $breadcrumb[]= '<li class="'. (($cat_object->parent== 0)? "parent":"") .'" itemprop="itemListElement" itemscope itemtype="http://schema.org/ListItem">
+      <a href="'. get_category_link($cat_id) .'" itemprop="item"><span itemprop="name">'.get_cat_name($cat_id).'</span></a>
+      <meta itemprop="position" content="CNT_COUNT" /></li>';
+    }
+  }	
+  echo '<div id="breadcrumbs" class="breadcrumbs" ><ul class="breadcrumbs-list list-inline" >'. implode('<span class="separator">></span>' , $breadcrumb ).'</ul></div>';
+}
+
+add_action('before_page_content', 'add_masthead_pub');
+function add_masthead_pub(){
+  echo '<div class="dfp_placeholder masthead_pub" style="max-width:1000px; min-height:300px;margin:15px auto;"></div>';
+}
+
+
+add_action('after_post_content','add_in_same_category_block');
+
+function add_in_same_category_block(){
+  $html = "";
+  $projects_template = apply_filters('in_same_category_template', 'include/templates/in_same_category_block.php');
+  ob_start();
+  include(locate_template($projects_template));
+	$html = ob_get_clean();
+  echo $html;
+}
+
+
+
+function custom_excerpt_length( $length ) {
+  return 30;
+}
+add_filter( 'excerpt_length', 'custom_excerpt_length', 999 );
+
+
+add_filter('the_excerpt', 'edit_the_post_excerpt',999);
+
+function edit_the_post_excerpt($excerpt){
+  global $post;
+  if(isset($post->ID)){
+    $custom_excerpt = get_post_meta( $post->ID, '_custom_excerpt', true );
+    if(!empty($custom_excerpt)){
+      $excerpt = $custom_excerpt;
+    }
+  }
+  return strip_tags($excerpt);
+}
+
+function arabic_pagination() {
+  global $wp_query;
+
+  $big = 999999999; // need an unlikely integer
+
+  $paginate_links = paginate_links(array(
+      'base' => str_replace($big, '%#%', esc_url(get_pagenum_link($big))),
+      'format' => '?paged=%#%',
+      'current' => max(1, get_query_var('paged')),
+      'type' => 'list',
+      'prev_next' => false,
+      'show_all' => false,
+  ));
+
+  $prev_link = get_previous_posts_link(__('', 'tawdifenet'));
+  $next_link = get_next_posts_link(__('', 'tawdifenet'));
+    
+  if ($prev_link) {
+      $prev_button = '<li class="pagination-btn prev-btn page-item enabled">'.$prev_link.'</li>';
+  }else{
+      $prev_button = '<li class="pagination-btn prev-btn page-item disabled"></li>';
+  }
+    
+  if ($next_link) {
+      $next_button = '<li class="pagination-btn next-btn page-item enabled">'.$next_link.'</li>';
+  }else{
+      $next_button = '<li class="pagination-btn next-btn page-item disabled"></li>';
+  }
+
+  $paginate_links = str_replace("<ul class='page-numbers'>", '<ul class="pagination">'.$prev_button, $paginate_links);
+  $paginate_links = str_replace("<li>", '<li class="page-item">', $paginate_links);
+  $paginate_links = str_replace("<span class='page-numbers current'>", '<li class="page-item active"><a class="page-link" href="#">', $paginate_links);
+  $paginate_links = str_replace("<a class='page-numbers'", '<li class="page-item"><a class="page-link" href"', $paginate_links);
+  $paginate_links = str_replace('</a>', '</a></li>', $paginate_links);
+  $paginate_links = str_replace('</span>', '</a></li>', $paginate_links);
+  $paginate_links = str_replace("</ul>", $next_button."</ul>" , $paginate_links);
+
+  echo $paginate_links;
+}
+
+
+

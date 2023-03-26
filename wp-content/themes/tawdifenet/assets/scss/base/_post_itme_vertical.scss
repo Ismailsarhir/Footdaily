@@ -1,0 +1,47 @@
+.post-item-vertical{
+    margin: 10px 0;
+    a{
+        color: $prussian-blue;
+        &:hover , &:focus{
+            text-decoration: none;
+            color: $tennessee-orange;
+        }
+    }
+    .post-item-wrapper{
+        @include flex();
+        @include flex-wrap(nowrap);
+        @include align-items(center);
+        .post-thumbnail{
+            width: 40%;
+            img{
+                width: 100%;
+                max-height: 90px;
+                border-radius: 10px;
+                box-shadow: $shadow_color 2.4px 2.4px 3.2px;
+            }
+        }
+        .post-item-body{
+            width: 55%;
+            margin-right: 5%;
+            .post-title{
+                @include shave(3);
+                font-size: 15px;
+                font-family: $tajawal-medium;
+                
+            }
+        }
+    }
+    .post-date{
+        margin-top: 10px;
+        color: $maximum-yellow;
+        font-size: 13px;
+        font-family: $tajawal-medium;
+        &::before{
+            content: "\f017";
+            font-size: 13px;
+            color: $maximum-yellow;
+            font-family: $fontawesome-regular;
+            margin-left: 5px;
+        }
+    }
+}

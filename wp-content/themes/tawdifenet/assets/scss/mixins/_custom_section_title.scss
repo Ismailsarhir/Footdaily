@@ -1,5 +1,6 @@
-@mixin home_block_name() {
-    font-size: 35px;
+@mixin custom_section_title($title-size , $line-width ,$line-height) {
+    
+    font-size: $title-size;
     font-family: $tajawal-bold;
     text-align: center;
     color: $prussian-blue;
@@ -7,8 +8,8 @@
     position: relative;
 
     .h-line {
-        width: 10%;
-        height: 10px;
+        width: $line-width;
+        height: $line-height;
         display: inline-block;
         background-color: $maximum-yellow;
         border-radius: 5px;

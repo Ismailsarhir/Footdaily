@@ -6,8 +6,9 @@ jQuery(document).ready(function ($ = jQuery) {
             $home_sections_height = $(".home-categories-sections").height(),
             $sidebar_height = $sidebare_widgets.height(),
             $window = $(window),
+            $page_content = $('.page-content'),
             offset = $sidebar.offset();
-        if($home_sections_height > $sidebar_height){
+        if( $page_content.height() > $sidebar.height() ){
             $window.scroll(function () {
                 var $limit = $('#footer').offset().top - $sidebar_height - 20;
                 if ($limit < $window.scrollTop()) {

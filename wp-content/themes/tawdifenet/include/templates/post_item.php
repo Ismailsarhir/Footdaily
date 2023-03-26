@@ -1,7 +1,8 @@
 <?php
 $post_title = !empty($post->post_title) ? $post->post_title : '';
+$post_item_classes =  is_archive() || is_search() ? "col-xs-12 col-sm-6 col-md-6" : "col-sm-12 col-md-6 col-lg-4";
 ?>
-<div class="post-item col-sm-12 col-md-6 col-lg-4">
+<div class="post-item <?php echo $post_item_classes ?>" id="post-<?php echo $post->ID ?>">
     <a href="<?php echo get_permalink($post) ?>">
         <div class="post-thumbnail">
             <?php

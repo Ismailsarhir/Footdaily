@@ -1,7 +1,7 @@
 .dfp_placeholder {
     display: block;
     position: relative;
-    background-color: $pub_placeholder;
+    background-color: rgba($pub_placeholder, 0.3) ;
     margin: 0 auto;
 
     &::before {
