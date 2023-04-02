@@ -11,6 +11,7 @@
 <link rel="icon" href="<?php echo TEMPLATE_DIRECTORY_URI ?>/assets/images/favicon/android-chrome-512x512.png" sizes="512x512">
 <link rel="apple-touch-icon" href="<?php echo TEMPLATE_DIRECTORY_URI ?>/assets/images/favicon/apple-touch-icon.png" sizes="180x180" >
 <?php do_action('wp_head'); ?>
+<title><?php wp_title_rss(); ?></title>
 <?php do_action('wp_head_end'); ?>
 
 </head>

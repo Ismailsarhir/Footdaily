@@ -8,6 +8,9 @@ new Posts_custom_fields();
 require_once('include/classes/categories_custom_fields.php');
 new Categories_custom_fields();
 
+require_once('include/classes/seo_adaptation.php');
+new Seo_adaptation();
+
 if (!defined('DEFAULT_CACHE_VERSION_CDN')) {
   define('DEFAULT_CACHE_VERSION_CDN', 200);
 }
