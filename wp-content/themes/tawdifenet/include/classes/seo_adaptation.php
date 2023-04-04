@@ -3,7 +3,8 @@
 class Seo_adaptation
 {
     public function __construct()
-    {
+    {   
+        add_action('wpseo_do_sitemap_index', array($this, 'custom_sitemap_index' ));
         add_filter('wp_title_rss', array($this, 'remove_date_from_wp_title_rss'));
         add_filter('wpseo_metadesc', array($this, 'adapter_content_meta_description'));
         add_filter('wpseo_og_description', array($this, 'adapter_content_meta_description'));
@@ -58,4 +59,18 @@ class Seo_adaptation
         }
         return $description;
     }
+
+    function custom_sitemap_index() {
+        require_once WPSEO_PATH . 'classes/sitemaps/class-sitemaps.php';
+        $yoast_sitemaps = new WPSEO_Sitemaps();
+        $sitemaps = $sitemap_index->get_sitemap_entries();
+
+    // Do your modifications to $sitemaps here
+    var_dump($sitemaps);die;
+    // Update the sitemap index
+    $sitemap_index->set_sitemap_entries($sitemaps);
+    $sitemap_index->build();
+    $sitemap_index->save();
+    }
+
 }

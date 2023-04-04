@@ -11,6 +11,7 @@
 
 /* Small devices (landscape phones, 576px and up) */
 @media only screen and (max-width: 576px) {
+    @import "mobile/dfp_placeholder_mobile";
     @import "mobile/header_mobile";
     @import "mobile/footer_mobile";
 }

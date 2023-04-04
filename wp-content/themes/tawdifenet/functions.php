@@ -42,6 +42,8 @@ function enqueue_theme_styles()
     wp_enqueue_style('archive_css', $style_path . "/assets/stylesheets/archive.css");
   }elseif(is_search()){
     wp_enqueue_style('search_css', $style_path . "/assets/stylesheets/search.css");
+  }elseif(is_404()){
+    wp_enqueue_style('404_css', $style_path . "/assets/stylesheets/404.css");
   }
 }
 
