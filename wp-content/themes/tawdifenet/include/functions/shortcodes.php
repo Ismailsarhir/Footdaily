@@ -5,6 +5,7 @@
 ========================================================= */
 add_shortcode('read_also' , 'read_also_shortcode');
 add_shortcode( 'register_link', 'register_link_shortcode' );
+add_shortcode( 'concours_example', 'concours_example_shortcode' );
 
 /* =========================================================
 ==================== Shortcodes callback ===================
@@ -72,5 +73,31 @@ function register_link_shortcode( $atts ) {
     } else {
         return '';
     }
+}
+
+function concours_example_shortcode($atts){
+    global $post ;
+    $output  = "";
+    if(isset($atts["images"])){
+        $header_title =  isset($atts["header_title"])? $atts["header_title"] : ""; 
+        $images = explode(',', $atts["images"]);
+        $output .= '<div class="concours-example">';
+        $output .= '<h3 class="concours-example-header" >'.$header_title.'</h3>';
+        $output .= '<div class="concours-example-body">';
+        foreach ($images as $image_id) {
+            $image_data = wp_get_attachment_image_src($image_id, 'full');
+            if(!empty($image_data)){
+                $image_url =  isset($image_data[0])? $image_data[0] : "";
+                $image_width =  isset($image_data[1])? $image_data[1] : "";
+                $image_height =  isset($image_data[2])? $image_data[2] : "";
+                $post_title = isset($post->post_title) ? $post->post_title : "";
+                $alt = $header_title . " | ". $post_title;
+                $output .= 
+                '<a href="'.$image_url.'" target="_blank" ><img class="alignnone size-full" src="'.$image_url.'" alt="'.$alt.'" width="'.$image_width.'" height="'.$image_height.'" /></a>';
+            }
+        }
+        $output .= '</div></div>';
+    }
+    return $output;
 }
 

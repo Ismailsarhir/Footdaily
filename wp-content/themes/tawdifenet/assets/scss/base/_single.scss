@@ -171,4 +171,20 @@
          }   
     }
     @import "more_posts";
+
+    .concours-example{
+        text-align: center;
+        margin-bottom: 25px;
+        .concours-example-header{
+            color:  $prussian-blue;
+            font-family: $tajawal-medium;
+        }
+        .concours-example-body{
+            img{
+                margin-bottom: 15px;
+                max-width: 450px;
+                height: auto;
+            }
+        }
+    }
 }
