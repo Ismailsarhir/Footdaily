@@ -26,3 +26,6 @@
 		
 		?>
 		<div class="container">
+		<?php if ( is_active_sidebar( 'after-page-header' ) ): ?>
+    		<?php dynamic_sidebar( 'after-page-header' ); ?>
+		<?php endif; ?>

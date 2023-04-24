@@ -2,6 +2,9 @@
 
 require( 'include/functions/shortcodes.php');
 
+require_once('include/classes/widgets.php');
+new Tawdifnet_widgets();
+
 require_once('include/classes/posts_custom_fields.php');
 new Posts_custom_fields();
 
@@ -242,38 +245,6 @@ function social_media_textbox_callback($args)
 }
 
 
-add_action('posts_most_popular', 'get_posts_most_popular');
-
-function get_posts_most_popular()
-{
-
-  $mp_autput = "";
-
-  $args = array(
-    'orderby'        => 'meta_value',
-    'meta_key'       => 'post_views_count',
-    'order'          => 'DESC',
-    'posts_per_page' => 5,
-  );
-
-  $posts = get_posts($args);
-
-  if (!empty($posts)) {
-    foreach ($posts as $post) {
-      $mp_autput .= '<div class="mp-item"><div class="mp-right">';
-      $post_url =  get_post_permalink($post);
-      $mp_autput .= '<a target="_self" title="' . $post->post_title . '" href="' . $post_url . '">';
-      $post_thumbnail = get_the_post_thumbnail_url($post->ID, 'thumbnail_142_78');
-      $mp_autput .= '<img width="142" height="78" src="' . $post_thumbnail . '" class="mp-item-thumbnail" alt="' . $post->post_title . '"></a></div>';
-      $mp_autput .= '<div class="mp-body">';
-      $mp_autput .= '<a target="_self" title="' . $post->post_title . '" href="' . $post_url . '" class="mp-item-title">' . $post->post_title . '</a></div></div>';
-    }
-  }
-
-  echo $mp_autput;
-}
-
-
 function set_post_views($postID)
 {
   $countKey = 'post_views_count';
@@ -348,12 +319,6 @@ function get_breadcrumb(){
   }	
   echo '<div id="breadcrumbs" class="breadcrumbs" ><ul class="breadcrumbs-list list-inline" >'. implode('<span class="separator">></span>' , $breadcrumb ).'</ul></div>';
 }
-
-add_action('before_page_content', 'add_masthead_pub');
-function add_masthead_pub(){
-  echo '<div class="dfp_placeholder masthead_pub" style="max-width:1000px; min-height:300px;margin:15px auto;"></div>';
-}
-
 
 add_action('after_post_content','add_in_same_category_block');
 
