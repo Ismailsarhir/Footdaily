@@ -18,51 +18,57 @@
         }
     }
     .last-posts-body{
-        border-radius: 10px;
-        overflow: hidden;
-        box-shadow: $shadow_color 2.4px 2.4px 3.2px;
         .post-item{
             padding: 0;
-            .post-item-img{
-                overflow: hidden;
-                img{
-                    width: 100%;
-                    height: 250px;
-                    object-fit: cover;
-                    box-shadow: $shadow_color 2.4px 2.4px 3.2px;
-                    -webkit-transform: scale(1);
-                    transform: scale(1);
-                    -webkit-transition: .7s ease-in-out;
-                    transition: .2s ease-in-out;
-                }
-            }
-            .post-item-title{
-                position:  absolute;
-                bottom: 10px ;
-                z-index: 5;
-                right :10px; 
-                left: 10px;
-                font-family: $tajawal-bold;
-                font-size: 18px;
-                color: $white-color;
-                @include shave(2);
-            }
-            .post-item-shadow{
-                position: absolute;
-                width: 100%;    
-                height: 250px;
-                top: 0;
-                box-shadow: $prussian-blue 0px -107px 72px -50px inset;
-            }
-            &:hover{
+            .post-link{
                 .post-item-img{
+                    overflow: hidden;
+                    box-shadow: $shadow_color 2.4px 2.4px 3.2px;
                     img{
-                        -webkit-transform: scale(1.1);
-                        transform: scale(1.1);
+                        width: 100%;
+                        height: auto;
+                        object-fit: cover;
+                        -webkit-transform: scale(1);
+                        transform: scale(1);
+                        -webkit-transition: .7s ease-in-out;
+                        transition: .2s ease-in-out;
                     }
                 }
                 .post-item-title{
-                    color: $maximum-yellow;
+                    padding: 10px;
+                    font-family: $tajawal-bold;
+                    font-size: 18px;
+                    color: $prussian-blue;
+                    @include shave(2);
+                }
+                .post-item-shadow{
+                    position: absolute;
+                    width: 100%;    
+                    height: 250px;
+                    top: 0;
+                    box-shadow: $prussian-blue 0px -107px 72px -50px inset;
+                }
+                &:hover , &:focus{
+                    text-decoration: none;
+                    .post-item-img{
+                        img{
+                            -webkit-transform: scale(1.1);
+                            transform: scale(1.1);
+                        }
+                    }
+                    .post-item-title{
+                        color: $maximum-yellow;
+                    }
+                }
+            }
+            &:last-child{
+                .post-item-img{
+                    border-radius: 0 15px 15px 0;
+                }
+            }
+            &:first-child{
+                .post-item-img{
+                    border-radius: 15px 0  0 15px;
                 }
             }
         }
