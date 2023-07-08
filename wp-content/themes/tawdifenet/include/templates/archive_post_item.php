@@ -9,8 +9,10 @@ $post_item_classes =  is_archive() ? "col-xs-12 col-sm-6 col-md-6" : "col-sm-12 
             <?php
             $thumbnail_url = get_the_post_thumbnail_url($post, 'thumbnail_365_200', NULL);
 
+            $placeholder_src = home_url("wp-content/themes/portfolio_1/assets/images/placeholder.png");
+
             if (!empty($thumbnail_url)) {
-                $thumbnail = '<img src="' . $thumbnail_url . '" alt="' . $post_title . '">';
+                $thumbnail = '<img  src="'.$placeholder_src.'"  data-src="' . $thumbnail_url . '" alt="' . $post_title . '">';
                 echo $thumbnail;
             }
             ?>

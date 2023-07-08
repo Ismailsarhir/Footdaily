@@ -4,21 +4,21 @@ class Posts_custom_fields
 {
 
     private array $post_custom_fields = array(
+        // array(
+        //     'key' => "hello1",
+        //     'label' => 'label label label labellabel 1',
+        //     'type' => 'checkbox',
+        // ),
+        // array(
+        //     'label' => 'label 2',
+        //     'key' => "hello2",
+        //     'type' => 'input_text',
+        //     'placeholder' => 'Heloo world',
+        // ),
         array(
-            'key' => "hello1",
-            'label' => 'label label label labellabel 1',
+            'label' => 'Direction LTR (FR)',
+            'key' => "is_ltr",
             'type' => 'checkbox',
-        ),
-        array(
-            'label' => 'label 2',
-            'key' => "hello2",
-            'type' => 'input_text',
-            'placeholder' => 'Heloo world',
-        ),
-        array(
-            'label' => 'label 3',
-            'key' => "hello3",
-            'type' => 'textarea',
             'placeholder' => 'Heloo world',
         ),
     );

@@ -16,6 +16,7 @@
     $home_last_posts .= '<div class="last-posts-header col-lx-12"><span class="h-line right"></span>';
     $home_last_posts .= 'اخر المستجدات<span class="h-line left"></span></div>';
     $home_last_posts .=  '<div class="last-posts-body">';
+    $placeholder_src = TEMPLATE_DIRECTORY_URI."/assets/images/placeholder_medium.png";
     $index = 0;
     foreach ($posts as $post) {
         $posts_exclude[] = $post->ID;
@@ -24,7 +25,7 @@
         $home_last_posts .= '<a class="post-link" href="'.get_permalink($post).'" >';
         $home_last_posts .= '<div class="post-item-img">';
         $thumbnail_url  = get_the_post_thumbnail_url($post->ID , 'thumbnail_365_200');
-        $home_last_posts .=  '<img src="'.$thumbnail_url.'" alt="'.$post->post_title.'" srcset=""></div>';
+        $home_last_posts .=  '<img src="'.$placeholder_src.'" data-src="'.$thumbnail_url.'" alt="'.$post->post_title.'" srcset=""></div>';
         $home_last_posts .= '<div class="post-item-title">'.$post->post_title.'</div></a></div>';
         $index++;
     }

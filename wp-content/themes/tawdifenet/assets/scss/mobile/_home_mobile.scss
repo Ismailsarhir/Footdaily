@@ -1,17 +1,7 @@
 .container{
-    .home-top-posts-container{
-        margin-top: 75px;
-        .home-last-posts{
-            padding: 0 15px;
-            .last-posts-header{
-                font-size: 25px;
-                margin-bottom: 10px;
-                .h-line{
-                    width: 8%;
-                }
-            }
-        }
-    }
+    
+    @import "home_top_posts_mobile";
+    
     .home-categories-sections{
         .home-category-section {
             .home-cat-header{
