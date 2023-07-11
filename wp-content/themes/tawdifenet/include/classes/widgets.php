@@ -7,6 +7,13 @@ class Tawdifnet_widgets {
     public function __construct(){
         $this->args_widgets = array(
             array(
+                'name' => __( 'In header', 'tawdifenet' ),
+                'id' => 'in-header',
+                'description' => __( 'This section makes you display widgets in the header.', 'tawdifenet' ),
+                'before_widget' => '<div class="desktop-sidebar-widget">',
+                'after_widget' => '</div>',
+            ),
+            array(
                 'name' => __( 'Desktop sidebar', 'tawdifenet' ),
                 'id' => 'desktop-sidebar',
                 'description' => __( 'This section makes you display widgets in a desktop sidebar.', 'tawdifenet' ),

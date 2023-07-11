@@ -1,7 +1,9 @@
 <!DOCTYPE html>
 <html dir="rtl" lang="ar">
 <head>
-<!-- <?php echo do_shortcode('[google_analytics]');?> -->
+<?php if ( is_active_sidebar( 'in-header' ) ): ?>
+	<?php  dynamic_sidebar( 'in-header' ); ?>
+<?php endif; ?>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="shortcut icon" href="<?php echo TEMPLATE_DIRECTORY_URI ?>/assets/images/favicon/favicon.ico" type="image/x-icon">

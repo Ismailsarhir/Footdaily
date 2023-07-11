@@ -10,6 +10,8 @@ add_shortcode('sidebar_nl', 'sidebar_nl_shortcode');
 add_shortcode('sidebar_dfp', 'sidebar_dfp_shortcode');
 add_shortcode('sidebar_most_popular', 'sidebar_most_popular_shortcode');
 add_shortcode('dfp_masthead', 'dfp_masthead_shortcode');
+add_shortcode('google_analytics_tag', 'google_analytics_shortcode');
+
 
 
 /* =========================================================
@@ -171,7 +173,7 @@ function sidebar_most_popular_shortcode($atts)
 
     $posts = get_posts($args);
 
-    $placeholder_src = TEMPLATE_DIRECTORY_URI."/assets/images/placeholder_small.png";
+    $placeholder_src = TEMPLATE_DIRECTORY_URI . "/assets/images/placeholder_small.png";
 
     if (!empty($posts)) {
         ob_start(); ?>
@@ -185,7 +187,7 @@ function sidebar_most_popular_shortcode($atts)
                                 <?php $post_url =  get_post_permalink($post); ?>
                                 <a target="_self" title="<?php echo  $post->post_title ?>" href="<?php echo  $post_url ?>">
                                     <?php $post_thumbnail = get_the_post_thumbnail_url($post->ID, 'thumbnail_142_78'); ?>
-                                    <img width="142" height="78"  src="<?php echo $placeholder_src ?>" data-src="<?php echo $post_thumbnail ?>" class="mp-item-thumbnail" alt="<?php echo $post->post_title ?>">
+                                    <img width="142" height="78" src="<?php echo $placeholder_src ?>" data-src="<?php echo $post_thumbnail ?>" class="mp-item-thumbnail" alt="<?php echo $post->post_title ?>">
                                 </a>
                             </div>
                             <div class="mp-body">
@@ -198,7 +200,7 @@ function sidebar_most_popular_shortcode($atts)
                 </div>
             </div>
         </div>
-<?php
+    <?php
         $output = ob_get_clean();
     }
 
@@ -212,14 +214,38 @@ function dfp_masthead_shortcode($atts)
     $atts = shortcode_atts(array(
         'to_show_in' => 'home,archive,404,search,single'
     ), $atts);
-    $pages = explode(',' , $atts['to_show_in']);
+    $pages = explode(',', $atts['to_show_in']);
     foreach ($pages as $page) {
-        if(function_exists('is_'.$page)){
-            if(call_user_func_array('is_'.$page, [])){
+        if (function_exists('is_' . $page)) {
+            if (call_user_func_array('is_' . $page, [])) {
                 $output = '<div class="dfp_placeholder masthead_pub" style="max-width:1000px; min-height:250px;margin:15px auto;"></div>';
                 break;
             }
         }
     }
     return $output;
+}
+
+
+function google_analytics_shortcode($atts)
+{
+    $ga_shortcode = "";
+    if (isset($atts['gaid'])) {
+        ob_start(); ?>
+        <!-- Google tag (gtag.js) -->
+        <script async src="https://www.googletagmanager.com/gtag/js?id=<?php echo $atts['gaid'] ?>"></script>
+        <script>
+            window.dataLayer = window.dataLayer || [];
+
+            function gtag() {
+                dataLayer.push(arguments);
+            }
+            gtag('js', new Date());
+
+            gtag('config', '<?php echo $atts['gaid'] ?>');
+        </script>
+<?php
+        $ga_shortcode =  ob_get_clean();
+    }
+    return $ga_shortcode;
 }
