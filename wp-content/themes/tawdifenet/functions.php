@@ -423,11 +423,11 @@ add_filter('post_thumbnail_html', 'custom_get_post_thumbnail', 10, 5);
 
 function insert_ads_in_post_content($content)
 {
-  if (is_active_sidebar('after-each-paragraph-or-1990-characters')) {
+  if (is_active_sidebar('after-each-paragraph-or-990-characters')) {
     ob_start();
-    dynamic_sidebar('after-each-paragraph-or-1990-characters');
+    dynamic_sidebar('after-each-paragraph-or-990-characters');
     $ads_code = ob_get_clean();
-    $characters_threshold = 1990;
+    $characters_threshold = 990;
     $paragraphs = preg_split('/<\/p>/', $content);
     $char_count = 0;
     $content_with_ads = '';

@@ -7,6 +7,7 @@ class Tawdifnet_widgets
 
     public function __construct()
     {
+        $margin = wp_is_mobile() ? "margin-top: 75px;" : "";
         $this->args_widgets = array(
             array(
                 'name' => __('In header', 'tawdifenet'),
@@ -35,7 +36,7 @@ class Tawdifnet_widgets
                 'name' => __('After page header', 'tawdifenet'),
                 'id' => 'after-page-header',
                 'description' => __('This section makes you display widgets after page header.', 'tawdifenet'),
-                'before_widget' => '<div class="after-home-page-header-widget" style="margin: 20px;text-align: center;">',
+                'before_widget' => '<div class="after-home-page-header-widget" style="'.$margin.'text-align: center;">',
                 'after_widget' => '</div>',
                 'before_title' => '<h2 class="widgettitle">',
                 'after_title' => '</h2>',
@@ -44,7 +45,7 @@ class Tawdifnet_widgets
                 'name' => __('After Mobile page header', 'tawdifenet'),
                 'id' => 'after-mobile-page-header',
                 'description' => __('This section makes you display widgets after mobile page header.', 'tawdifenet'),
-                'before_widget' => '<div class="after-mobile-home-page-header-widget">',
+                'before_widget' => '<div class="after-mobile-home-page-header-widget" style="margin: 15px auto;text-align: center;">',
                 'after_widget' => '</div>',
                 'before_title' => '<h2 class="widgettitle">',
                 'after_title' => '</h2>',
@@ -53,7 +54,7 @@ class Tawdifnet_widgets
                 'name' => __('After post thumbnail', 'tawdifenet'),
                 'id' => 'after-post-thumbnail',
                 'description' => __('This section makes you display widgets after post thumbnail.', 'tawdifenet'),
-                'before_widget' => '<div class="after-post-thumbnail-widget">',
+                'before_widget' => '<div class="after-post-thumbnail-widget" style="margin: 15px auto;text-align: center;">',
                 'after_widget' => '</div>',
                 'before_title' => '<h2 class="widgettitle">',
                 'after_title' => '</h2>',
@@ -62,7 +63,7 @@ class Tawdifnet_widgets
                 'name' => __('After mobile post thumbnail', 'tawdifenet'),
                 'id' => 'after-mobile-post-thumbnail',
                 'description' => __('This section makes you display widgets after post thumbnail.', 'tawdifenet'),
-                'before_widget' => '<div class="after-mobile-post-thumbnail-widget">',
+                'before_widget' => '<div class="after-mobile-post-thumbnail-widget" style="margin: 15px auto;text-align: center;">',
                 'after_widget' => '</div>',
                 'before_title' => '<h2 class="widgettitle">',
                 'after_title' => '</h2>',
@@ -77,10 +78,10 @@ class Tawdifnet_widgets
                 'after_title' => '</h2>',
             ),
             array(
-                'name' => __('After each paragraph or 1990 characters', 'tawdifenet'),
-                'id' => 'after-each-paragraph-or-1990-characters',
-                'description' => __('This section makes you display widgets after each paragraph or 1990 characters.', 'tawdifenet'),
-                'before_widget' => '<div class="after-each-paragraph-or-1990-characters" style="margin: 15px auto;">',
+                'name' => __('After each paragraph or 990 characters', 'tawdifenet'),
+                'id' => 'after-each-paragraph-or-990-characters',
+                'description' => __('This section makes you display widgets after each paragraph or 990 characters.', 'tawdifenet'),
+                'before_widget' => '<div class="after-each-paragraph-or-990-characters" style="margin: 15px auto;text-align: center;">',
                 'after_widget' => '</div>',
                 'before_title' => '<h2 class="widgettitle">',
                 'after_title' => '</h2>',
@@ -89,7 +90,7 @@ class Tawdifnet_widgets
                 'name' => __('Below the content', 'tawdifenet'),
                 'id' => 'below-content',
                 'description' => __('This section makes you display widgets below the content', 'tawdifenet'),
-                'before_widget' => '<div class="below-content" style="margin: 15px auto;">',
+                'before_widget' => '<div class="below-content" style="margin: 15px auto;text-align: center;">',
                 'after_widget' => '</div>',
                 'before_title' => '<h2 class="widgettitle">',
                 'after_title' => '</h2>',
@@ -98,7 +99,7 @@ class Tawdifnet_widgets
                 'name' => __('Below the mobile content', 'tawdifenet'),
                 'id' => 'below-mobile-content',
                 'description' => __('This section makes you display widgets below the mobile content', 'tawdifenet'),
-                'before_widget' => '<div class="below-mobile-content" style="margin: 15px auto;">',
+                'before_widget' => '<div class="below-mobile-content" style="margin: 15px auto;text-align: center;">',
                 'after_widget' => '</div>',
                 'before_title' => '<h2 class="widgettitle">',
                 'after_title' => '</h2>',
