@@ -7,7 +7,6 @@ class Tawdifnet_widgets
 
     public function __construct()
     {
-        $margin = wp_is_mobile() ? "margin-top: 75px;" : "";
         $this->args_widgets = array(
             array(
                 'name' => __('In header', 'tawdifenet'),
@@ -36,7 +35,7 @@ class Tawdifnet_widgets
                 'name' => __('After page header', 'tawdifenet'),
                 'id' => 'after-page-header',
                 'description' => __('This section makes you display widgets after page header.', 'tawdifenet'),
-                'before_widget' => '<div class="after-home-page-header-widget" style="'.$margin.'text-align: center;">',
+                'before_widget' => '<div class="after-home-page-header-widget" style="text-align: center;">',
                 'after_widget' => '</div>',
                 'before_title' => '<h2 class="widgettitle">',
                 'after_title' => '</h2>',
@@ -45,7 +44,7 @@ class Tawdifnet_widgets
                 'name' => __('After Mobile page header', 'tawdifenet'),
                 'id' => 'after-mobile-page-header',
                 'description' => __('This section makes you display widgets after mobile page header.', 'tawdifenet'),
-                'before_widget' => '<div class="after-mobile-home-page-header-widget" style="margin: 15px auto;text-align: center;">',
+                'before_widget' => '<div class="after-mobile-home-page-header-widget" style="margin: 75px;text-align: center;">',
                 'after_widget' => '</div>',
                 'before_title' => '<h2 class="widgettitle">',
                 'after_title' => '</h2>',
