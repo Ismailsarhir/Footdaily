@@ -4,7 +4,7 @@ jQuery(document).ready(function ($ = jQuery) {
         var sidebar = $(".sidebar");
         var footer = $("footer");
         var offset = sidebar.offset();
-        var marginTop = 10; 
+        var marginTop = -150; 
         var sidebareWidgets = $(".sidebare-widgets");
 
         // Function to update the sidebar position on scroll
