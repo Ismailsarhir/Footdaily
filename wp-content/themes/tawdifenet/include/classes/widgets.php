@@ -44,7 +44,7 @@ class Tawdifnet_widgets
                 'name' => __('After Mobile page header', 'tawdifenet'),
                 'id' => 'after-mobile-page-header',
                 'description' => __('This section makes you display widgets after mobile page header.', 'tawdifenet'),
-                'before_widget' => '<div class="after-mobile-home-page-header-widget" style="margin: 75px;text-align: center;">',
+                'before_widget' => '<div class="after-mobile-home-page-header-widget" style="margin-top: 75px;text-align: center;">',
                 'after_widget' => '</div>',
                 'before_title' => '<h2 class="widgettitle">',
                 'after_title' => '</h2>',
