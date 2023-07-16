@@ -18,6 +18,12 @@ $post_dir = get_post_meta($post->ID, "is_ltr", true) == "on" ? 'ltr' : 'rtl';
             <div class="post-excerpt">
                 <?php the_excerpt(); ?>
             </div>
+            <?php if (is_active_sidebar('after-mobile-post-thumbnail') && wp_is_mobile()) : ?>
+                <?php dynamic_sidebar('after-mobile-post-thumbnail'); ?>
+            <?php endif; ?>
+            <?php if (is_active_sidebar('after-post-thumbnail') && !wp_is_mobile()) : ?>
+                <?php dynamic_sidebar('after-post-thumbnail'); ?>
+            <?php endif; ?>
             <div class="post-content" dir="<?php echo $post_dir ?>">
                 <?php the_content() ?>
             </div>

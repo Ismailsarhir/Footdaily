@@ -419,3 +419,46 @@ function custom_get_post_thumbnail($html, $post_id, $post_thumbnail_id, $size, $
   return $modified_html;
 }
 add_filter('post_thumbnail_html', 'custom_get_post_thumbnail', 10, 5);
+
+
+function insert_ads_in_post_content($content)
+{
+  if (is_active_sidebar('after-each-paragraph-or-1990-characters')) {
+    ob_start();
+    dynamic_sidebar('after-each-paragraph-or-1990-characters');
+    $ads_code = ob_get_clean();
+    $characters_threshold = 1990;
+    $paragraphs = preg_split('/<\/p>/', $content);
+    $char_count = 0;
+    $content_with_ads = '';
+    $total_paragraphs = count($paragraphs);
+    foreach ($paragraphs as $index => $paragraph) {
+      if ($index === $total_paragraphs - 1) {
+        $content_with_ads .= $paragraph . '</p>';
+      } else {
+        $char_count += strlen(strip_tags($paragraph));
+        $content_with_ads .= $paragraph . '</p>';
+        if ($char_count >= $characters_threshold) {
+          $content_with_ads .= $ads_code;
+          $char_count = 0;
+        }
+      }
+    }
+
+    $content = $content_with_ads;
+  }
+  if (is_active_sidebar('below-content') && !wp_is_mobile()) {
+    ob_start();
+    dynamic_sidebar('below-content');
+    $ads_code = ob_get_clean();
+    $content .= $ads_code;
+  }
+  if (is_active_sidebar('below-mobile-content') && wp_is_mobile()) {
+    ob_start();
+    dynamic_sidebar('below-mobile-content');
+    $ads_code = ob_get_clean();
+    $content .= $ads_code;
+  }
+  return $content;
+}
+add_filter('the_content', 'insert_ads_in_post_content');
