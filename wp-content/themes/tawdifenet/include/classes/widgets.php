@@ -35,7 +35,7 @@ class Tawdifnet_widgets
                 'name' => __('After page header', 'tawdifenet'),
                 'id' => 'after-page-header',
                 'description' => __('This section makes you display widgets after page header.', 'tawdifenet'),
-                'before_widget' => '<div class="after-home-page-header-widget" style="text-align: center;">',
+                'before_widget' => '<div class="after-home-page-header-widget" style="margin-top: 18px;text-align: center;">',
                 'after_widget' => '</div>',
                 'before_title' => '<h2 class="widgettitle">',
                 'after_title' => '</h2>',
