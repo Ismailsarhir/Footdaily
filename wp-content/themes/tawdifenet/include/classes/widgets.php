@@ -11,9 +11,7 @@ class Tawdifnet_widgets
             array(
                 'name' => __('In header', 'tawdifenet'),
                 'id' => 'in-header',
-                'description' => __('This section makes you display widgets in the header.', 'tawdifenet'),
-                'before_widget' => '',
-                'after_widget' => '',
+                'description' => __('This section makes you display widgets in the header.', 'tawdifenet'),                
             ),
             array(
                 'name' => __('Desktop sidebar', 'tawdifenet'),
