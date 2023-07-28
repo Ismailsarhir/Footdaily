@@ -462,3 +462,12 @@ function insert_ads_in_post_content($content)
   return $content;
 }
 add_filter('the_content', 'insert_ads_in_post_content');
+
+function remove_widget_text_wrapper($is_visible, $args, $instance)
+{
+  if (isset($args['id']) && $args['id'] == 'in-header') {
+    $is_visible = false;
+  }
+  return $is_visible;
+}
+add_filter('show_widget_wraper', 'remove_widget_text_wrapper', 3, 10);

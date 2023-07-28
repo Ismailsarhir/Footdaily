@@ -335,8 +335,13 @@ class WP_Widget_Text extends WP_Widget {
 		// Adds 'noopener' relationship, without duplicating values, to all HTML A elements that have a target.
 		$text = wp_targeted_link_rel( $text );
 
+		$add_wraper = apply_filters('show_widget_wraper' , true , $args, $instance);
 		?>
-			<div class="textwidget"><?php echo $text; ?></div>
+			<?php
+			if($add_wraper){
+				$text = '<div class="textwidget text">'.$text.'</div>';
+			}
+			echo $text; ?>
 		<?php
 		echo $args['after_widget'];
 	}
