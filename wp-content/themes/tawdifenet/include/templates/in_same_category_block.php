@@ -1,7 +1,7 @@
 <div class="more-posts row">
     <div class="more-posts-header col-xl-12 col-md-12 col-sm-12">
         <span class="h-line"></span>
-            وظائف مشابهة
+            مقالات مشابهة
         <span class="h-line"></span>
     </div>
     <div class="content col-xl-12 col-md-12 col-sm-12">
