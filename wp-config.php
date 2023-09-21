@@ -23,10 +23,10 @@
 define( 'DB_NAME', 'tawdifenet_db' );
 
 /** Database username */
-define( 'DB_USER', 'root' );
+define( 'DB_USER', 'hamza' );
 
 /** Database password */
-define( 'DB_PASSWORD', '' );
+define( 'DB_PASSWORD', 'h@mz@' );
 
 /** Database hostname */
 define( 'DB_HOST', 'localhost' );
