@@ -9,7 +9,36 @@ class Seo_adaptation
         add_filter('wpseo_metadesc', array($this, 'adapter_content_meta_description'));
         add_filter('wpseo_og_description', array($this, 'adapter_content_meta_description'));
         add_filter('wpseo_opengraph_desc', array($this, 'adapter_content_meta_description'));
+
+        // meta robots
+        add_filter('wpseo_robots', array($this, 'custom_meta_robots_for_all_pages'));
+
+        // next and previous
+        add_filter("wpseo_disable_adjacent_rel_links", "__return_false");
+        add_filter('wpseo_next_rel_link', '__return_false');
+        add_filter('wpseo_prev_rel_link', '__return_false');
+        add_filter('wp_head', array($this, 'link_next_prev_for_all_pages'));
+
+        // add rol nofollow all links for articles
+        add_filter('the_content', array($this, 'add_rol_nofollow_all_link_in_content'));
+
+
     }
+
+    function add_rol_nofollow_all_link_in_content($content)
+    {
+        $post_content = $content;
+        $pattern = '/<a.*?>.*?<\/a>/';
+            preg_match_all($pattern, $content, $matches);
+            if(!empty($matches[0])){
+                foreach ($matches[0] as $val) {
+                    $res = str_replace("<a","<a rel='nofollow' ",$val);
+                    $post_content = str_replace($val, $res, $post_content);
+                }
+            }
+        return $post_content;
+    }
+
 
     function remove_date_from_wp_title_rss($title)
     {
@@ -65,12 +94,78 @@ class Seo_adaptation
         $yoast_sitemaps = new WPSEO_Sitemaps();
         $sitemaps = $sitemap_index->get_sitemap_entries();
 
-    // Do your modifications to $sitemaps here
-    var_dump($sitemaps);die;
-    // Update the sitemap index
-    $sitemap_index->set_sitemap_entries($sitemaps);
-    $sitemap_index->build();
-    $sitemap_index->save();
+        // Do your modifications to $sitemaps here
+        var_dump($sitemaps);die;
+        // Update the sitemap index
+        $sitemap_index->set_sitemap_entries($sitemaps);
+        $sitemap_index->build();
+        $sitemap_index->save();
+    }
+
+    function custom_meta_robots_for_all_pages($robots)
+    {
+        $tag_to_add = [];
+        $tag_to_remove = [];
+        if (is_single() || is_wp_home() || is_page()) {
+            $tag_to_add = ['index', 'follow'];
+            $tag_to_remove = ['noindex', 'nofollow'];
+        } elseif (is_category() || is_author()) {
+            $tag_to_add = ['index', 'follow'];
+            $tag_to_remove = ['noindex', 'nofollow'];
+            $paged = !empty(get_query_var('paged')) && is_numeric(get_query_var('paged')) ? get_query_var('paged')  : 1;
+            if ($paged > 1) {
+                $tag_to_add = ['index', 'nofollow'];
+                $tag_to_remove = ['noindex', 'follow'];
+            }
+        } elseif (is_search()) {
+            $tag_to_add = ['noindex', 'nofollow'];
+            $tag_to_remove = ['index', 'follow'];
+        }
+
+        $tag_list = explode(',', $robots);
+        $tag_list = array_map(function ($item) {
+            return trim($item);
+        }, $tag_list);
+
+        // add tag_to_add
+        foreach ($tag_to_add as $tag) {
+            if (!in_array($tag, $tag_list)) {
+                array_push($tag_list, $tag);
+            }
+        }
+
+        // remove tag_to_remove
+        foreach ($tag_to_remove as $tag) {
+            $pos = array_search($tag, $tag_list);
+            if ($pos !== false) {
+                unset($tag_list[$pos]);
+            }
+        }
+
+        $robots = implode(', ', $tag_list);
+        return $robots;
+    }
+
+    function link_next_prev_for_all_pages()
+    {
+        if (is_archive()) {
+            global $wp_query;
+            $max_page = !empty($wp_query->max_num_pages) ? $wp_query->max_num_pages : 1;
+            if ($max_page > 1) {
+                $paged = !empty(get_query_var('paged')) && is_numeric(get_query_var('paged')) ? get_query_var('paged')  : 1;
+                $base_url = get_pagenum_link(1);
+                // meta previous
+                if ($paged >= 2) {
+                    $link = $base_url . 'page/' . ((int)$paged - 1);
+                    echo '<link rel="prev"  href="' . $link . '" />';
+                }
+                // meta next
+                if ($max_page >=  ((int)$paged + 1)) {
+                    $link = $paged == 2 ? $base_url :  $base_url . 'page/' . ((int)$paged + 1);
+                    echo '<link rel="next"  href="' . $link . '" />';
+                }
+            }
+        }
     }
 
 }

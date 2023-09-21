@@ -1,5 +1,8 @@
 <?php
 
+
+require('include/functions/WP_Utilis.php');
+
 require('include/functions/shortcodes.php');
 
 require_once('include/classes/widgets.php');

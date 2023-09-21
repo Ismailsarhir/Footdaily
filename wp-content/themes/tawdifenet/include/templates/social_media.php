@@ -9,7 +9,7 @@ foreach ($social_media as $sm_key) {
     $sm_url = get_option($sm_key);
     if(!empty($sm_url)){
         $social_media_content .= '<li class="social-media-link list-inline-item '.$sm_key.'">';
-        $social_media_content .= '<a  href="'.$sm_url.'" target="_blank" title="tawdifenet '.$sm_key.'">'.$sm_key.'</a></li>';
+        $social_media_content .= '<a  href="'.$sm_url.'" rel="nofollow" target="_blank" title="tawdifenet '.$sm_key.'">'.$sm_key.'</a></li>';
     }
 }
 

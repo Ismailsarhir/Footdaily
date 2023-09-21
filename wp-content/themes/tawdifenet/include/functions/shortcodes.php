@@ -78,7 +78,7 @@ function register_link_shortcode($atts)
     ), $atts);
 
     if (!empty($atts['url'])) {
-        return '<div class="register-button" ><a href="' . esc_url($atts['url']) . '" target="' . esc_attr($atts['target']) . '">' . esc_html($atts['text']) . '</a></div>';
+        return '<div class="register-button" ><a rel="nofollow" href="' . esc_url($atts['url']) . '" target="' . esc_attr($atts['target']) . '">' . esc_html($atts['text']) . '</a></div>';
     } else {
         return '';
     }
