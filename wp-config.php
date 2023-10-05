@@ -1,4 +1,7 @@
 <?php
+/** Enable W3 Total Cache */
+define('WP_CACHE', true); // Added by W3 Total Cache
+
 /**
  * The base configuration for WordPress
  *
@@ -18,6 +21,9 @@
  * @package WordPress
  */
 
+ define( 'FS_METHOD', 'direct' );
+
+ 
 // ** Database settings - You can get this info from your web host ** //
 /** The name of the database for WordPress */
 define( 'DB_NAME', 'tawdifenet_db' );

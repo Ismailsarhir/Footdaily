@@ -474,3 +474,8 @@ function remove_widget_text_wrapper($is_visible, $args, $instance)
   return $is_visible;
 }
 add_filter('show_widget_wraper', 'remove_widget_text_wrapper', 3, 10);
+
+function set_custom_cache_control() {
+  header('Cache-Control: public, max-age=3600'); // Cache for 1 hour (3600 seconds)
+}
+add_action('template_redirect', 'set_custom_cache_control');
