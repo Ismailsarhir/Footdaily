@@ -4,7 +4,11 @@ global  $wp_query, $posts_exclude;
 get_header();
 
 $current_cat = $wp_query->queried_object;
-$childs_categories = get_categories(['parent' => $current_cat->term_id]);
+$args = array(
+    'parent' => $current_cat->term_id
+);
+$args["number"] = wp_is_mobile() ? 2 : 4;
+$childs_categories = get_categories($args);
 if (!empty($current_cat)) :
 ?>
     <?php do_action('before_page_content'); ?>
