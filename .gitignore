@@ -18,6 +18,7 @@ wp-config.php
 .vscode
 
 # others
+/wp-content/languages
 /wp-content/wp-rocket-config
 /wp-content/wflogs
 /wp-content/upgrade

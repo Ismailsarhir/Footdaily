@@ -26,6 +26,7 @@ function read_also_shortcode($atts)
 
     global $post;
     $categories = get_the_category($post->ID);
+    $placeholder_src = TEMPLATE_DIRECTORY_URI . "/assets/images/placeholder_small.png";
 
     if ($categories) {
         $category_ids = array();
@@ -51,6 +52,7 @@ function read_also_shortcode($atts)
 
                 $output .= '<div class="post-thumbnail col-sm-3 col-md-3 col-lg-3" >';
                 $thumbnail_url = get_the_post_thumbnail_url(get_the_ID(), 'thumbnail_365_200', NULL);
+                $post_thumbnail = $post_thumbnail ? $post_thumbnail : $placeholder_src;
                 if (!empty($thumbnail_url)) {
                     $output .= '<img src="' . $thumbnail_url . '" alt="' . get_the_title() . '">';
                 }
@@ -186,7 +188,10 @@ function sidebar_most_popular_shortcode($atts)
                             <div class="mp-right">
                                 <?php $post_url =  get_permalink($post); ?>
                                 <a target="_self" title="<?php echo  $post->post_title ?>" href="<?php echo  $post_url ?>">
-                                    <?php $post_thumbnail = get_the_post_thumbnail_url($post->ID, 'thumbnail_142_78'); ?>
+                                    <?php 
+                                        $post_thumbnail = get_the_post_thumbnail_url($post->ID, 'thumbnail_142_78'); 
+                                        $post_thumbnail = $post_thumbnail ? $post_thumbnail : $placeholder_src;
+                                    ?>
                                     <img width="142" height="78" src="<?php echo $placeholder_src ?>" data-src="<?php echo $post_thumbnail ?>" class="mp-item-thumbnail" alt="<?php echo $post->post_title ?>">
                                 </a>
                             </div>
