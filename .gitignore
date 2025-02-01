@@ -1,3 +1,28 @@
-wp-content/uploads/
-.sass-cache/
+# Configuration
 wp-config.php
+
+# Uploads
+/wp-content/uploads/
+
+# Log files
+*.log
+
+# htaccess
+/.htaccess
+
+# docker
+/volumes/
+
+# editors
+.idea
+.vscode
+
+# others
+/wp-content/wp-rocket-config
+/wp-content/wflogs
+/wp-content/upgrade
+/wp-content/upgrade-temp-backup
+/wp-content/cache
+/wp-content/advanced-cache.php
+.well-known
+.DS_Store

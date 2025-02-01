@@ -21,21 +21,19 @@ define('WP_CACHE', true); // Added by W3 Total Cache
  * @package WordPress
  */
 
- define( 'FS_METHOD', 'direct' );
-
  
 // ** Database settings - You can get this info from your web host ** //
 /** The name of the database for WordPress */
 define( 'DB_NAME', 'tawdifenet_db' );
 
 /** Database username */
-define( 'DB_USER', 'hamza' );
+define( 'DB_USER', 'root' );
 
 /** Database password */
-define( 'DB_PASSWORD', 'h@mz@' );
+define( 'DB_PASSWORD', 'root' );
 
 /** Database hostname */
-define( 'DB_HOST', 'localhost' );
+define('DB_HOST', 'db');
 
 /** Database charset to use in creating database tables. */
 define( 'DB_CHARSET', 'utf8' );
@@ -85,10 +83,19 @@ $table_prefix = 'wp_';
  *
  * @link https://wordpress.org/support/article/debugging-in-wordpress/
  */
-define( 'WP_DEBUG', false );
 
 /* Add any custom values between this line and the "stop editing" line. */
 
+
+define('UPLOADS', 'wp-content/uploads');
+define( 'WP_HOME', 'http://tawdife.env/' );
+define( 'WP_SITEURL', 'http://tawdife.env/' );
+
+// DEBUG
+
+define('WP_DEBUG_LOG', true);
+define('WP_DEBUG_DISPLAY', true);
+define('WP_DEBUG', true);
 
 
 /* That's all, stop editing! Happy publishing. */
