@@ -42,7 +42,7 @@ function enqueue_theme_styles()
   wp_enqueue_style('global_css', $style_path . "/assets/stylesheets/global.css");
   if (is_home()) {
     wp_enqueue_style('home_css', $style_path . "/assets/stylesheets/home.css");
-  } elseif (is_single()) {
+  } elseif (is_single() || is_page()) {
     wp_enqueue_style('single_css', $style_path . "/assets/stylesheets/single.css");
   } elseif (is_archive()) {
     wp_enqueue_style('archive_css', $style_path . "/assets/stylesheets/archive.css");
@@ -330,12 +330,14 @@ add_action('after_post_content', 'add_in_same_category_block');
 
 function add_in_same_category_block()
 {
-  $html = "";
-  $projects_template = apply_filters('in_same_category_template', 'include/templates/in_same_category_block.php');
-  ob_start();
-  include(locate_template($projects_template));
-  $html = ob_get_clean();
-  echo $html;
+  if(!is_page()){
+    $html = "";
+    $projects_template = apply_filters('in_same_category_template', 'include/templates/in_same_category_block.php');
+    ob_start();
+    include(locate_template($projects_template));
+    $html = ob_get_clean();
+    echo $html;
+  }
 }
 
 
@@ -475,7 +477,16 @@ function remove_widget_text_wrapper($is_visible, $args, $instance)
 }
 add_filter('show_widget_wraper', 'remove_widget_text_wrapper', 3, 10);
 
-function set_custom_cache_control() {
-  header('Cache-Control: public, max-age=3600'); // Cache for 1 hour (3600 seconds)
+
+function redirect_page_to_single_template($template) {
+  if (is_page()) {
+      $template = locate_template('single.php');
+  }
+  return $template;
 }
-add_action('template_redirect', 'set_custom_cache_control');
+add_filter('template_include', 'redirect_page_to_single_template');
+
+function add_post_except_custom_field() {
+  add_post_type_support('page', 'custom-fields');
+}
+add_action('init', 'add_post_except_custom_field');

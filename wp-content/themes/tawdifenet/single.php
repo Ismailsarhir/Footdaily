@@ -15,9 +15,11 @@ $post_dir = get_post_meta($post->ID, "is_ltr", true) == "on" ? 'ltr' : 'rtl';
             <div class="post-thumbnail">
                 <?php echo get_the_post_thumbnail(get_the_ID(), 'full', array('alt' => get_the_title())); ?>
             </div>
+            <?php if($post->post_type != "page"){ ?>
             <div class="post-excerpt">
                 <?php the_excerpt(); ?>
             </div>
+            <?php } ?>
             <?php if (is_active_sidebar('after-mobile-post-thumbnail') && wp_is_mobile()) : ?>
                 <?php dynamic_sidebar('after-mobile-post-thumbnail'); ?>
             <?php endif; ?>
