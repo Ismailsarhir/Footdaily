@@ -1,6 +1,6 @@
 #archive-content {
+    min-height: 1000px;
     padding: 0;
-
     .category-name {
         @include custom_section_title(35px, 6%, 10px);
     }
