@@ -12,9 +12,11 @@ $post_dir = get_post_meta($post->ID, "is_ltr", true) == "on" ? 'ltr' : 'rtl';
             <?php do_action('page_breadcrumbs'); ?>
             <h1 class="post-title"><?php the_title(); ?></h1>
             <span class="post-date"><?php echo get_arabic_date(get_the_date('D-M-j-Y', $post->ID)); ?></span>
-            <div class="post-thumbnail">
-                <?php echo get_the_post_thumbnail(get_the_ID(), 'full', array('alt' => get_the_title())); ?>
-            </div>
+            <?php if($post->post_type != "page"){ ?>
+                <div class="post-thumbnail">
+                    <?php echo get_the_post_thumbnail(get_the_ID(), 'full', array('alt' => get_the_title())); ?>
+                </div>
+            <?php } ?>
             <?php if($post->post_type != "page"){ ?>
             <div class="post-excerpt">
                 <?php the_excerpt(); ?>
