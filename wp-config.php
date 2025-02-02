@@ -30,10 +30,10 @@ define( 'DB_NAME', 'tawdifenet_db' );
 define( 'DB_USER', 'root' );
 
 /** Database password */
-define( 'DB_PASSWORD', 'root' );
+define( 'DB_PASSWORD', 'RKs9b23NZ__Eq17zBi9S' );
 
 /** Database hostname */
-define('DB_HOST', 'db');
+define('DB_HOST', 'localhost');
 
 /** Database charset to use in creating database tables. */
 define( 'DB_CHARSET', 'utf8' );
@@ -88,8 +88,8 @@ $table_prefix = 'wp_';
 
 
 define('UPLOADS', 'wp-content/uploads');
-define( 'WP_HOME', 'http://tawdife.env/' );
-define( 'WP_SITEURL', 'http://tawdife.env/' );
+define( 'WP_HOME', 'http://tawdife.net/' );
+define( 'WP_SITEURL', 'http://tawdife.net/' );
 
 // DEBUG
 
