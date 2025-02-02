@@ -22,18 +22,8 @@ define('WP_CACHE', true); // Added by W3 Total Cache
  */
 
  
-// ** Database settings - You can get this info from your web host ** //
-/** The name of the database for WordPress */
-define( 'DB_NAME', 'tawdifenet_db' );
-
 /** Database username */
 define( 'DB_USER', 'root' );
-
-/** Database password */
-define( 'DB_PASSWORD', 'RKs9b23NZ__Eq17zBi9S' );
-
-/** Database hostname */
-define('DB_HOST', 'localhost');
 
 /** Database charset to use in creating database tables. */
 define( 'DB_CHARSET', 'utf8' );
@@ -88,14 +78,11 @@ $table_prefix = 'wp_';
 
 
 define('UPLOADS', 'wp-content/uploads');
-define( 'WP_HOME', 'http://tawdife.net/' );
-define( 'WP_SITEURL', 'http://tawdife.net/' );
 
 // DEBUG
 
 define('WP_DEBUG_LOG', true);
-define('WP_DEBUG_DISPLAY', true);
-define('WP_DEBUG', true);
+
 
 
 /* That's all, stop editing! Happy publishing. */
@@ -106,4 +93,43 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /** Sets up WordPress vars and included files. */
+
+if ( strpos( $_SERVER['HTTP_HOST']  , 'tawdife.env') !== false ) {
+	define( 'DB_PASSWORD', 'root' );
+	define('DB_HOST', 'db');
+	define( 'WP_HOME', 'http://tawdife.env/' );
+	define( 'WP_SITEURL', 'http://tawdife.env/' );
+	define('WP_DEBUG_DISPLAY', true);
+	define('WP_DEBUG', true);
+	define('IS_PROD', false);
+	define('IS_PREPROD', false);
+	define('IS_LOCAL', true);
+	define( 'DB_NAME', 'tawdifenet_db' );
+
+}elseif( strpos( $_SERVER['HTTP_HOST']  , 'pp.tawdife.net') !== false ){
+	define( 'DB_PASSWORD', 'RKs9b23NZ__Eq17zBi9S' );
+	define('DB_HOST', 'localhost');
+	define( 'WP_HOME', 'https://pp.tawdife.net/' );
+	define( 'WP_SITEURL', 'https://pp.tawdife.net/' );
+	define('WP_DEBUG_DISPLAY', true);
+	define('WP_DEBUG', true);
+	define('IS_PROD', false);
+	define('IS_LOCAL', false);
+	define('IS_PREPROD', true);
+	define( 'DB_NAME', 'tawdifenetpp_db' );
+}else{
+	define( 'DB_PASSWORD', 'RKs9b23NZ__Eq17zBi9S' );
+	define('DB_HOST', 'localhost');
+	define( 'WP_HOME', 'https://tawdife.net/' );
+	define( 'WP_SITEURL', 'https://tawdife.net/' );
+	define('WP_DEBUG_DISPLAY', false);
+	define('WP_DEBUG', false);
+	define('IS_PROD', true);
+	define('IS_LOCAL', false);
+	define('IS_PREPROD', false);
+	define( 'DB_NAME', 'tawdifenet_db' );
+}
+
+
+
 require_once ABSPATH . 'wp-settings.php';
