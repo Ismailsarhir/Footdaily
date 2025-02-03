@@ -473,6 +473,7 @@ function redirect_page_to_single_template($template) {
 add_filter('template_include', 'redirect_page_to_single_template');
 
 add_action("wp_head","add_script_gtm_to_head");
+add_action("wp_head","add_script_gtag_to_head");
 add_action("init_body","add_script_gtm_to_body");
 
 function add_script_gtm_to_head(){
@@ -495,5 +496,20 @@ function add_script_gtm_to_body(){
   height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <!-- End Google Tag Manager (noscript) -->
   GTM;
+  echo $script_gtm;
+}
+
+function add_script_gtag_to_head(){
+  $script_gtm = <<<GTA
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-X03WSRPERY"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'G-X03WSRPERY');
+    </script>
+    GTA;
   echo $script_gtm;
 }
