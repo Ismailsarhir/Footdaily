@@ -249,20 +249,6 @@ function social_media_textbox_callback($args)
 }
 
 
-function set_post_views($postID)
-{
-  $countKey = 'post_views_count';
-  $count = get_post_meta($postID, $countKey, true);
-  if ($count == '') {
-    $count = 0;
-    delete_post_meta($postID, $countKey);
-    add_post_meta($postID, $countKey, '0');
-  } else {
-    $count++;
-    update_post_meta($postID, $countKey, $count);
-  }
-}
-
 
 add_action('display_footer', 'display_template_footer');
 function display_template_footer()
@@ -486,7 +472,28 @@ function redirect_page_to_single_template($template) {
 }
 add_filter('template_include', 'redirect_page_to_single_template');
 
-function add_post_except_custom_field() {
-  add_post_type_support('page', 'custom-fields');
+add_action("wp_head","add_script_gtm_to_head");
+add_action("init_body","add_script_gtm_to_body");
+
+function add_script_gtm_to_head(){
+  $script_gtm = <<<GTM
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-PCSZXCGT');</script>
+  <!-- End Google Tag Manager -->
+GTM;
+  echo $script_gtm;
 }
-add_action('init', 'add_post_except_custom_field');
+
+function add_script_gtm_to_body(){
+  $script_gtm = <<<GTM
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-PCSZXCGT"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+  GTM;
+  echo $script_gtm;
+}

@@ -20,6 +20,7 @@
 </head>
 
 <body <?php body_class(); ?>  >
+	<?php do_action("init_body"); ?>
 	<div class="black-shadow"></div>
 	<div id="page">
 		<?php
