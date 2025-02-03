@@ -1,5 +1,4 @@
 <?php
-set_post_views(get_the_ID());
 get_header();
 
 $post_dir = get_post_meta($post->ID, "is_ltr", true) == "on" ? 'ltr' : 'rtl';
