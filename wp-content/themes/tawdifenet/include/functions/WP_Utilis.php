@@ -32,3 +32,43 @@ function clear_text_for_mata($text){
     $text = str_replace(array("\"","'","<br>","</br>","\n"),"", $text);
     return $text;
 }
+
+/**
+* Purge given URL
+*/
+function purge_url($url){
+    if (defined('PURGE_BY_CRON')) {
+        $option_data = ["url" => $url];
+        $option_suffix = md5(json_encode($option_data));
+        update_option("purge_nginx_" . $option_suffix, $option_data, false);
+        return;
+    }
+    $purge_done = true;
+    $parse_url = parse_url($url) ;
+    $home_url = $parse_url['scheme'] .'://' .$parse_url['host'].'/' ;
+    $url_to_purge = str_replace($home_url, $home_url . 'purge/', $url ) ;
+
+    $args ['headers']  = array('Authorization' => 'Basic ' . base64_encode('reworldmedia:reworldmedia'));
+    
+    // desktop
+    $args ['user-agent'] = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/93.0.4577.82 Safari/537.36' ;
+    $r = wp_remote_get($url_to_purge, $args);
+    if(is_wp_error($r)){
+        $purge_done = false;
+    }
+    
+    // mobile
+    $args ['user-agent'] = 'Mozilla/5.0 (Linux; Android 6.0.1; Moto G (4)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/93.0.4577.82 Mobile Safari/537.36' ;
+    $r = wp_remote_get($url_to_purge, $args);
+    if(is_wp_error($r)){
+        $purge_done = false;
+    }
+
+    // tablet
+    $args ['user-agent'] = 'Mozilla/5.0 (Linux; Android 10; Tablet; rv:78.0) Gecko/78.0 Firefox/78.0' ;
+    $r = wp_remote_get($url_to_purge, $args);
+    if(is_wp_error($r)){
+        $purge_done = false;
+    }
+    return $purge_done;
+}

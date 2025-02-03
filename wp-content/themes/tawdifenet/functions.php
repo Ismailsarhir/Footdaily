@@ -513,3 +513,40 @@ function add_script_gtag_to_head(){
     GTA;
   echo $script_gtm;
 }
+
+add_action( 'save_post', 'purge_pages_after_save_post', 10, 2 );
+function purge_pages_after_save_post( $post_id, $post ) {
+  $now = time() ;
+  $post_time = strtotime($post->post_date);
+  if( in_array($post->post_status, ['publish','future']) &&  $now - $post_time < 60*60*24*7 ){
+    $post_types = ["post","page"];
+    if(in_array($post->post_type, $post_types)){
+        $home_url = home_url('/');
+
+        purge_url($home_url);
+        purge_url($home_url . 'feed');
+        purge_url($home_url . 'sitemap_index.xml');
+        
+        # TODO
+        //purge_url($home_url . 'sitemap-news.xml');
+        //purge_url($home_url . 'sitemap.xml');
+
+        $count_posts = wp_count_posts();
+        $published_posts = $count_posts->publish;
+        $total_pages = ceil($published_posts / 1000);
+
+        $post_url = ($total_pages == 1) ? $home_url . 'post-sitemap.xml' : $home_url . 'post-sitemap'.$total_pages.'.xml';
+
+        $categories = get_the_category();
+        foreach($categories as $category){
+          $link = get_category_link($category) ;
+          purge_url($link);
+          if($category->category_parent){
+            $link = get_category_link($category->category_parent);
+            purge_url($link);
+            # TODO
+          }
+        }
+      }
+  }
+}
