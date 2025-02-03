@@ -1,0 +1,23 @@
+Subject: [PATCH] [TR rmf-audience/8507][] Audience - Cross sites - Webperf - Temps de réponse - Bloquer TranslationsPress
+---
+Index: wp-content/plugins/wordpress-seo-premium/src/integrations/third-party/translationspress.php
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/wp-content/plugins/wordpress-seo-premium/src/integrations/third-party/translationspress.php b/wp-content/plugins/wordpress-seo-premium/src/integrations/third-party/translationspress.php
+--- a/wp-content/plugins/wordpress-seo-premium/src/integrations/third-party/translationspress.php	(revision aa1fbe60f83f8ecc61911b61c744f6ffc1b0d8f7)
++++ b/wp-content/plugins/wordpress-seo-premium/src/integrations/third-party/translationspress.php	(date 1713783873174)
+@@ -69,9 +69,9 @@
+ 	 * @return void
+ 	 */
+ 	public function register_hooks() {
+-		\add_action( 'init', [ $this, 'register_clean_translations_cache' ], \PHP_INT_MAX );
+-		\add_filter( 'translations_api', [ $this, 'translations_api' ], 10, 3 );
+-		\add_filter( 'site_transient_update_plugins', [ $this, 'site_transient_update_plugins' ] );
++		// \add_action( 'init', [ $this, 'register_clean_translations_cache' ], \PHP_INT_MAX );
++		// \add_filter( 'translations_api', [ $this, 'translations_api' ], 10, 3 );
++		//\add_filter( 'site_transient_update_plugins', [ $this, 'site_transient_update_plugins' ] );
+ 	}
+ 
+ 	/**
