@@ -112,10 +112,7 @@ class Seo_adaptation
                 $tag_to_add = ['index', 'nofollow'];
                 $tag_to_remove = ['noindex', 'follow'];
             }
-        } elseif (is_search()) {
-            $tag_to_add = ['noindex', 'nofollow'];
-            $tag_to_remove = ['index', 'follow'];
-        } elseif(is_author()){
+        } elseif (is_search() || is_author() || is_404()) {
             $tag_to_add = ['noindex', 'nofollow'];
             $tag_to_remove = ['index', 'follow'];
         } else{
