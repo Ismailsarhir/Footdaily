@@ -27,16 +27,17 @@ class Seo_adaptation
 
     function add_rol_nofollow_all_link_in_content($content)
     {
-        $post_content = $content;
         $pattern = '/<a.*?>.*?<\/a>/';
-            preg_match_all($pattern, $content, $matches);
-            if(!empty($matches[0])){
-                foreach ($matches[0] as $val) {
-                    $res = str_replace("<a","<a rel='nofollow' ",$val);
-                    $post_content = str_replace($val, $res, $post_content);
+        preg_match_all($pattern, $content, $tags_a);
+        if(!empty($tags_a[0])){
+            foreach ($tags_a[0] as $tag_a) {
+                if(strpos($tag_a,"tawdife.net") === false){
+                    $new_tag_a = str_replace("<a","<a rel='nofollow' target='_blank' ",$tag_a);
+                    $content = str_replace($tag_a, $new_tag_a, $content);
                 }
             }
-        return $post_content;
+        }
+        return $content;
     }
 
 
