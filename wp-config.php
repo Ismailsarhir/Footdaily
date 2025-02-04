@@ -117,6 +117,7 @@ if ( strpos( $_SERVER['HTTP_HOST']  , 'tawdife.env') !== false ) {
 	define('IS_LOCAL', false);
 	define('IS_PREPROD', true);
 	define( 'DB_NAME', 'tawdifenetpp_db' );
+	define('DISALLOW_FILE_MODS', true);
 }else{
 	define( 'DB_PASSWORD', 'RKs9b23NZ__Eq17zBi9S' );
 	define('DB_HOST', 'localhost');
@@ -128,6 +129,7 @@ if ( strpos( $_SERVER['HTTP_HOST']  , 'tawdife.env') !== false ) {
 	define('IS_LOCAL', false);
 	define('IS_PREPROD', false);
 	define( 'DB_NAME', 'tawdifenet_db' );
+	define('DISALLOW_FILE_MODS', true);
 }
 
 

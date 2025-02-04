@@ -4,7 +4,6 @@ class Seo_adaptation
 {
     public function __construct()
     {   
-        add_action('wpseo_do_sitemap_index', array($this, 'custom_sitemap_index' ));
         add_filter('wp_title_rss', array($this, 'remove_date_from_wp_title_rss'));
         add_filter('wpseo_metadesc', array($this, 'adapter_content_meta_description'));
         add_filter('wpseo_og_description', array($this, 'adapter_content_meta_description'));
@@ -27,16 +26,17 @@ class Seo_adaptation
 
     function add_rol_nofollow_all_link_in_content($content)
     {
-        $post_content = $content;
         $pattern = '/<a.*?>.*?<\/a>/';
-            preg_match_all($pattern, $content, $matches);
-            if(!empty($matches[0])){
-                foreach ($matches[0] as $val) {
-                    $res = str_replace("<a","<a rel='nofollow' ",$val);
-                    $post_content = str_replace($val, $res, $post_content);
+        preg_match_all($pattern, $content, $tags_a);
+        if(!empty($tags_a[0])){
+            foreach ($tags_a[0] as $tag_a) {
+                if(strpos($tag_a,"tawdife.net") === false){
+                    $new_tag_a = str_replace("<a","<a rel='nofollow' target='_blank' ",$tag_a);
+                    $content = str_replace($tag_a, $new_tag_a, $content);
                 }
             }
-        return $post_content;
+        }
+        return $content;
     }
 
 
@@ -71,6 +71,7 @@ class Seo_adaptation
     function adapter_content_meta_description($description)
     {
         if (empty($description)) {
+            $default_description = "توفر منصة توظيف نت أفضل الفرص في المغرب للباحثين عن عمل وللطلبة الراغبين في الالتحاق بالمدارس والمعاهد. اكتشف وظائف جديدة، وفرص تعليمية، وكل ما تحتاجه لتحقيق أهدافك المهنية والتعليمية في مكان واحد";
             if (is_single()) {
                 global $post;
                 $desc = !empty($post->post_excerpt) ? $post->post_excerpt : $post->post_content;
@@ -81,26 +82,20 @@ class Seo_adaptation
                 $description = $desc;
             } elseif (is_category()) {
                 $description = strip_tags(category_description());
+            }elseif(is_wp_home()){
+               $description = $default_description;
             }
             if (empty($description)) {
                 $description = get_bloginfo('description');
             }
+            if (empty($description)) {
+                $description = $default_description;
+            }
+
         }
         return $description;
     }
 
-    function custom_sitemap_index() {
-        require_once WPSEO_PATH . 'classes/sitemaps/class-sitemaps.php';
-        $yoast_sitemaps = new WPSEO_Sitemaps();
-        $sitemaps = $sitemap_index->get_sitemap_entries();
-
-        // Do your modifications to $sitemaps here
-        var_dump($sitemaps);die;
-        // Update the sitemap index
-        $sitemap_index->set_sitemap_entries($sitemaps);
-        $sitemap_index->build();
-        $sitemap_index->save();
-    }
 
     function custom_meta_robots_for_all_pages($robots)
     {
@@ -109,7 +104,7 @@ class Seo_adaptation
         if (is_single() || is_wp_home() || is_page()) {
             $tag_to_add = ['index', 'follow'];
             $tag_to_remove = ['noindex', 'nofollow'];
-        } elseif (is_category() || is_author()) {
+        } elseif (is_category()) {
             $tag_to_add = ['index', 'follow'];
             $tag_to_remove = ['noindex', 'nofollow'];
             $paged = !empty(get_query_var('paged')) && is_numeric(get_query_var('paged')) ? get_query_var('paged')  : 1;
@@ -118,6 +113,12 @@ class Seo_adaptation
                 $tag_to_remove = ['noindex', 'follow'];
             }
         } elseif (is_search()) {
+            $tag_to_add = ['noindex', 'nofollow'];
+            $tag_to_remove = ['index', 'follow'];
+        } elseif(is_author()){
+            $tag_to_add = ['noindex', 'nofollow'];
+            $tag_to_remove = ['index', 'follow'];
+        } else{
             $tag_to_add = ['noindex', 'nofollow'];
             $tag_to_remove = ['index', 'follow'];
         }
