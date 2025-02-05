@@ -522,7 +522,9 @@ function purge_pages_after_save_post( $post_id, $post ) {
     $post_types = ["post","page"];
     if(in_array($post->post_type, $post_types)){
         $home_url = home_url('/');
+        $post_url = get_permalink($post);
 
+        purge_url($post_url);
         purge_url($home_url);
         purge_url($home_url . 'feed');
         purge_url($home_url . 'sitemap_index.xml');
