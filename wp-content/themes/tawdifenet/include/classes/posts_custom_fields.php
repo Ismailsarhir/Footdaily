@@ -11,24 +11,26 @@ class Posts_custom_fields
 		}
 		return self::$instance;
 	}
-    private array $post_custom_fields = array(
-        // array(
-        //     'key' => "hello1",
-        //     'label' => 'label label label labellabel 1',
-        //     'type' => 'checkbox',
-        // ),
-        // array(
-        //     'label' => 'label 2',
-        //     'key' => "hello2",
-        //     'type' => 'input_text',
-        //     'placeholder' => 'Heloo world',
-        // ),
+    private $post_custom_fields = array(
+        /*
+        array(
+            'key' => "hello1",
+            'label' => 'label label label labellabel 1',
+            'type' => 'checkbox',
+        ),
+        array(
+            'label' => 'label 2',
+            'key' => "hello2",
+            'type' => 'input_text',
+            'placeholder' => 'Heloo world',
+        ),
         array(
             'label' => 'Direction LTR (FR)',
             'key' => "is_ltr",
             'type' => 'checkbox',
             'placeholder' => 'Heloo world',
         ),
+        */
     );
 
     public function __construct()
@@ -50,7 +52,12 @@ class Posts_custom_fields
 
     function custom_fields_meta_box_callback($post)
     {
-        $html = '<div class="custom-post-fields" >';
+        $html = "";
+        if (empty($this->post_custom_fields)) {
+            return $html;
+        }
+        $html .= '<div class="custom-post-fields" >';
+
         foreach ($this->post_custom_fields as $custom_field) {
             // Add a nonce field so we can check for it later.
             wp_nonce_field($custom_field['key'] . '_nonce', $custom_field['key'] . '_nonce');
@@ -110,6 +117,10 @@ class Posts_custom_fields
 
         // Check the user's permissions.
         if (!current_user_can('edit_post', $post_id)) {
+            return;
+        }
+
+        if (empty($this->post_custom_fields)) {
             return;
         }
 
