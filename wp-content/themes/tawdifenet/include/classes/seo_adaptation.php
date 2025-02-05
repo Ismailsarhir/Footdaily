@@ -2,6 +2,16 @@
 
 class Seo_adaptation
 {
+    private static $instance;
+
+	public static function get_instance()
+	{
+		if (is_null(self::$instance)) {
+			self::$instance = new self();
+		}
+		return self::$instance;
+	}
+    
     public function __construct()
     {   
         add_filter('wp_title_rss', array($this, 'remove_date_from_wp_title_rss'));

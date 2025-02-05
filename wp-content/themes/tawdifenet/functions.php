@@ -1,21 +1,26 @@
 <?php
-
+global $tawdifnet_widgets,$posts_custom_fields,$categories_custom_fields,$seo_adaptation;
 
 require('include/functions/WP_Utilis.php');
 
 require('include/functions/shortcodes.php');
 
 require_once('include/classes/widgets.php');
-new Tawdifnet_widgets();
 
 require_once('include/classes/posts_custom_fields.php');
-new Posts_custom_fields();
 
 require_once('include/classes/categories_custom_fields.php');
-new Categories_custom_fields();
 
 require_once('include/classes/seo_adaptation.php');
-new Seo_adaptation();
+
+require_once('include/classes/google_tag_manager.php');
+
+$tawdifnet_widgets = Tawdifnet_widgets::get_instance();
+$posts_custom_fields = Posts_custom_fields::get_instance();
+$categories_custom_fields = Categories_custom_fields::get_instance();
+$seo_adaptation = Seo_adaptation::get_instance();
+$google_tag_manager = Google_tag_manager::get_instance();
+
 
 if (!defined('DEFAULT_CACHE_VERSION_CDN')) {
   define('DEFAULT_CACHE_VERSION_CDN', 200);
@@ -31,11 +36,29 @@ if (!defined('CACHE_VERSION_CDN')) {
 }
 
 add_theme_support('post-thumbnails');
-
 register_nav_menu('primary-header-menu', __('Header Menu'));
 register_nav_menu('primary-footer-menu', __('Footer Menu'));
 
 add_action('wp_enqueue_scripts', 'enqueue_theme_styles');
+add_action('wp_enqueue_scripts', 'core_enqueue_css_js', 9);
+add_action('admin_init', 'social_media_fields');
+add_action('admin_enqueue_scripts', 'my_admin_scripts');
+add_action('home_body', 'add_home_categories_sections');
+add_action('home_top_posts', 'include_home_top_posts');
+add_action('admin_init', 'shortcodes_fields');
+add_action('display_footer', 'display_template_footer');
+add_action('after_post_content', 'add_in_same_category_block');
+add_action( 'save_post', 'purge_pages_after_save_post', 10, 2 );
+add_action('page_breadcrumbs', 'add_page_breadcrumbs');
+
+add_filter('template_nav_menu', 'change_template_nav_menu');
+add_filter('excerpt_length', 'custom_excerpt_length', 999);
+add_filter('the_excerpt', 'edit_the_post_excerpt', 999);
+add_filter('post_thumbnail_html', 'custom_get_post_thumbnail', 10, 5);
+add_filter('the_content', 'insert_ads_in_post_content');
+add_filter('show_widget_wraper', 'remove_widget_text_wrapper', 3, 10);
+add_filter('template_include', 'redirect_page_to_single_template');
+
 function enqueue_theme_styles()
 {
   $style_path = get_template_directory_uri();
@@ -53,7 +76,6 @@ function enqueue_theme_styles()
   }
 }
 
-add_action('wp_enqueue_scripts', 'core_enqueue_css_js', 9);
 
 function core_enqueue_css_js(): void
 {
@@ -68,7 +90,6 @@ function core_enqueue_css_js(): void
   wp_enqueue_script('core_main_js', $style_path . '/assets/javascripts/main.js', array('jquery'), CACHE_VERSION_CDN, true);
 }
 
-add_action('admin_enqueue_scripts', 'my_admin_scripts');
 function my_admin_scripts()
 {
   $style_path = get_template_directory_uri();
@@ -82,7 +103,6 @@ function get_cache_version_cdn()
   return ($cache_version_cdn >  DEFAULT_CACHE_VERSION_CDN) ? $cache_version_cdn : DEFAULT_CACHE_VERSION_CDN;
 }
 
-add_action('home_top_posts', 'include_home_top_posts');
 
 function include_home_top_posts()
 {
@@ -90,7 +110,6 @@ function include_home_top_posts()
   include(locate_template($home_top_post_template));
 }
 
-add_action('home_body', 'add_home_categories_sections');
 
 function add_home_categories_sections()
 {
@@ -197,7 +216,6 @@ function thumbnails_costom_sizes()
 thumbnails_costom_sizes();
 
 
-add_action('admin_init', 'social_media_fields');
 function social_media_fields()
 {
   add_settings_section(
@@ -230,7 +248,7 @@ function social_media_fields()
   register_setting('general', 'twitter', 'esc_attr');
 }
 
-add_action('admin_init', 'shortcodes_fields');
+
 function shortcodes_fields()
 {
 
@@ -250,13 +268,10 @@ function social_media_textbox_callback($args)
 
 
 
-add_action('display_footer', 'display_template_footer');
 function display_template_footer()
 {
   include(locate_template('include/templates/footer_template.php'));
 }
-
-add_filter('template_nav_menu', 'change_template_nav_menu');
 
 
 function change_template_nav_menu($path)
@@ -267,7 +282,6 @@ function change_template_nav_menu($path)
   return $path;
 }
 
-add_action('page_breadcrumbs', 'add_page_breadcrumbs');
 
 function add_page_breadcrumbs()
 {
@@ -312,7 +326,7 @@ function get_breadcrumb()
   echo '<div id="breadcrumbs" class="breadcrumbs" ><ul class="breadcrumbs-list list-inline" >' . implode('<span class="separator">></span>', $breadcrumb) . '</ul></div>';
 }
 
-add_action('after_post_content', 'add_in_same_category_block');
+
 
 function add_in_same_category_block()
 {
@@ -332,10 +346,6 @@ function custom_excerpt_length($length)
 {
   return 30;
 }
-add_filter('excerpt_length', 'custom_excerpt_length', 999);
-
-
-add_filter('the_excerpt', 'edit_the_post_excerpt', 999);
 
 function edit_the_post_excerpt($excerpt)
 {
@@ -409,8 +419,6 @@ function custom_get_post_thumbnail($html, $post_id, $post_thumbnail_id, $size, $
 
   return $modified_html;
 }
-add_filter('post_thumbnail_html', 'custom_get_post_thumbnail', 10, 5);
-
 
 function insert_ads_in_post_content($content)
 {
@@ -452,7 +460,6 @@ function insert_ads_in_post_content($content)
   }
   return $content;
 }
-add_filter('the_content', 'insert_ads_in_post_content');
 
 function remove_widget_text_wrapper($is_visible, $args, $instance)
 {
@@ -461,94 +468,49 @@ function remove_widget_text_wrapper($is_visible, $args, $instance)
   }
   return $is_visible;
 }
-add_filter('show_widget_wraper', 'remove_widget_text_wrapper', 3, 10);
 
 
 function redirect_page_to_single_template($template) {
   if (is_page()) {
-      $template = locate_template('single.php');
+    $template = locate_template('single.php');
   }
   return $template;
 }
-add_filter('template_include', 'redirect_page_to_single_template');
 
-add_action("wp_head","add_script_gtm_to_head");
-add_action("wp_head","add_script_gtag_to_head");
-add_action("init_body","add_script_gtm_to_body");
-
-function add_script_gtm_to_head(){
-  $script_gtm = <<<GTM
-  <!-- Google Tag Manager -->
-  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-  })(window,document,'script','dataLayer','GTM-PCSZXCGT');</script>
-  <!-- End Google Tag Manager -->
-GTM;
-  echo $script_gtm;
-}
-
-function add_script_gtm_to_body(){
-  $script_gtm = <<<GTM
-  <!-- Google Tag Manager (noscript) -->
-  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-PCSZXCGT"
-  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
-  <!-- End Google Tag Manager (noscript) -->
-  GTM;
-  echo $script_gtm;
-}
-
-function add_script_gtag_to_head(){
-  $script_gtm = <<<GTA
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-X03WSRPERY"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-
-      gtag('config', 'G-X03WSRPERY');
-    </script>
-    GTA;
-  echo $script_gtm;
-}
-
-add_action( 'save_post', 'purge_pages_after_save_post', 10, 2 );
 function purge_pages_after_save_post( $post_id, $post ) {
   $now = time() ;
   $post_time = strtotime($post->post_date);
   if( in_array($post->post_status, ['publish','future']) &&  $now - $post_time < 60*60*24*7 ){
     $post_types = ["post","page"];
     if(in_array($post->post_type, $post_types)){
-        $home_url = home_url('/');
-        $post_url = get_permalink($post);
-
-     //   purge_url($post_url);
-        purge_url($home_url);
-        purge_url($home_url . 'feed');
-        purge_url($home_url . 'sitemap_index.xml');
-        
-        # TODO
-        //purge_url($home_url . 'sitemap-news.xml');
-        //purge_url($home_url . 'sitemap.xml');
-
-        $count_posts = wp_count_posts();
-        $published_posts = $count_posts->publish;
-        $total_pages = ceil($published_posts / 1000);
-
-        $post_url = ($total_pages == 1) ? $home_url . 'post-sitemap.xml' : $home_url . 'post-sitemap'.$total_pages.'.xml';
-
-        $categories = get_the_category();
-        foreach($categories as $category){
-          $link = get_category_link($category) ;
+      $home_url = home_url('/');
+      $post_url = get_permalink($post);
+      
+      purge_url($post_url);
+      purge_url($home_url);
+      purge_url($home_url . 'feed');
+      purge_url($home_url . 'sitemap_index.xml');
+      
+      # TODO
+      //purge_url($home_url . 'sitemap-news.xml');
+      //purge_url($home_url . 'sitemap.xml');
+      
+      $count_posts = wp_count_posts();
+      $published_posts = $count_posts->publish;
+      $total_pages = ceil($published_posts / 1000);
+      
+      $post_url = ($total_pages == 1) ? $home_url . 'post-sitemap.xml' : $home_url . 'post-sitemap'.$total_pages.'.xml';
+      
+      $categories = get_the_category();
+      foreach($categories as $category){
+        $link = get_category_link($category) ;
+        purge_url($link);
+        if($category->category_parent){
+          $link = get_category_link($category->category_parent);
           purge_url($link);
-          if($category->category_parent){
-            $link = get_category_link($category->category_parent);
-            purge_url($link);
-            # TODO
-          }
+          # TODO
         }
       }
+    }
   }
 }
