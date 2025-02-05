@@ -8,7 +8,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="google-site-verification" content="oVLiV9R-UhGJZ7Qqiou7iEmK41h8Eyv9xEL8i7iakgE" />
 <link rel="shortcut icon" href="<?php echo TEMPLATE_DIRECTORY_URI ?>/assets/images/favicon/favicon.ico" type="image/x-icon">
-<link rel="icon" href="<?php echo TEMPLATE_DIRECTORY_URI ?>/assets/images/favicon/favicon-16x16.png" sizes="16x16">
 <link rel="icon" href="<?php echo TEMPLATE_DIRECTORY_URI ?>/assets/images/favicon/favicon-32x32.png" sizes="32x32">
 <link rel="icon" href="<?php echo TEMPLATE_DIRECTORY_URI ?>/assets/images/favicon/android-chrome-192x192.png" sizes="192x192">
 <link rel="icon" href="<?php echo TEMPLATE_DIRECTORY_URI ?>/assets/images/favicon/android-chrome-512x512.png" sizes="512x512">
