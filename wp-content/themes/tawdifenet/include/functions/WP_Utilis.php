@@ -48,7 +48,7 @@ function purge_url($url){
     $home_url = $parse_url['scheme'] .'://' .$parse_url['host'].'/' ;
     $url_to_purge = str_replace($home_url, $home_url . 'purge/', $url ) ;
 
-    $args ['headers']  = array('Authorization' => 'Basic ' . base64_encode('reworldmedia:reworldmedia'));
+    $args ['headers']  = array('Authorization' => 'Basic ' . base64_encode('ayoub:ayoub'));
     
     // desktop
     $args ['user-agent'] = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/93.0.4577.82 Safari/537.36' ;
