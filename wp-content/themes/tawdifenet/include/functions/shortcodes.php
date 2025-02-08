@@ -76,11 +76,12 @@ function register_link_shortcode($atts)
     $atts = shortcode_atts(array(
         'url' => '',
         'text' => 'رابط التسجيل',
-        'target' => '_blank'
     ), $atts);
 
     if (!empty($atts['url'])) {
-        return '<div class="register-button" ><a rel="nofollow" href="' . esc_url($atts['url']) . '" target="' . esc_attr($atts['target']) . '">' . esc_html($atts['text']) . '</a></div>';
+        $tag_a = '<a rel="nofollow" href="' . esc_url($atts['url']) . '>' . esc_html($atts['text']) . '</a>';
+        $tag_a = seo_link($tag_a,true);
+        return '<div class="register-button" >'.$tag_a.'</div>';
     } else {
         return '';
     }

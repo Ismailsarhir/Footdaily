@@ -72,3 +72,17 @@ function purge_url($url){
     }
     return $purge_done;
 }
+
+
+function seo_link($tag_a,$force_blank = false){
+    $check = false;
+    $tag_a = preg_replace('/\s*(rel|target)\s*=\s*([\'"])[^\'"]*\2/', '', $tag_a);
+    if(strpos($tag_a,DOMAIN_NAME) === false){
+        $tag_a = str_replace("<a","<a rel='nofollow' target='_blank' ",$tag_a);
+        $check = true;
+    }
+    if(!$check && $force_blank){
+        $tag_a = str_replace("<a","<a target='_blank' ",$tag_a);
+    }
+    return $tag_a;
+}

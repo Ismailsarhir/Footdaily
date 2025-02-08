@@ -1,12 +1,7 @@
 <?php
-    global $posts_exclude ;
+    global $posts_exclude,$wp_query;
     $posts_exclude = array();
-    $args = array(
-        'orderby'=> 'post_date', 
-        'order' => 'DESC',
-        'posts_per_page' => 3  
-    );
-    $posts = get_posts($args);
+    $posts = $wp_query->posts;
     
     if(empty($posts)){
         return;

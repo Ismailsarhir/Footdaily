@@ -15,11 +15,14 @@ require_once('include/classes/seo_adaptation.php');
 
 require_once('include/classes/google_tag_manager.php');
 
+require_once('include/classes/jobs.php');
+
+
 $tawdifnet_widgets = Tawdifnet_widgets::get_instance();
-$posts_custom_fields = Posts_custom_fields::get_instance();
 $categories_custom_fields = Categories_custom_fields::get_instance();
 $seo_adaptation = Seo_adaptation::get_instance();
 $google_tag_manager = Google_tag_manager::get_instance();
+$jobs = Jobs::get_instance();
 
 
 if (!defined('DEFAULT_CACHE_VERSION_CDN')) {
@@ -50,6 +53,7 @@ add_action('display_footer', 'display_template_footer');
 add_action('after_post_content', 'add_in_same_category_block');
 add_action( 'save_post', 'purge_pages_after_save_post', 10, 2 );
 add_action('page_breadcrumbs', 'add_page_breadcrumbs');
+add_action('pre_get_posts', 'pre_get_posts_in_pages');
 
 add_filter('template_nav_menu', 'change_template_nav_menu');
 add_filter('excerpt_length', 'custom_excerpt_length', 999);
@@ -512,5 +516,42 @@ function purge_pages_after_save_post( $post_id, $post ) {
         }
       }
     }
+  }
+}
+
+
+function pre_get_posts_in_pages($query){
+  if (!is_admin() && is_wp_home() && $query->is_main_query()) {
+    $query->set('post_type',["post","jobs"]);
+    $query->set('posts_per_page', 3);
+    $query->set('orderby', 'post_date');
+    $query->set('order', 'DESC');
+    
+    // supported cats in slid HP
+    $parent_category_slugs = ['الهجرة', 'أخبار','الوظيفة']; 
+
+    $parent_category_ids = [];
+
+    // Get the category IDs from slugs
+    foreach ( $parent_category_slugs as $slug ) {
+        $category = get_term_by('slug', $slug, 'category');
+        if ( $category ) {
+            $parent_category_ids[] = $category->term_id;
+        }
+    }
+
+    if ( empty($parent_category_ids) ) {
+        return;
+    }
+
+    $query->set('tax_query', [
+        [
+            'taxonomy'         => 'category',
+            'field'           => 'term_id',
+            'terms'           => $parent_category_ids,
+            'operator'        => 'IN',
+            'include_children' => true,
+        ]
+    ]);
   }
 }

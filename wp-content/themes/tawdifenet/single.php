@@ -1,8 +1,6 @@
 <?php
 get_header();
 
-$post_dir = get_post_meta($post->ID, "is_ltr", true) == "on" ? 'ltr' : 'rtl';
-
 ?>
 <?php do_action('before_page_content'); ?>
 <div class="container">
@@ -27,7 +25,9 @@ $post_dir = get_post_meta($post->ID, "is_ltr", true) == "on" ? 'ltr' : 'rtl';
             <?php if (is_active_sidebar('after-post-thumbnail') && !wp_is_mobile()) : ?>
                 <?php dynamic_sidebar('after-post-thumbnail'); ?>
             <?php endif; ?>
-            <div class="post-content" dir="<?php echo $post_dir ?>">
+            <?php do_action('before_post_content') ?>
+            <div class="post-content">
+                <?php do_action('init_post_content') ?>
                 <?php the_content() ?>
             </div>
             <?php do_action('after_post_content') ?>

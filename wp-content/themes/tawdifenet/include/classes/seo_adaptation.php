@@ -40,8 +40,8 @@ class Seo_adaptation
         preg_match_all($pattern, $content, $tags_a);
         if(!empty($tags_a[0])){
             foreach ($tags_a[0] as $tag_a) {
-                if(strpos($tag_a,"tawdife.net") === false){
-                    $new_tag_a = str_replace("<a","<a rel='nofollow' target='_blank' ",$tag_a);
+                $new_tag_a = seo_link($tag_a);
+                if($new_tag_a != $tag_a){
                     $content = str_replace($tag_a, $new_tag_a, $content);
                 }
             }
