@@ -86,3 +86,41 @@ function seo_link($tag_a,$force_blank = false){
     }
     return $tag_a;
 }
+
+function get_related_posts_by_post_id($post_id) {
+    $bloc_title = "مقالات مشابهة";
+    $post_categories = wp_get_post_categories($post_id, ["fields" => "all"]);
+    $post_categories_ids = [];
+    $post_parent_categories_ids = [];
+
+    if (!empty($post_categories)) {
+        foreach ($post_categories as $category) {
+            $post_categories_ids[] = $category->term_id;
+            if (!empty($category->parent)) {
+                $post_parent_categories_ids[] = $category->parent;
+            }
+        }
+    }
+
+    $args = [
+        'post_status'    => ['publish'],
+        'posts_per_page' => 3,
+        'category'       => $post_categories_ids,
+        'post__not_in'   => [$post_id],
+    ];
+
+    $posts = get_posts($args);
+
+    if (empty($posts) && !empty($post_parent_categories_ids)) {
+        $args['category'] = $post_parent_categories_ids;
+        $posts = get_posts($args);
+    }
+
+    if (empty($posts)) {
+        $bloc_title = "مقالات اخرى";
+        unset($args['category']);
+        $posts = get_posts($args);
+    }
+
+    return ['posts' => $posts, 'bloc_title' => $bloc_title];
+}
