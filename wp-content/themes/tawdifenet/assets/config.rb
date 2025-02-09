@@ -1,4 +1,5 @@
 # Require any additional compass plugins here.
+# compass compile -e production --force
 
 
 # Set this to the root of your project when deployed:

@@ -27,7 +27,7 @@
                         text-decoration: none;
                     }
 
-                    &::after {
+                    &::before {
                         content: '\f111';
                         font-size: 12px;
                         font-family: $fontawesome-solid;
