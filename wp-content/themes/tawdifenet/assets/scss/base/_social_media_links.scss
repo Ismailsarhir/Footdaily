@@ -44,6 +44,47 @@
                 }
             }
 
+            &.facebook {
+                a {
+                    &::before {
+                        content: "\f39e";
+                    }
+                }
+            }
+
+            &.youtube {
+                a {
+                    &::before {
+                        content: "\f167";
+                    }
+                }
+            }
+
+            &.telegram {
+                a {
+                    &::before {
+                        content: "\f2c6";
+                    }
+                }
+            }
+
+            &.paypal {
+                a {
+                    &::before {
+                        content: "\f1ed";
+                    }
+                }
+            }
+            
+
+            &.whatsapp {
+                a {
+                    &::before {
+                        content: "\f232";
+                    }
+                }
+            }
+
             &.instagram {
                 a {
                     &::before {

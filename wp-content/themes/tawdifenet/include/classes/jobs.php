@@ -4,7 +4,7 @@ class Jobs
 {
 	private static $instance;
     public $job_custom_fields = array(
-        array(
+        "job_type" => array(
             'label' => 'نوع الوظيفة',
             'key' => "job_type",
             'type' => 'select',
@@ -18,8 +18,8 @@ class Jobs
             ],
             'placeholder' => 'نوع الوظيفة',
         ),
-        array(
-            'label' => 'المستوي المطلوب',
+        "job_level" => array(
+            'label' => 'المستوى المطلوب',
             'key' => "job_level",
             'type' => 'select',
             "options" => [
@@ -43,39 +43,45 @@ class Jobs
                 'N1' => 'ممرض من الدرجة الأولى',
                 'TS1' => 'تقني صحة من الدرجة الأولى',
             ],
-            'placeholder' => 'المستوي المطلوب',
+            'placeholder' => 'المستوى المطلوب',
         ),
-        array(
-            'label' =>  'الدرجة',
+        "job_sub_level_nb" => array(
+            'label' =>  'السلم',
             'key' => "job_sub_level_nb",
             'type' => 'input_int',
-            'placeholder' => 'الدرجة',
+            'placeholder' => 'السلم',
         ),
-        array(
+        "job_offers_nb" => array(
             'label' => 'عدد المناصب',
             'key' => "job_offers_nb",
             'type' => 'input_int',
             'placeholder' => 'عدد المناصب',
         ),
-        array(
+        "job_end_date" =>  array(
             'label' => 'اخر اجل للتسجيل',
-            'key' => "job_offers_end_date",
+            'key' => "job_end_date",
             'type' => 'input_date',
             'placeholder' => 'اخر اجل للتسجيل',
         ),
-        array(
+        "job_start_date" => array(
+            'label' => 'تاريخ إجراء المباراة',
+            'key' => "job_start_date",
+            'type' => 'input_date',
+            'placeholder' => 'تاريخ إجراء المباراة'
+        ),
+        "job_pub_register_url" => array(
             'label' => ' رابط التسجيل في المباراة',
             'key' => "job_pub_register_url",
             'type' => 'input_text',
             'placeholder' => 'رابط التسجيل',
         ),
-        array(
+        "job_pub_pdf" => array(
             'label' => 'رابط وصف الاعلان',
             'key' => "job_pub_pdf",
             'type' => 'input_text',
             'placeholder' => 'رابط PDF',
         ),
-        array(
+        "job_result_interview" => array(
             'label' => '(نتيجة / الكتابي / الشفوي)  PDF رابط ملف',
             'key' => "job_result_interview",
             'type' => 'input_text',
@@ -83,43 +89,43 @@ class Jobs
         ),
 
 
-        array(
+        "bloc_title_1" =>  array(
             'label' => 'معلومات متقدمىة',
             'type' => 'bloc_title',
         ),
-        array(
+        "job_pub_id" =>  array(
             'label' => 'منشور الاعلان',
             'key' => "job_pub_id",
             'type' => 'input_int',
             'placeholder' => 'ضع رقم المقال',
         ),
-        array(
+        "interview2_job_id" =>  array(
+            'label' => 'منشور الاستدعاء الكتابي',
+            'key' => "interview2_job_id",
+            'type' => 'input_int',
+            'placeholder' => 'ضع رقم المقال',
+        ),
+        "job_interview1_job_id" => array(
+            'label' => 'منشور الاستدعاء الشفوي',
+            'key' => "job_interview1_job_id",
+            'type' => 'input_int',
+            'placeholder' => 'ضع رقم المقال',
+        ),
+        "result_job_id" => array(
+            'label' => 'منشور نتيجة المباراة',
+            'key' => "result_job_id",
+            'type' => 'input_int',
+            'placeholder' => 'ضع رقم المقال',
+        ),
+        "rejob_id" => array(
             'label' => 'منشور الغاء المباراة',
             'key' => "rejob_id",
             'type' => 'input_int',
             'placeholder' => 'ضع رقم المقال',
         ),
-        array(
+        "cancelled_job_id" => array(
             'label' => 'منشور اعادة الاعلان',
             'key' => "cancelled_job_id",
-            'type' => 'input_int',
-            'placeholder' => 'ضع رقم المقال',
-        ),
-        array(
-            'label' => 'منشور الااستدعاء الشفوي',
-            'key' => "job_interview1_job_id",
-            'type' => 'input_int',
-            'placeholder' => 'ضع رقم المقال',
-        ),
-        array(
-            'label' => 'منشور الااستدعاء الكتابي',
-            'key' => "interview2_job_id",
-            'type' => 'input_int',
-            'placeholder' => 'ضع رقم المقال',
-        ),
-        array(
-            'label' => 'منشور نتيجة المباراة',
-            'key' => "result_job_id",
             'type' => 'input_int',
             'placeholder' => 'ضع رقم المقال',
         ),
@@ -166,13 +172,14 @@ class Jobs
             'show_ui'            => true,
             'show_in_menu'       => true,
             'query_var'          => true,
-            'rewrite'            => array('slug' => 'وظائف'),
+            'rewrite'            => array('slug' => 'جميع-الوظائف'),
             'capability_type'    => 'post',
             'has_archive'        => true,
             'hierarchical'       => false,
             'menu_position'      => 5,
             'supports'           => array('title', 'editor', 'thumbnail', 'excerpt', 'custom-fields'),
             'show_in_rest'       => true,
+            'taxonomies'         => array( 'category', 'post_tag'),
         );
     
         register_post_type('jobs', $args);
@@ -189,20 +196,21 @@ class Jobs
             return $this->front_labels;
         }
         $labels = array(
-            'job_level' => 'المستوي المطلوب',
-            'job_sub_level_nb' => 'الدرجة',
+            'job_level' => 'المستوى المطلوب',
+            'job_sub_level_nb' => 'السلم',
             'job_offers_nb' => 'عدد المناصب',
             
             'job_pub_id' => 'منشور الاعلان',
             'rejob_id' => 'منشور الغاء المباراة',
             'cancelled_job_id' => 'منشور اعادة الاعلان',
-            'job_interview1_job_id' => 'منشور الااستدعاء الشفوي',
-            'interview2_job_id' => 'منشور الااستدعاء الكتابي',
+            'job_interview1_job_id' => 'منشور الاستدعاء للاختبار الشفوي',
+            'interview2_job_id' => 'منشور الاستدعاء للاختبار الكتابي',
             'result_job_id' => 'منشور نتيجة المباراة',
         );
         if($job_type == "i" || $job_type == "ii"){
             $labels['job_pub_pdf']  = 'رابط وصف الاعلان';
-            $labels['job_offers_end_date'] = 'اخر اجل للتسجيل';
+            $labels['job_end_date'] = 'آخر أجل لإيداع الترشيحات';
+            $labels['job_start_date'] = 'تاريخ إجراء المباراة';
             $labels['job_pub_register_url'] = ' رابط التسجيل في المباراة';
 
         } elseif ($job_type == "n") {
@@ -233,30 +241,48 @@ class Jobs
     }
 
     function show_info_job($metas){
-        $html = "<ul>";
+        $html = "<h2>معلومات عن المباراة</h2>";
+        $html .= "<ul>";
         $job_type = !empty($metas["job_type"]) ? $metas["job_type"] : ""; 
 
         $labels = $this->get_front_labels($job_type);
-        
         foreach($metas as $meta_key => $value){
             $label = !empty($labels[$meta_key]) ? $labels[$meta_key] : "";
             if(empty($label) || empty($value)){
                 continue;
             }
             switch ($meta_key) {
-                case 'job_type':
                 case 'job_level':
-                    $html .= "<li class='job-field'><strong>$label : </strong> <span>$value</span></li>";
+                    $value = !empty($this->job_custom_fields["job_level"]["options"][$value]) ? $this->job_custom_fields["job_level"]["options"][$value] : false;
+                    if(!empty($value)){
+                        $html .= "<li class='job-field'><strong>$label : </strong> <span>$value</span></li>";
+                    }
                     break;
-                case 'job_offers_end_date':
+                case 'job_end_date' :
+                case 'job_start_date' :
                     $html .= "<li class='job-field'><strong>$label : </strong> <time datetime='" . date('c', strtotime($value)) . "'>$value</time></li>";
                     break;
                 case 'job_pub_register_url':
                 case 'job_pub_pdf':
                 case 'job_result_interview':
-                    $tag_a = "<a href='$value'>رابط</a>";
+                    $tag_a = "<a href='$value'>رابط الملف</a>";
                     $tag_a = seo_link($tag_a,true);
                     $html .= "<li class='job-field'><strong>$label : </strong>📄 $tag_a</li>";
+                    break;
+                case 'job_pub_id' :
+                case 'rejob_id' :
+                case 'cancelled_job_id' :
+                case 'job_interview1_job_id' :
+                case 'interview2_job_id' :
+                case 'result_job_id' :
+                    if(!empty($value) && is_numeric($value)){
+                        $value = get_permalink($value);
+                        if(!empty($value)){
+                            $tag_a = "<a href='$value'>رابط المنشور</a>";
+                            $tag_a = seo_link($tag_a,true);
+                            $html .= "<li class='job-field'><strong>$label : </strong>📄 $tag_a</li>";
+                        }
+                    }
                     break;
                 default:
                     $html .= "<li class='job-field'><strong>$label : </strong> <span>$value</span></li>";

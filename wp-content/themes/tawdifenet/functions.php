@@ -246,10 +246,22 @@ function social_media_fields()
 
   add_settings_field('Linkedin', 'linkedin', 'social_media_textbox_callback', 'general', 'social_media_fields', array('linkedin'));
 
+  add_settings_field('whatsapp', 'whatsapp', 'social_media_textbox_callback', 'general', 'social_media_fields', array('whatsapp'));
+  
+  add_settings_field('paypal', 'paypal', 'social_media_textbox_callback', 'general', 'social_media_fields', array('paypal'));
+  
+  add_settings_field('telegram', 'telegram', 'social_media_textbox_callback', 'general', 'social_media_fields', array('telegram'));
+  
+  add_settings_field('youtube', 'youtube', 'social_media_textbox_callback', 'general', 'social_media_fields', array('youtube'));
+
   register_setting('general', 'facebook', 'esc_attr');
+  register_setting('general', 'paypal', 'esc_attr');
+  register_setting('general', 'telegram', 'esc_attr');
+  register_setting('general', 'youtube', 'esc_attr');
   register_setting('general', 'instagram', 'esc_attr');
   register_setting('general', 'linkedin', 'esc_attr');
   register_setting('general', 'twitter', 'esc_attr');
+  register_setting('general', 'whatsapp', 'esc_attr');
 }
 
 
