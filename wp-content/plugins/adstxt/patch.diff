@@ -1,0 +1,15 @@
+diff --git a/wp-content/plugins/adstxt/adstxt.class.php b/wp-content/plugins/adstxt/adstxt.class.php
+index b163a31db8..3c964a015e 100644
+--- a/wp-content/plugins/adstxt/adstxt.class.php
++++ b/wp-content/plugins/adstxt/adstxt.class.php
+@@ -12,6 +12,10 @@ class AdsTxt {
+      }
+      */
+
++
++    protected $option_name;
++    protected $app_option_name;
++
+     public function __construct() {
+
+         $this->option_name = 'adstxt__'.str_replace('.','_',apply_filters('name_option', 'adstxt_option') );

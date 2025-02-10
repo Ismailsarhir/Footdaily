@@ -1,0 +1,59 @@
+diff --git a/wp-content/plugins/taxonomy-meta/taxonomy-meta.php b/wp-content/plugins/taxonomy-meta/taxonomy-meta.php
+index 7503484..3863e8a 100755
+--- a/wp-content/plugins/taxonomy-meta/taxonomy-meta.php
++++ b/wp-content/plugins/taxonomy-meta/taxonomy-meta.php
+@@ -48,14 +48,16 @@ class RW_Taxonomy_Meta {
+ 	{
+ 		$screen = get_current_screen();
+ 		if (
+-			'edit-tags' != $screen->base
+-			|| empty( $_GET['action'] ) || 'edit' != $_GET['action']
++			'term' != $screen->base
++			//|| empty( $_GET['action'] ) || 'edit' != $_GET['action']
+ 			|| !in_array( $screen->taxonomy, $this->_taxonomies )
+ 		)
+ 		{
++
+ 			return;
+ 		}
+ 
++
+ 		add_action( 'admin_enqueue_scripts', array( $this, 'admin_enqueue_scripts' ) );
+ 		add_action( 'admin_head', array( $this, 'output_css' ) );
+ 		add_action( 'admin_footer', array( $this, 'output_js' ), 100 );
+@@ -171,13 +173,13 @@ class RW_Taxonomy_Meta {
+ 		\$('body').on('click', '.rwtm-image-upload', function(){
+ 			var id = \$(this).data('field');
+ 
+-			var template = '<# _.each(attachments, function(attachment) { #>';
++			var template = '';
+ 			template += '<li>';
+-			template += '<img src=\"{{{ attachment.sizes.full.url }}}\">';
++			template += '<img src=\"{{{img}}}\">';
+ 			template += '<a class=\"rwtm-delete-file\" href=\"#\">" . __( 'Delete', 'rwtm' ) . "</a>';
+-			template += '<input type=\"hidden\" name=\"' + id + '[]\" value=\"{{{ attachment.id }}}\">';
++			template += '<input type=\"hidden\" name=\"' + id + '[]\" value=\"{{{id}}}\">';
+ 			template += '</li>';
+-			template += '<# }); #>';
++			template += '';
+ 
+ 			var \$uploaded = \$(this).siblings('.rwtm-uploaded');
+ 
+@@ -191,12 +193,12 @@ class RW_Taxonomy_Meta {
+ 			frame.on('select', function()
+ 			{
+ 				var selection = frame.state().get('selection').toJSON();
++				window.aaa = selection ;
++				var img = selection[0] ;
++				template = template.replace('{{{img}}}', img.url);
++				template = template.replace('{{{id}}}', img.id);
+ 
+-				\$uploaded.append(_.template(template, { attachments: selection }, {
+-					evaluate:    /<#([\s\S]+?)#>/g,
+-					interpolate: /\{\{\{([\s\S]+?)\}\}\}/g,
+-					escape:      /\{\{([^\}]+?)\}\}(?!\})/g
+-				}));
++				\$uploaded.append(template);
+ 			});
+ 			frame.open();
+ 
