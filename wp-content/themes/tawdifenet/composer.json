@@ -1,0 +1,5 @@
+{
+    "require": {
+        "ar-php/ar-php": "^1.0"
+    }
+}

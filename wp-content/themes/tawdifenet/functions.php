@@ -56,6 +56,8 @@ add_action('page_breadcrumbs', 'add_page_breadcrumbs');
 add_action('pre_get_posts', 'pre_get_posts_in_pages');
 add_action('pre_get_posts', 'include_jobs_in_categories_and_search');
 add_action('wp_head', 'add_preload_thumbnail_single');
+add_action('admin_init', 'image_header_taxonomy_meta_boxes');
+add_action( 'save_post', 'generate_dynamic_thumbnail' );
 
 add_filter('template_nav_menu', 'change_template_nav_menu');
 add_filter('excerpt_length', 'custom_excerpt_length', 999);
@@ -582,4 +584,216 @@ function include_jobs_in_categories_and_search($query) {
           $query->set('post_type', array('post', 'jobs')); // Add 'jobs' to post types
       }
   }
+}
+function image_header_taxonomy_meta_boxes() {
+    if (!class_exists('RW_Taxonomy_Meta')) {
+      return;
+    }
+    $taxonomies = array('category'); 
+      $meta_section = array('title' => 'Illustration Header', // section title
+        'taxonomies' => $taxonomies,
+        'id' => 'custom-header-image',
+        'fields' => array(
+          array(
+          'name' => 'Image',
+          'desc' => '',
+          'id' => 'custom-header-image',
+          'type' => 'image',
+          'std' => '',
+      ))
+    );
+    new RW_Taxonomy_Meta($meta_section);
+}
+
+
+
+function generate_dynamic_thumbnail($post_id) {
+  if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE || wp_is_post_revision($post_id) || has_post_thumbnail($post_id)) {
+      return;
+  }
+
+  $auto_thumbnail = get_post_meta($post_id, 'auto_thumbnail', true);
+  if (empty($auto_thumbnail) || $auto_thumbnail != "on") {
+      return;
+  }
+  
+  $categories = get_the_category($post_id);
+  if (empty($categories)) {
+      return;
+  }
+
+  // GET thumbnail from posts categories
+  $post_parent_categories_ids = [];
+  foreach ($categories as $category) {
+      $cat_thumb_id = get_term_meta($category->term_id, 'thumbnail_id', true);
+      if (!empty($cat_thumb_id)) {
+          break;
+      }
+      if (!empty($category->parent)) {
+          $post_parent_categories_ids[] = $category->parent;
+      }
+  }
+
+  if (empty($cat_thumb_id) && !empty($post_parent_categories_ids)) {
+      foreach ($post_parent_categories_ids as $cat_id) {
+          $cat_thumb_id = get_term_meta($cat_id, 'thumbnail_id', true);
+          if (!empty($cat_thumb_id)) {
+              break;
+          }
+      }
+  }
+
+  if (empty($cat_thumb_id)) {
+      return;
+  }
+  $cat_thumb_url = wp_get_attachment_url($cat_thumb_id);
+
+  if (empty($cat_thumb_url)) {
+      return;
+  }
+
+  // Convert URL to file path.
+  $upload_dir = wp_upload_dir();
+  $base_dir   = $upload_dir['basedir'];
+  $image_path = str_replace($upload_dir['baseurl'], $base_dir, $cat_thumb_url);
+
+  if (!file_exists($image_path)) {
+      return;
+  }
+
+  // Load the category image.
+  $image_contents = file_get_contents($image_path);
+  if ($image_contents === false) {
+      return;
+  }
+
+  $img = imagecreatefromstring($image_contents);
+  if (!$img) {
+      return;
+  }
+
+  // Get image dimensions
+  $img_width  = imagesx($img);
+  $img_height = imagesy($img);
+
+  $blue = imagecolorallocatealpha($img, 12, 49, 72, 64); // RGB for #0C3148 with 50% opacity (Alpha value = 64)
+  imagefilledrectangle($img, 0, 0, imagesx($img), imagesy($img), $blue);
+
+  /*** ADDING LOGO ***/
+  $logo_path = get_stylesheet_directory() . '/assets/images/horizontal-logo.png';
+
+  if (file_exists($logo_path)) {
+      $logo = imagecreatefrompng($logo_path);
+      if ($logo) {
+          $logo_width = imagesx($logo);
+          $logo_height = imagesy($logo);
+          
+          // Resize logo if necessary
+          $new_logo_width = $img_width * 0.3; // 30% of thumbnail width
+          $new_logo_height = ($logo_height / $logo_width) * $new_logo_width; // Maintain aspect ratio
+          
+          $resized_logo = imagecreatetruecolor($new_logo_width, $new_logo_height);
+          imagealphablending($resized_logo, false);
+          imagesavealpha($resized_logo, true);
+          imagecopyresampled($resized_logo, $logo, 0, 0, 0, 0, $new_logo_width, $new_logo_height, $logo_width, $logo_height);
+          
+          // Define logo position (center horizontally and 10% from the bottom)
+          $logo_x = ($img_width - $new_logo_width) / 2; // Center horizontally
+          $logo_y = $img_height * 0.9 - $new_logo_height; // 10% from the bottom
+          
+          // Merge the logo onto the image
+          imagecopy($img, $resized_logo, $logo_x, $logo_y, 0, 0, $new_logo_width, $new_logo_height);
+          
+          // Free memory
+          imagedestroy($logo);
+          imagedestroy($resized_logo);
+      }
+  }
+
+  /*** ADDING TEXT (ARABIC SUPPORT) ***/
+  require_once get_template_directory() . '/vendor/ar-php/ar-php/I18N/Arabic.php';
+  $Arabic = new I18N_Arabic('Glyphs');
+  $post_title = get_post_meta($post_id, "short_title", true);
+  $post_title = !empty($post_title) ? $post_title : get_the_title($post_id);
+  $post_title = $Arabic->utf8Glyphs($post_title);
+
+  $font_path  = get_stylesheet_directory() . '/assets/stylesheets/fonts/tajawal/Tajawal-Bold.ttf';
+  if (file_exists($font_path)) {
+      $font_size = 60;
+      $angle = 0;
+  
+      // Allocate white color for text.
+      $text_color = imagecolorallocate($img, 255, 255, 255);
+  
+      // Split text into lines (assuming lines are separated by \n)
+      $lines = explode("\n", $post_title);
+      $line_height = $font_size * 1.2; // Adjust line height as needed
+  
+      // Calculate total text height
+      $total_text_height = count($lines) * $line_height;
+  
+      // Calculate starting Y position (35% from the bottom)
+      $start_y = $img_height * 0.65 - ($total_text_height / 2); // 35% from the bottom
+  
+      // Loop through each line and render it
+      foreach ($lines as $line) {
+          // Calculate bounding box for the current line
+          $bbox = imagettfbbox($font_size, $angle, $font_path, $line);
+          if ($bbox) {
+              // Calculate text width and height for the current line
+              $text_width = abs($bbox[2] - $bbox[0]); // Width of the text
+              $text_height = abs($bbox[7] - $bbox[1]); // Height of the text
+
+              // Ensure text width does not exceed 80% of the image width
+              $max_text_width = $img_width * 0.8;
+              if ($text_width > $max_text_width) {
+                  // Reduce font size proportionally
+                  $font_size = $font_size * ($max_text_width / $text_width);
+                  $line_height = $font_size * 1.2; // Adjust line height for new font size
+
+                  // Recalculate bounding box with new font size
+                  $bbox = imagettfbbox($font_size, $angle, $font_path, $line);
+                  $text_width = abs($bbox[2] - $bbox[0]); // Update text width
+                  $text_height = abs($bbox[7] - $bbox[1]); // Update text height
+              }
+
+              // Center horizontally
+              $x = ($img_width - $text_width) / 2;
+  
+              // Add the text
+              imagettftext($img, $font_size, $angle, $x, $start_y, $text_color, $font_path, $line);
+  
+              // Move Y position down for the next line
+              $start_y += $line_height;
+          }
+      }
+  }
+
+  /*** SAVE THE NEW IMAGE ***/
+  $new_filename = 'post-thumbnail-' . $post_id . '-' . wp_rand() . '.jpg';
+  $new_filepath = trailingslashit($upload_dir['path']) . $new_filename;
+  imagejpeg($img, $new_filepath, 90); // 90 is the JPEG quality.
+  imagedestroy($img);
+
+  /*** ATTACH NEW IMAGE TO POST ***/
+  $wp_filetype = wp_check_filetype($new_filename, null);
+  $attachment = array(
+      'guid'           => trailingslashit($upload_dir['url']) . $new_filename,
+      'post_mime_type' => $wp_filetype['type'],
+      'post_title'     => sanitize_file_name($new_filename),
+      'post_content'   => '',
+      'post_status'    => 'inherit',
+  );
+  
+  $attach_id = wp_insert_attachment($attachment, $new_filepath, $post_id);
+  if (is_wp_error($attach_id)) {
+      return;
+  }
+  
+  require_once(ABSPATH . 'wp-admin/includes/image.php');
+  $attach_data = wp_generate_attachment_metadata($attach_id, $new_filepath);
+  wp_update_attachment_metadata($attach_id, $attach_data);
+
+  // Set the generated image as the featured image.
+  set_post_thumbnail($post_id, $attach_id);
 }
