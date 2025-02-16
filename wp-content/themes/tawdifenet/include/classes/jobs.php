@@ -187,8 +187,10 @@ class Jobs
 
     function shwo_bloc_job_info(){
         global $post;
-        $metas = $this->get_job_post_data($post->ID);
-        echo $this->show_info_job($metas);
+        if($post->post_type == "jobs"){
+            $metas = $this->get_job_post_data($post->ID);
+            echo $this->show_info_job($metas);
+        }
     }
 
     function get_front_labels($job_type){
