@@ -54,6 +54,7 @@ add_action('after_post_content', 'add_in_same_category_block');
 add_action( 'save_post', 'purge_pages_after_save_post', 10, 2 );
 add_action('page_breadcrumbs', 'add_page_breadcrumbs');
 add_action('pre_get_posts', 'pre_get_posts_in_pages');
+add_action('pre_get_posts', 'include_jobs_in_categories_and_search');
 
 add_filter('template_nav_menu', 'change_template_nav_menu');
 add_filter('excerpt_length', 'custom_excerpt_length', 999);
@@ -141,6 +142,7 @@ function add_home_categories_sections()
     foreach ($categories as $categorie) {
       $index++;
       $args = array(
+        'post_type' => ['post','jobs'],
         'posts_per_page'   => $index % 2 == 0 ? 4 : 3,
         'category'         => $categorie->term_id,
         'orderby'          => 'date',
@@ -567,5 +569,16 @@ function pre_get_posts_in_pages($query){
             'include_children' => true,
         ]
     ]);
+  }
+}
+
+function include_jobs_in_categories_and_search($query) {
+  // Check if we're on the main query and not in the admin dashboard
+  if ($query->is_main_query() && !is_admin()) {
+
+      // Include 'jobs' post type in search and category archives
+      if ($query->is_search || $query->is_category()) {
+          $query->set('post_type', array('post', 'jobs')); // Add 'jobs' to post types
+      }
   }
 }

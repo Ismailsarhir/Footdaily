@@ -168,6 +168,7 @@ function sidebar_most_popular_shortcode($atts)
     ), $atts);
 
     $args = array(
+        'post_type' => ['post','jobs'],
         'orderby'        => 'meta_value',
         'meta_key'       => 'post_views_count',
         'order'          => 'DESC',

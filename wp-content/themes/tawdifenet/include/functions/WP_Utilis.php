@@ -103,6 +103,7 @@ function get_related_posts_by_post_id($post_id) {
     }
 
     $args = [
+        'post_type' => ['post','jobs'],
         'post_status'    => ['publish'],
         'posts_per_page' => 3,
         'category'       => $post_categories_ids,
