@@ -1,0 +1,23 @@
+@charset "UTF-8";
+@import "compass/css3";
+@import "utils/bootstrap_v3_custom";
+@import "utils/fonts";
+@import "utils/variables";
+@import "base/global";
+@import "base/header";
+@import "base/dfp_placeholder";
+@import "base/footer";
+
+
+/* Small devices (landscape phones, 576px and up) */
+@media only screen and (max-width: 576px) {
+    @import "mobile/dfp_placeholder_mobile";
+    @import "mobile/header_mobile";
+    @import "mobile/footer_mobile";
+}
+
+/* Medium devices (tablets, 768px and up) */
+@media only screen and (min-width: 577px) and ( max-width: 992px) {
+    @import "tablet/header_tablet";
+    @import "mobile/footer_mobile";
+}

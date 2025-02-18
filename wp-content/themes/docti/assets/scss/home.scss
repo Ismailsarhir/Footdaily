@@ -1,0 +1,19 @@
+@import "mixins/flexbox";
+@import "mixins/shave";
+@import "mixins/custom_section_title";
+@import "utils/variables";
+@import "utils/fonts";
+@import "base/home_top_posts";
+@import "base/sidebar";
+@import "base/home_categories_sections";
+@import "base/follow_and_newsletter_box";
+
+
+/* Small devices (landscape phones, 576px and up) */
+@media only screen and (max-width: 576px) {
+    @import "mobile/home_mobile";
+    @import "mobile/home_categories_sections_mobile";
+}
+
+/* Medium devices (tablets, 768px and up) */
+@media only screen and (min-width: 577px) and ( max-width: 992px) {}

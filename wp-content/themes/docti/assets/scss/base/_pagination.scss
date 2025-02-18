@@ -1,0 +1,91 @@
+.bottom-pagination{
+    margin: 20px 0;
+    .pagination{
+        display: block;
+        @include flex();
+        @include align-items(center);
+        @include justify-content(space-between);
+        margin: 0 auto;
+        padding: 0 10px;
+        width: 60%;
+        height: 50px;
+        border-radius: 25px;
+        background-color: $white-color;
+        box-shadow: $shadow_color 2.4px 2.4px 3.2px;
+        .page-item{
+            font-family: $tajawal-bold;
+            font-size: 16px;
+
+            span, a {
+                @include flex();
+                @include align-items(center);
+                @include justify-content(center);
+                width: 35px;
+                height: 35px;
+                border: none;
+                border-radius: 50%;
+                
+            }
+            
+            a{
+                color: $prussian-blue;
+            }
+            
+            span:not(.dots){
+                background-color: $maximum-yellow;
+                color: $white-color;
+            }
+
+            span.dots{
+                font-size: 20px;
+                padding-bottom: 15px;
+                color: $prussian-blue;
+            }
+
+            &.pagination-btn{
+                @include flex();
+                @include align-items(center);
+                @include justify-content(center);
+                width: 35px;
+                height: 35px;
+                border: none;
+                &::after, a::after{
+                    
+                    font-family: $fontawesome-solid;
+                    font-style: normal;
+                    color: $gray-color;
+                }
+
+                &.prev-btn{
+                    &::after , a::after{
+                        content: "\f054";    
+                    }
+                    
+                }
+
+                &.next-btn{
+                    &::after, a::after{
+                        content: "\f053";    
+                    }
+                }
+
+                &.enabled{
+                    &::after{
+                        content: unset;
+                    }
+                }
+            }
+
+        }
+    }
+}
+
+/* Small devices (landscape phones, 576px and up) */
+@media only screen and (max-width: 576px) {
+    .bottom-pagination{
+        margin-bottom: 40px;
+        .pagination{
+            width: 100%;
+        }
+    }
+}

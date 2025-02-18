@@ -1,0 +1,71 @@
+.header {
+    background-color: $wheat-color;
+    box-shadow: #FCBF49 0px 4px 9px -7px, #FCBF49 5px 10px 10px -5px;
+    .header-container{
+        .header-top-section{
+            margin: 10px;
+            .logo-link{
+                margin: auto;
+                display: block;
+                max-width: 190px;
+            }
+        }
+        .header-bottom-section{
+            font-family: $tajawal-bold;
+            margin-top: 10px;
+            margin-bottom: 15px;
+            display: flex;
+            .header_toplinks {
+                padding: 0;
+                margin: 0;
+                font-size: 20px;
+                width: 95%;
+                display: flex;
+                @include flex-wrap(nowrap);
+                @include align-items(center);
+                .menu-item{
+                    padding: 0 10px;
+                    a{
+                        color: $prussian-blue;
+                        &:hover , &:focus {
+                            text-decoration: none;
+                            color: $tennessee-orange;
+                        }
+                    }
+                    &.current-menu-item{
+                        a{
+                            color: $tennessee-orange;
+                            border-bottom: 3px solid $tennessee-orange;
+                            padding-bottom: 4px;
+                        }
+                    }
+                }
+            }
+            .search-box{
+                width: 5%;
+                button{
+                    width: 40px;
+                    height: 40px;
+                    background-color: $prussian-blue;
+                    border: solid  1px $prussian-blue;
+                    border-radius: 10px;
+                    float: left;
+                    &::after{
+                        display: flex;
+                        content: '\f002';
+                        font-size: 16px;
+                        font-family: $fontawesome-solid;
+                        justify-content: center;
+                        align-items: center;
+                        color:  $maximum-yellow;
+                    }
+                }
+            }
+            @import "search_box_dialog";
+            .search-box-dialog{
+                width: 40%;
+                left: 30%;
+            }
+        }
+    }
+}

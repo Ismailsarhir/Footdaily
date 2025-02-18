@@ -1,5 +1,5 @@
 <?php
-global $tawdifnet_widgets,$posts_custom_fields,$categories_custom_fields,$seo_adaptation;
+global $tawdifnet_widgets,$categories_custom_fields,$seo_adaptation;
 
 require('include/functions/WP_Utilis.php');
 

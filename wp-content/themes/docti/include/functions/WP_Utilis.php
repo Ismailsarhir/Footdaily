@@ -1,0 +1,126 @@
+<?php
+
+if(!function_exists('is_wp_home')){
+    function is_wp_home(){
+        global $wp_query ;
+        return is_home() && empty($wp_query->query);
+    }
+}
+
+function mini_text($text, $max ,$fin= " ...") {
+    $text = trim($text);
+    $text = str_replace('&nbsp;&raquo;', '"', $text);
+    $text = str_replace('&laquo;&nbsp;', '"', $text);
+    $text = html_entity_decode($text, ENT_QUOTES, "utf-8");
+    $text = trim($text);
+    $return = "" ;
+    if ($text != "") {
+        $words = explode(" ", $text );
+        foreach($words as $word) {
+            if ( strlen($return . " " . $word) >$max ) {							
+                return $return . $fin ;
+            }	
+            $return .= " " . $word ;
+        }
+    }
+    return $return;
+}
+
+function clear_text_for_mata($text){
+    $text = strip_tags($text);
+    $text = strip_shortcodes($text);
+    $text = str_replace(array("\"","'","<br>","</br>","\n"),"", $text);
+    return $text;
+}
+
+/**
+* Purge given URL
+*/
+function purge_url($url){
+    if (defined('PURGE_BY_CRON')) {
+        $option_data = ["url" => $url];
+        $option_suffix = md5(json_encode($option_data));
+        update_option("purge_nginx_" . $option_suffix, $option_data, false);
+        return;
+    }
+    $purge_done = true;
+    $parse_url = parse_url($url) ;
+    $home_url = $parse_url['scheme'] .'://' .$parse_url['host'].'/' ;
+    $url_to_purge = str_replace($home_url, $home_url . 'purge/', $url ) ;
+
+    $args ['headers']  = array('Authorization' => 'Basic ' . base64_encode('ayoub:ayoub'));
+    
+    // desktop
+    $args ['user-agent'] = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/93.0.4577.82 Safari/537.36' ;
+    $r = wp_remote_get($url_to_purge, $args);
+    if(is_wp_error($r)){
+        $purge_done = false;
+    }
+    
+    // mobile
+    $args ['user-agent'] = 'Mozilla/5.0 (Linux; Android 6.0.1; Moto G (4)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/93.0.4577.82 Mobile Safari/537.36' ;
+    $r = wp_remote_get($url_to_purge, $args);
+    if(is_wp_error($r)){
+        $purge_done = false;
+    }
+
+    // tablet
+    $args ['user-agent'] = 'Mozilla/5.0 (Linux; Android 10; Tablet; rv:78.0) Gecko/78.0 Firefox/78.0' ;
+    $r = wp_remote_get($url_to_purge, $args);
+    if(is_wp_error($r)){
+        $purge_done = false;
+    }
+    return $purge_done;
+}
+
+
+function seo_link($tag_a,$force_blank = false){
+    $check = false;
+    $tag_a = preg_replace('/\s*(rel|target)\s*=\s*([\'"])[^\'"]*\2/', '', $tag_a);
+    if(strpos($tag_a,DOMAIN_NAME) === false){
+        $tag_a = str_replace("<a","<a rel='nofollow' target='_blank' ",$tag_a);
+        $check = true;
+    }
+    if(!$check && $force_blank){
+        $tag_a = str_replace("<a","<a target='_blank' ",$tag_a);
+    }
+    return $tag_a;
+}
+
+function get_related_posts_by_post_id($post_id) {
+    $bloc_title = "مقالات مشابهة";
+    $post_categories = wp_get_post_categories($post_id, ["fields" => "all"]);
+    $post_categories_ids = [];
+    $post_parent_categories_ids = [];
+
+    if (!empty($post_categories)) {
+        foreach ($post_categories as $category) {
+            $post_categories_ids[] = $category->term_id;
+            if (!empty($category->parent)) {
+                $post_parent_categories_ids[] = $category->parent;
+            }
+        }
+    }
+
+    $args = [
+        'post_status'    => ['publish'],
+        'posts_per_page' => 3,
+        'category'       => $post_categories_ids,
+        'post__not_in'   => [$post_id],
+    ];
+
+    $posts = get_posts($args);
+
+    if (empty($posts) && !empty($post_parent_categories_ids)) {
+        $args['category'] = $post_parent_categories_ids;
+        $posts = get_posts($args);
+    }
+
+    if (empty($posts)) {
+        $bloc_title = "مقالات اخرى";
+        unset($args['category']);
+        $posts = get_posts($args);
+    }
+
+    return ['posts' => $posts, 'bloc_title' => $bloc_title];
+}
