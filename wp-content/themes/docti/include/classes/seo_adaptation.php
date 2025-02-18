@@ -71,7 +71,7 @@ class Seo_adaptation
         } elseif (is_search()) {
             $search_query  = get_search_query();
             if (!empty($search_query)) {
-                $title .= ' | ' . __(' نتائج البحث عن ' . $search_query, 'tawdifenet');
+                $title .= ' | ' . __(' نتائج البحث عن ' . $search_query, 'Docti');
             }
         }
         return $title;
@@ -81,7 +81,7 @@ class Seo_adaptation
     function adapter_content_meta_description($description)
     {
         if (empty($description)) {
-            $default_description = "توفر منصة توظيف نت أفضل الفرص في المغرب للباحثين عن عمل وللطلبة الراغبين في الالتحاق بالمدارس والمعاهد. اكتشف وظائف جديدة، وفرص تعليمية، وكل ما تحتاجه لتحقيق أهدافك المهنية والتعليمية في مكان واحد";
+            $default_description = "تقدم لك أحدث النصائح والمعلومات في مجالات الصحة والجمال والعناية بالجسم. اكتشف نصائح طبية، طرق العناية الذاتية، وأحدث الاتجاهات لتحسين حياتك الصحية والجمالية في مكان واحد Docti منصة";
             if (is_single()) {
                 global $post;
                 $desc = !empty($post->post_excerpt) ? $post->post_excerpt : $post->post_content;

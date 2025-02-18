@@ -9,7 +9,7 @@
     
     $home_last_posts = '<div class="home-last-posts row" dir="rtl">';
     $home_last_posts .= '<div class="last-posts-header col-lx-12"><span class="h-line right"></span>';
-    $home_last_posts .= 'اخر المستجدات<span class="h-line left"></span></div>';
+    $home_last_posts .= 'اخر المقالات<span class="h-line left"></span></div>';
     $home_last_posts .=  '<div class="last-posts-body">';
     $placeholder_src = TEMPLATE_DIRECTORY_URI."/assets/images/placeholder_medium.png";
     $index = 0;

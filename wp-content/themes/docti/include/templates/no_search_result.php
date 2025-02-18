@@ -4,12 +4,12 @@
     </div>
     <div class="no-result-title col-xs-12">
         <h1>
-            <?php __('عفوا', 'tawdifenet') ?>
+            <?php __('عفوا', 'Docti') ?>
         </h1>
     </div>
     <div class="no-result-subtitle col-xs-12">
         <h1>
-            <?php __('لم يتم العثور على نتائج تحتوي على جميع العبارات التي ادخلتها', 'tawdifenet') ?>
+            <?php __('لم يتم العثور على نتائج تحتوي على جميع العبارات التي ادخلتها', 'Docti') ?>
         </h1>
     </div>
 </div>

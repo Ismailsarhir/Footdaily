@@ -119,7 +119,7 @@ function sidebar_nl_shortcode($atts)
 
     $atts = shortcode_atts(array(
         'title' => 'النشرة البريدية',
-        'description' => 'كن اول شخص يتلقى اخبار التوضيف من خلال التسجيل في نشرة البريدية لفريق<span>Tawdifenet</span>',
+        'description' => 'اشترك الآن في النشرة البريدية لفريق Docti وكن أول من يتلقى أحدث الأخبار والنصائح الطبية، والجمال، والعناية بالجسم مباشرة إلى بريدك الإلكتروني.',
     ), $atts);
 
     ob_start(); ?>
@@ -127,7 +127,7 @@ function sidebar_nl_shortcode($atts)
         <div class="sidebar-ln">
             <div class="nl-title col-xs-12"><?php echo $atts['title'] ?></div>
             <div class="nl-image col-xs-12">
-                <img src="<?php echo TEMPLATE_DIRECTORY_URI ?>/assets/images/nl-image.png" alt="newslatter image">
+                <img src="<?php echo TEMPLATE_DIRECTORY_URI ?>/assets/images/nl-image.webp" alt="newslatter image">
             </div>
             <div class="nl-sub-title col-xs-12">
                 <?php echo $atts['description'] ?>
@@ -163,7 +163,7 @@ function sidebar_most_popular_shortcode($atts)
     $output = "";
     $atts = shortcode_atts(array(
         'title' => 'الأكثر مشاهدة',
-        'description' => 'كن اول شخص يتلقى اخبار التوضيف من خلال التسجيل في نشرة البريدية لفريق<span>Tawdifenet</span>',
+        'description' => 'اكتشف المقالات والفيديوهات الأكثر مشاهدة في مجالات الصحة، الجمال، والعناية بالجسم. كن أول من يعرف أحدث المعلومات والنصائح الطبية من خلال الاشتراك في النشرة البريدية لفريق<span>Docti</span>.',
         'nb' => 5
     ), $atts);
 

@@ -7,7 +7,7 @@ get_header();
     <div class="row">
         <div id="search-content" class="page-content search-content col-xs-12 col-sm-12 col-md-8 col-lg-8 pull-right">
             <header class="page-header">
-                <h1 class="page-title"><?php printf(esc_html__('نتائج البحث عن: %s', 'tawdifenet'), '<span>' . get_search_query() . '</span>'); ?></h1>
+                <h1 class="page-title"><?php printf(esc_html__('نتائج البحث عن: %s', 'Docti'), '<span>' . get_search_query() . '</span>'); ?></h1>
             </header>
 
             <?php if (have_posts()) : ?>
@@ -33,11 +33,11 @@ get_header();
                         <img src="<?php echo TEMPLATE_DIRECTORY_URI . '/assets/images/no-result.png' ?>" alt="no result image">
                     </div>
                     <div class="no-result-title col-xs-12">
-                        <?php echo __('عفوا', 'tawdifenet') ?>
+                        <?php echo __('عفوا', 'Docti') ?>
 
                     </div>
                     <div class="no-result-subtitle col-xs-12">
-                        <?php echo  __('لم يتم العثور على نتائج تحتوي على جميع العبارات التي ادخلتها', 'tawdifenet') ?>
+                        <?php echo  __('لم يتم العثور على نتائج تحتوي على جميع العبارات التي ادخلتها', 'Docti') ?>
                     </div>
                 </div>
             <?php endif; ?>

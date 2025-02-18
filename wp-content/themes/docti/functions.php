@@ -91,7 +91,7 @@ function core_enqueue_css_js(): void
   }
   wp_enqueue_script('bootstrap_js', $style_path . '/assets/javascripts/bootstrap.min.js', array('jquery'), CACHE_VERSION_CDN, true);
   wp_enqueue_script('slick_carousel', $style_path . '/assets/javascripts/slick.min.js', array('jquery'), CACHE_VERSION_CDN, true);
-  wp_enqueue_script('tawdifenet-lazyloading', $style_path . '/assets/javascripts/lazyload.min.js', array('jquery'), CACHE_VERSION_CDN, true);
+  wp_enqueue_script('Docti-lazyloading', $style_path . '/assets/javascripts/lazyload.min.js', array('jquery'), CACHE_VERSION_CDN, true);
   wp_enqueue_style('slick_css', $style_path . '/assets/global-css/slick.css', array(), CACHE_VERSION_CDN);
   wp_enqueue_script('core_main_js', $style_path . '/assets/javascripts/main.js', array('jquery'), CACHE_VERSION_CDN, true);
 }
@@ -392,8 +392,8 @@ function arabic_pagination()
     'show_all' => false,
   ));
 
-  $prev_link = get_previous_posts_link(__('', 'tawdifenet'));
-  $next_link = get_next_posts_link(__('', 'tawdifenet'));
+  $prev_link = get_previous_posts_link(__('', 'Docti'));
+  $next_link = get_next_posts_link(__('', 'Docti'));
 
   if ($prev_link) {
     $prev_button = '<li class="pagination-btn prev-btn page-item enabled">' . $prev_link . '</li>';
@@ -540,33 +540,6 @@ function pre_get_posts_in_pages($query){
     $query->set('posts_per_page', 3);
     $query->set('orderby', 'post_date');
     $query->set('order', 'DESC');
-    
-    // supported cats in slid HP
-    $parent_category_slugs = ['الهجرة', 'أخبار','الوظيفة']; 
-
-    $parent_category_ids = [];
-
-    // Get the category IDs from slugs
-    foreach ( $parent_category_slugs as $slug ) {
-        $category = get_term_by('slug', $slug, 'category');
-        if ( $category ) {
-            $parent_category_ids[] = $category->term_id;
-        }
-    }
-
-    if ( empty($parent_category_ids) ) {
-        return;
-    }
-
-    $query->set('tax_query', [
-        [
-            'taxonomy'         => 'category',
-            'field'           => 'term_id',
-            'terms'           => $parent_category_ids,
-            'operator'        => 'IN',
-            'include_children' => true,
-        ]
-    ]);
   }
 }
 
