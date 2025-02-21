@@ -46,13 +46,13 @@ class Google_tag_manager
   function add_script_gtag_to_head(){
     $script_gtm = <<<GTA
       <!-- Google tag (gtag.js) -->
-      <script async src="https://www.googletagmanager.com/gtag/js?id=G-T96CRX649F"></script>
+      <script async src="https://www.googletagmanager.com/gtag/js?id=G-4V7WX5YHCX"></script>
       <script>
         window.dataLayer = window.dataLayer || [];
         function gtag(){dataLayer.push(arguments);}
         gtag('js', new Date());
 
-        gtag('config', 'G-T96CRX649F');
+        gtag('config', 'G-4V7WX5YHCX');
       </script>
       GTA;
     echo $script_gtm;
