@@ -124,3 +124,17 @@ function get_related_posts_by_post_id($post_id) {
 
     return ['posts' => $posts, 'bloc_title' => $bloc_title];
 }
+
+
+function add_preload_thumbnail_single() {
+    if (is_single()) {
+        global $post;
+        if (has_post_thumbnail($post->ID)) {
+            $thumb_url = get_the_post_thumbnail_url($post->ID, 'full');
+            $thumb_extension = pathinfo($thumb_url, PATHINFO_EXTENSION); // Get the image extension
+            if ($thumb_url) {
+                echo '<link rel="preload" as="image" href="' . esc_url($thumb_url) . '" type="image/' . esc_attr($thumb_extension) . '">';
+            }
+        }
+    }
+}

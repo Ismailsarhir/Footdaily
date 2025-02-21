@@ -54,6 +54,7 @@ add_action('page_breadcrumbs', 'add_page_breadcrumbs');
 add_action('pre_get_posts', 'pre_get_posts_in_pages');
 add_action('admin_init', 'image_header_taxonomy_meta_boxes');
 add_action( 'save_post', 'generate_dynamic_thumbnail' );
+add_action('wp_head', 'add_preload_thumbnail_single');
 
 add_filter('template_nav_menu', 'change_template_nav_menu');
 add_filter('excerpt_length', 'custom_excerpt_length', 999);

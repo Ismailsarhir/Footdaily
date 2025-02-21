@@ -127,7 +127,7 @@ function sidebar_nl_shortcode($atts)
         <div class="sidebar-ln">
             <div class="nl-title col-xs-12"><?php echo $atts['title'] ?></div>
             <div class="nl-image col-xs-12">
-                <img src="<?php echo TEMPLATE_DIRECTORY_URI ?>/assets/images/nl-image.webp" alt="newslatter image">
+                <img src="<?php echo TEMPLATE_DIRECTORY_URI ?>/assets/images/nl-image.png" alt="newslatter image">
             </div>
             <div class="nl-sub-title col-xs-12">
                 <?php echo $atts['description'] ?>

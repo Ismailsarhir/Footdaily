@@ -55,6 +55,7 @@ add_action( 'save_post', 'purge_pages_after_save_post', 10, 2 );
 add_action('page_breadcrumbs', 'add_page_breadcrumbs');
 add_action('pre_get_posts', 'pre_get_posts_in_pages');
 add_action('pre_get_posts', 'include_jobs_in_categories_and_search');
+add_action('wp_head', 'add_preload_thumbnail_single');
 
 add_filter('template_nav_menu', 'change_template_nav_menu');
 add_filter('excerpt_length', 'custom_excerpt_length', 999);
