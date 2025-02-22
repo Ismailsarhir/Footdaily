@@ -42,17 +42,34 @@ class Seo_adaptation
         add_filter('wpseo_locale', array($this,'custom_wpseo_locale'));
         add_filter('wpseo_opengraph_type', array($this,'custom_wpseo_opengraph_type'));
         add_filter('wpseo_twitter_metatags', array($this,'custom_wpseo_twitter_metatags'));
+<<<<<<< HEAD
         
+=======
+
+>>>>>>> 5e77d49cafb0b634ec8222332b5df610e65790b5
     }
     function custom_wpseo_locale($locale) {
         return 'ar_AR';
     }
     
     function custom_wpseo_opengraph_type($type) {
+<<<<<<< HEAD
         if (is_singular('jobs')) {
             return 'job';
         }
         return 'article';
+=======
+
+        if (is_search() || is_category() || is_tag() || is_archive() || is_singular('post')) {
+            return 'article';
+        }
+    
+        if (is_singular('jobs')) {
+            return 'profile';
+        }
+    
+        return 'website';
+>>>>>>> 5e77d49cafb0b634ec8222332b5df610e65790b5
     }
     
     function custom_wpseo_twitter_metatags($twitter_metatags) {
