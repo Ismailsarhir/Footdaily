@@ -131,15 +131,15 @@ class Jobs
         ),
     );
     private $config_thumbnail = [
-        "auto_thumbnail" => array(
-            'label' => 'Auto thumbnail',
-            'key' => "auto_thumbnail",
+        "disable_auto_thumbnail" => array(
+            'label' => 'Disable Auto thumbnail',
+            'key' => "disable_auto_thumbnail",
             'type' => 'select',
             "options" => [
                 "off" => "No",
                 "on" =>  "Yes",
             ],
-            'placeholder' => 'Auto thumbnail',
+            'placeholder' => 'Disable thumbnail thumbnail',
         ),
         "short_title" => array(
             'label' => 'Short title',
