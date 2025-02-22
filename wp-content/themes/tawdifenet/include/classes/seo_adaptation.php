@@ -144,19 +144,16 @@ class Seo_adaptation
     }
 
     function custom_rewrite_page_canonical_url($canonical) {
+        global $wp;
+        $canonical = home_url($wp->request);
 
-        $page_name = get_query_var('page_name');    
-        if(!empty($page_name)) {
-            global $wp;
-            $canonical = home_url($wp->request);
-        }
-    
         $page = get_query_var('paged');
         if (!empty($page) && $page > 1) {
             $canonical = rtrim($canonical,"/");
             $canonical .= '/page/'. $page."/";
         }
-    
+
+        $canonical = urldecode($canonical);
         return $canonical;
     }
 
