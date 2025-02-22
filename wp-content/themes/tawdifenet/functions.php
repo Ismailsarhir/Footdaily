@@ -600,12 +600,20 @@ function image_header_taxonomy_meta_boxes() {
         'id' => 'custom-header-image',
         'fields' => array(
           array(
-          'name' => 'Image',
+          'name' => 'Image 1',
           'desc' => '',
           'id' => 'custom-header-image',
           'type' => 'image',
           'std' => '',
-      ))
+          ),
+          array(
+            'name' => 'Image 2',
+            'desc' => '',
+            'id' => 'custom-header-image-2',
+            'type' => 'image',
+            'std' => '',
+          )
+      )
     );
     new RW_Taxonomy_Meta($meta_section);
 }
@@ -615,21 +623,33 @@ function image_valide_taxonomy_meta_boxes() {
     return;
   }
   $taxonomies = array('category'); 
-    $meta_section = array('title' => 'Image Valide',
-      'taxonomies' => $taxonomies,
-      'id' => 'cat_image_valide',
-      'fields' => array(
-        array(
-        'name' => 'This image is valide ?',
+  $meta_section = array(
+    'title' => 'Images Validation',
+    'taxonomies' => $taxonomies,
+    'id' => 'cat_image_valide',
+    'fields' => array(
+      array(
+        'name' => 'Image 1',
         'desc' => '',
         'id' => 'cat_image_valide',
         'type' => 'select',
         'options' => array(     
-					'no' => 'No',
-					'yes' => 'Yes'
-				),
+          'no' => 'No',
+          'yes' => 'Yes'
+        ),
         'std' => '',
-    )
+      ),
+      array(
+        'name' => 'Image 2',
+        'desc' => '',
+        'id' => 'cat_image_2_valide',
+        'type' => 'select',
+        'options' => array(     
+          'no' => 'No',
+          'yes' => 'Yes'
+        ),
+        'std' => '',
+      )
     )
   );
   new RW_Taxonomy_Meta($meta_section);
@@ -653,39 +673,37 @@ function generate_dynamic_thumbnail($post_id) {
   }
 
   // GET thumbnail from posts categories
-  $post_parent_categories_ids = [];
-  $select_cat_id = 0;
+  $cat_thumb_ids = [];
   foreach ($categories as $category) {
+
+      // img 1
       $cat_thumb_id = get_term_meta($category->term_id, 'thumbnail_id', true);
       if (!empty($cat_thumb_id)) {
-          $select_cat_id = $category->term_id;
-          break;
+          $cat_image_valide = get_term_meta($category->term_id, 'cat_image_valide', true);
+          if (!empty($cat_image_valide) && $cat_image_valide == "yes") {
+            $cat_thumb_ids[] = $cat_thumb_id;
+          }        
       }
-      if (!empty($category->parent)) {
-          $post_parent_categories_ids[] = $category->parent;
-      }
+
+      // img 2
+      $cat_thumb_id_2 = get_term_meta($category->term_id, 'thumbnail_id_2', true);
+      if (!empty($cat_thumb_id_2)) {
+        $cat_image_valide = get_term_meta($category->term_id, 'cat_image_2_valide', true);
+        if (!empty($cat_image_valide) && $cat_image_valide == "yes") {
+          $cat_thumb_ids[] = $cat_thumb_id_2;
+        }        
+    }
   }
 
-  if (empty($cat_thumb_id) && !empty($post_parent_categories_ids)) {
-      foreach ($post_parent_categories_ids as $cat_id) {
-          $cat_thumb_id = get_term_meta($cat_id, 'thumbnail_id', true);
-          if (!empty($cat_thumb_id)) {
-              $select_cat_id = $cat_id;
-              break;
-          }
-      }
-  }
-
-  if (empty($cat_thumb_id) || empty($select_cat_id)) {
+var_dump($cat_thumb_ids);
+  if (empty($cat_thumb_ids)) {
       return;
   }
-
-  $cat_image_valide = get_term_meta($select_cat_id, 'cat_image_valide', true);
-  if (empty($cat_image_valide) || $cat_image_valide != "yes") {
-    return;
-  }
   
+  $random_img = array_rand($cat_thumb_ids);
+  $cat_thumb_id = $cat_thumb_ids[$random_img];
 
+ 
   $cat_thumb_url = wp_get_attachment_url($cat_thumb_id);
 
   if (empty($cat_thumb_url)) {

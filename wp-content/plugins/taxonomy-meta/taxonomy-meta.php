@@ -480,9 +480,13 @@ class RW_Taxonomy_Meta {
 		update_option( $this->_meta['id'], $metas );
 		if(!empty($term_id)){
 			$thumbnail_id = isset($_POST["custom-header-image"]) ? reset($_POST["custom-header-image"]) : "";
+			$thumbnail_id_2 = isset($_POST["custom-header-image-2"]) ? reset($_POST["custom-header-image-2"]) : "";
 			$cat_image_valide = isset($_POST["cat_image_valide"]) ? $_POST["cat_image_valide"] : "no";
+			$cat_image_2_valide = isset($_POST["cat_image_2_valide"]) ? $_POST["cat_image_2_valide"] : "no";
 			update_term_meta($term_id,"thumbnail_id",$thumbnail_id);
+			update_term_meta($term_id,"thumbnail_id_2",$thumbnail_id_2);
 			update_term_meta($term_id,"cat_image_valide",$cat_image_valide);
+			update_term_meta($term_id,"cat_image_2_valide",$cat_image_2_valide);
 		}
 	}
 
