@@ -36,6 +36,7 @@ class Seo_adaptation
         // canonical
         add_filter( 'wpseo_canonical',  array($this,'custom_rewrite_page_canonical_url'), 11);
         add_filter( 'wpseo_opengraph_url',  array($this,'custom_rewrite_page_canonical_url'));
+        add_filter('wpseo_canonical', array($this,'fix_wpseo_canonical_url'));
 
         // images
         add_filter( 'wpseo_opengraph_image',  array($this,'custom_wpseo_image_url'), 11);
@@ -51,6 +52,10 @@ class Seo_adaptation
       //  add_action('wp_head', 'custom_job_posting_schema');
 
 
+    }
+
+    function fix_wpseo_canonical_url($canonical) {
+        return urldecode($canonical);
     }
 
     function custom_job_posting_schema() {
