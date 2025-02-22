@@ -34,13 +34,73 @@ class Seo_adaptation
 
 
         // canonical
-        add_filter( 'wpseo_canonical', 'custom_rewrite_page_canonical_url', 11);
-        add_filter( 'wpseo_opengraph_url', 'custom_rewrite_page_canonical_url');
+        add_filter( 'wpseo_canonical',  array($this,'custom_rewrite_page_canonical_url'), 11);
+        add_filter( 'wpseo_opengraph_url',  array($this,'custom_rewrite_page_canonical_url'));
 
         // images
-        add_filter( 'wpseo_opengraph_image', 'custom_wpseo_image_url', 11);
-        add_filter( 'wpseo_twitter_image', 'custom_yoast_twitter_image' );
+        add_filter( 'wpseo_opengraph_image',  array($this,'custom_wpseo_image_url'), 11);
+        add_filter( 'wpseo_twitter_image',  array($this,'custom_yoast_twitter_image') );
 
+        add_filter('wpseo_locale', array($this,'custom_wpseo_locale'));
+        add_filter('wpseo_opengraph_type', array($this,'custom_wpseo_opengraph_type'));
+        add_filter('wpseo_twitter_metatags', array($this,'custom_wpseo_twitter_metatags'));
+
+
+        // job
+        #TODO
+      //  add_action('wp_head', 'custom_job_posting_schema');
+
+
+    }
+
+    function custom_job_posting_schema() {
+        if (is_singular('jobs')) {
+            $job_title = get_the_title();
+            $company_name = 'الحكومة المغربية';
+            $job_location = 'المغرب';
+            
+            $schema = array(
+                '@context' => 'https://schema.org',
+                '@type' => 'JobPosting',
+                'title' => $job_title,
+                'hiringOrganization' => array(
+                    '@type' => 'Organization',
+                    'name' => $company_name,
+                ),
+                'jobLocation' => array(
+                    '@type' => 'Place',
+                    'address' => array(
+                        '@type' => 'PostalAddress',
+                        'addressLocality' => $job_location,
+                    ),
+                ),
+            );
+            echo '<script type="application/ld+json">' . json_encode($schema) . '</script>';
+        }
+    }
+    
+    function custom_wpseo_locale($locale) {
+        return 'ar_AR';
+    }
+    
+    function custom_wpseo_opengraph_type($type) {
+
+        if (is_search() || is_category() || is_tag() || is_archive() || is_singular('post')) {
+            return 'article';
+        }
+    
+        if (is_singular('jobs')) {
+            return 'profile';
+        }
+    
+        return 'website';
+    }
+    
+    function custom_wpseo_twitter_metatags($twitter_metatags) {
+        if (isset($twitter_metatags['twitter:label1'])) {
+            $twitter_metatags['twitter:label1'] = 'وقت القراءة المتوقع'; // Arabic for "Est. reading time"
+        }
+        return $twitter_metatags;
     }
 
     function custom_yoast_twitter_image( $twitter_image ) {
@@ -118,7 +178,6 @@ class Seo_adaptation
             $current_category = get_queried_object();
             if ($current_category instanceof WP_Term) {
                 $category_name = $current_category->name;
-                $title = bloginfo('name');
                 if (!empty($category_name)) {
                     $title .= ' | ' . $category_name;
                 }
