@@ -14,6 +14,7 @@ class Seo_adaptation
     
     public function __construct()
     {   
+        // title / desc
         add_filter('wp_title_rss', array($this, 'remove_date_from_wp_title_rss'));
         add_filter('wpseo_metadesc', array($this, 'adapter_content_meta_description'));
         add_filter('wpseo_og_description', array($this, 'adapter_content_meta_description'));
@@ -32,6 +33,66 @@ class Seo_adaptation
         add_filter('the_content', array($this, 'add_rol_nofollow_all_link_in_content'));
 
 
+        // canonical
+        add_filter( 'wpseo_canonical', 'custom_rewrite_page_canonical_url', 11);
+        add_filter( 'wpseo_opengraph_url', 'custom_rewrite_page_canonical_url');
+
+        // images
+        add_filter( 'wpseo_opengraph_image', 'custom_wpseo_image_url', 11);
+        add_filter( 'wpseo_twitter_image', 'custom_yoast_twitter_image' );
+
+    }
+
+    function custom_yoast_twitter_image( $twitter_image ) {
+    
+        if (is_single()) {
+            global $post;
+            $post_thumb = get_the_post_thumbnail_url(  $post->ID );
+            if (!empty($post_thumb)) {
+                $twitter_image = $post_thumb;
+            }   
+        }elseif (is_category()) {
+            $current_category = get_queried_object();
+            $cat_thumb_id = get_term_meta($current_category->term_id, 'thumbnail_id', true);
+            $cat_thumb_url = wp_get_attachment_url($cat_thumb_id);
+            if (!empty($cat_thumb_url)) {
+                $twitter_image = $cat_thumb_url;
+            }
+        }
+        
+        return $twitter_image;
+    }
+    
+
+    function custom_wpseo_image_url($image_url) {
+    
+        if (is_category()) {
+            $current_category = get_queried_object();
+            $cat_thumb_id = get_term_meta($current_category->term_id, 'thumbnail_id', true);
+            $cat_thumb_url = wp_get_attachment_url($cat_thumb_id);
+            if (!empty($cat_thumb_url)) {
+                $image_url = $cat_thumb_url;
+            }
+        }
+
+        return $image_url;
+    }
+
+    function custom_rewrite_page_canonical_url($canonical) {
+
+        $page_name = get_query_var('page_name');    
+        if(!empty($page_name)) {
+            global $wp;
+            $canonical = home_url($wp->request);
+        }
+    
+        $page = get_query_var('paged');
+        if (!empty($page) && $page > 1) {
+            $canonical = rtrim($canonical,"/");
+            $canonical .= '/page/'. $page."/";
+        }
+    
+        return $canonical;
     }
 
     function add_rol_nofollow_all_link_in_content($content)
