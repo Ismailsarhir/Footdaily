@@ -129,8 +129,10 @@ class Jobs
             'type' => 'input_int',
             'placeholder' => 'ضع رقم المقال',
         ),
-    );
-    private $config_thumbnail = [
+        "bloc_title_2" =>  array(
+            'label' => 'Config Thumbnail',
+            'type' => 'bloc_title',
+        ),
         "disable_auto_thumbnail" => array(
             'label' => 'Disable Auto thumbnail',
             'key' => "disable_auto_thumbnail",
@@ -147,7 +149,8 @@ class Jobs
             'type' => 'input_text',
             'placeholder' => 'Title',
         ),
-    ];
+    );
+
     private $front_labels = [];
 
 	public static function get_instance()
@@ -162,9 +165,6 @@ class Jobs
     {
         $posts_custom_fields = new Posts_custom_fields($this->job_custom_fields,"jobs","معلومات عن المباراة");
         $posts_custom_fields->run();
-
-        $auto_thumbnail = new Posts_custom_fields($this->config_thumbnail,"jobs","Thumbnail");
-        $auto_thumbnail->run();
         
         add_action('init', [$this,'custom_post_type_jobs']);
         add_action("init_post_content",[$this,'shwo_bloc_job_info']);
