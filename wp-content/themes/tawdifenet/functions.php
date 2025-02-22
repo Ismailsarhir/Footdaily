@@ -683,7 +683,7 @@ function generate_dynamic_thumbnail($post_id) {
   imagefilledrectangle($img, 0, 0, imagesx($img), imagesy($img), $blue);
 
   /*** ADDING LOGO ***/
-  $logo_path = get_stylesheet_directory() . '/assets/images/horizontal-logo.png';
+  $logo_path = get_stylesheet_directory() . '/assets/images/horizontal-logo-w.png';
 
   if (file_exists($logo_path)) {
       $logo = imagecreatefrompng($logo_path);
