@@ -67,6 +67,9 @@ add_filter('the_content', 'insert_ads_in_post_content');
 add_filter('show_widget_wraper', 'remove_widget_text_wrapper', 3, 10);
 add_filter('template_include', 'redirect_page_to_single_template');
 
+add_config_auto_thumbnail_to_post();
+
+
 function enqueue_theme_styles()
 {
   $style_path = get_template_directory_uri();
@@ -796,4 +799,29 @@ function generate_dynamic_thumbnail($post_id) {
 
   // Set the generated image as the featured image.
   set_post_thumbnail($post_id, $attach_id);
+}
+
+
+
+function add_config_auto_thumbnail_to_post(){
+  $config_thumbnail = [
+      "auto_thumbnail" => array(
+          'label' => 'Auto thumbnail',
+          'key' => "auto_thumbnail",
+          'type' => 'select',
+          "options" => [
+              "off" => "No",
+              "on" =>  "Yes",
+          ],
+          'placeholder' => 'Auto thumbnail',
+      ),
+      "short_title" => array(
+          'label' => 'Short title',
+          'key' => "short_title",
+          'type' => 'input_text',
+          'placeholder' => 'Title',
+      ),
+  ];
+  $auto_thumbnail = new Posts_custom_fields($config_thumbnail,"post","Thumbnail");
+  $auto_thumbnail->run();
 }
