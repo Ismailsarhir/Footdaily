@@ -84,12 +84,6 @@ class Seo_adaptation
     }
     
     function custom_wpseo_opengraph_type($type) {
-<<<<<<< HEAD
-        if (is_singular('jobs')) {
-            return 'job';
-        }
-        return 'article';
-=======
 
         if (is_search() || is_category() || is_tag() || is_archive() || is_singular('post')) {
             return 'article';
@@ -100,7 +94,6 @@ class Seo_adaptation
         }
     
         return 'website';
->>>>>>> 5e77d49cafb0b634ec8222332b5df610e65790b5
     }
     
     function custom_wpseo_twitter_metatags($twitter_metatags) {
