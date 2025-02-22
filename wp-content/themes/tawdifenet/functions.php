@@ -695,7 +695,6 @@ function generate_dynamic_thumbnail($post_id) {
     }
   }
 
-var_dump($cat_thumb_ids);
   if (empty($cat_thumb_ids)) {
       return;
   }
@@ -773,7 +772,11 @@ var_dump($cat_thumb_ids);
   $Arabic = new I18N_Arabic('Glyphs');
   $post_title = get_post_meta($post_id, "short_title", true);
   $post_title = !empty($post_title) ? $post_title : get_the_title($post_id);
+  $post_title = str_replace(".","",$post_title);
   $post_title = $Arabic->utf8Glyphs($post_title);
+  $arabicNumbers = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+  $frenchNumbers = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+  $post_title = str_replace($arabicNumbers, $frenchNumbers, $post_title);
 
   $font_path  = get_stylesheet_directory() . '/assets/stylesheets/fonts/IBMPlexSansArabic-Bold.ttf';
   if (file_exists($font_path)) {
