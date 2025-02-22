@@ -478,6 +478,10 @@ class RW_Taxonomy_Meta {
 
 		$metas[$term_id] = $meta;
 		update_option( $this->_meta['id'], $metas );
+		if(!empty($_POST["tag_ID"])){
+			$thumbnail_id = isset($_POST["custom-header-image"]) ? reset($_POST["custom-header-image"]) : "";
+			update_term_meta($_POST["tag_ID"],"thumbnail_id",$thumbnail_id);
+		}
 	}
 
 	/******************** BEGIN META BOX DELETE **********************/
