@@ -757,7 +757,7 @@ function generate_dynamic_thumbnail($post_id) {
   $post_title = !empty($post_title) ? $post_title : get_the_title($post_id);
   $post_title = $Arabic->utf8Glyphs($post_title);
 
-  $font_path  = get_stylesheet_directory() . '/assets/stylesheets/fonts/tajawal/Tajawal-Bold.ttf';
+  $font_path  = get_stylesheet_directory() . '/assets/stylesheets/fonts/IBMPlexSansArabic-Bold.ttf';
   if (file_exists($font_path)) {
       $font_size = 60;
       $angle = 0;
@@ -789,7 +789,7 @@ function generate_dynamic_thumbnail($post_id) {
               if ($text_width > $max_text_width) {
                   // Reduce font size proportionally
                   $font_size = $font_size * ($max_text_width / $text_width);
-                  $line_height = $font_size * 1.2; // Adjust line height for new font size
+                  $line_height = $font_size * 1.8; // Adjust line height for new font size
 
                   // Recalculate bounding box with new font size
                   $bbox = imagettfbbox($font_size, $angle, $font_path, $line);
