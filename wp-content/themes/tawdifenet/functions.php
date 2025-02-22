@@ -318,7 +318,6 @@ function add_page_breadcrumbs()
 
 function get_breadcrumb()
 {
-  global $post;
   $breadcrumb = array();
   $breadcrumb_items = array();
   $home_url = home_url();
@@ -333,13 +332,11 @@ function get_breadcrumb()
   <a href="' . home_url() . '" itemprop="item"><span itemprop="name">الرئيسية</span></a>
   <meta itemprop="position" content="CNT_COUNT" /></li>';
 
-
   $current_post_id = get_the_ID();
   $current_post_permalink = get_permalink($current_post_id);
   $page_url = rawurldecode($current_post_permalink);
   $link_current_page = str_replace(get_site_url() . '/', '', $page_url);
   $link_current_page = explode('/', $link_current_page);
-
   for ($i = 0; $i < count($link_current_page) - 1; $i++) {
     $link_part = $link_current_page[$i];
     $cat_object = get_category_by_slug($link_part);
@@ -350,6 +347,15 @@ function get_breadcrumb()
       <meta itemprop="position" content="CNT_COUNT" /></li>';
     }
   }
+
+  if(is_single()){
+    global $post;
+    $breadcrumb[] = "<li><span>" .$post->post_title. "</span></li>";
+  }elseif(is_category() && count($breadcrumb) == 1){
+    $current_category = get_queried_object();
+    $breadcrumb[] = "<li><span>" .$current_category->name. "</span></li>";
+  }
+  
   echo '<div id="breadcrumbs" class="breadcrumbs" ><ul class="breadcrumbs-list list-inline" >' . implode('<span class="separator">></span>', $breadcrumb) . '</ul></div>';
 }
 
