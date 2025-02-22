@@ -478,9 +478,11 @@ class RW_Taxonomy_Meta {
 
 		$metas[$term_id] = $meta;
 		update_option( $this->_meta['id'], $metas );
-		if(!empty($_POST["tag_ID"])){
+		if(!empty($term_id)){
 			$thumbnail_id = isset($_POST["custom-header-image"]) ? reset($_POST["custom-header-image"]) : "";
-			update_term_meta($_POST["tag_ID"],"thumbnail_id",$thumbnail_id);
+			$cat_image_valide = isset($_POST["cat_image_valide"]) ? $_POST["cat_image_valide"] : "no";
+			update_term_meta($term_id,"thumbnail_id",$thumbnail_id);
+			update_term_meta($term_id,"cat_image_valide",$cat_image_valide);
 		}
 	}
 

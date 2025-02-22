@@ -58,6 +58,7 @@ add_action('pre_get_posts', 'include_jobs_in_categories_and_search');
 add_action('wp_head', 'add_preload_thumbnail_single');
 add_action('admin_init', 'image_header_taxonomy_meta_boxes');
 add_action( 'save_post', 'generate_dynamic_thumbnail' );
+add_action('admin_init', 'image_valide_taxonomy_meta_boxes');
 
 add_filter('template_nav_menu', 'change_template_nav_menu');
 add_filter('excerpt_length', 'custom_excerpt_length', 999);
@@ -588,6 +589,7 @@ function include_jobs_in_categories_and_search($query) {
       }
   }
 }
+
 function image_header_taxonomy_meta_boxes() {
     if (!class_exists('RW_Taxonomy_Meta')) {
       return;
@@ -608,6 +610,31 @@ function image_header_taxonomy_meta_boxes() {
     new RW_Taxonomy_Meta($meta_section);
 }
 
+function image_valide_taxonomy_meta_boxes() {
+  if (!class_exists('RW_Taxonomy_Meta')) {
+    return;
+  }
+  $taxonomies = array('category'); 
+    $meta_section = array('title' => 'Image Valide',
+      'taxonomies' => $taxonomies,
+      'id' => 'cat_image_valide',
+      'fields' => array(
+        array(
+        'name' => 'This image is valide ?',
+        'desc' => '',
+        'id' => 'cat_image_valide',
+        'type' => 'select',
+        'options' => array(     
+					'no' => 'No',
+					'yes' => 'Yes'
+				),
+        'std' => '',
+    )
+    )
+  );
+  new RW_Taxonomy_Meta($meta_section);
+}
+
 
 
 function generate_dynamic_thumbnail($post_id) {
@@ -615,8 +642,8 @@ function generate_dynamic_thumbnail($post_id) {
       return;
   }
 
-  $auto_thumbnail = get_post_meta($post_id, 'auto_thumbnail', true);
-  if (empty($auto_thumbnail) || $auto_thumbnail != "on") {
+  $disable_auto_thumbnail = get_post_meta($post_id, 'disable_auto_thumbnail', true);
+  if (!empty($disable_auto_thumbnail) && $disable_auto_thumbnail == "on") {
       return;
   }
   
@@ -627,9 +654,11 @@ function generate_dynamic_thumbnail($post_id) {
 
   // GET thumbnail from posts categories
   $post_parent_categories_ids = [];
+  $select_cat_id = 0;
   foreach ($categories as $category) {
       $cat_thumb_id = get_term_meta($category->term_id, 'thumbnail_id', true);
       if (!empty($cat_thumb_id)) {
+          $select_cat_id = $category->term_id;
           break;
       }
       if (!empty($category->parent)) {
@@ -641,14 +670,22 @@ function generate_dynamic_thumbnail($post_id) {
       foreach ($post_parent_categories_ids as $cat_id) {
           $cat_thumb_id = get_term_meta($cat_id, 'thumbnail_id', true);
           if (!empty($cat_thumb_id)) {
+              $select_cat_id = $cat_id;
               break;
           }
       }
   }
 
-  if (empty($cat_thumb_id)) {
+  if (empty($cat_thumb_id) || empty($select_cat_id)) {
       return;
   }
+
+  $cat_image_valide = get_term_meta($select_cat_id, 'cat_image_valide', true);
+  if (empty($cat_image_valide) || $cat_image_valide != "yes") {
+    return;
+  }
+  
+
   $cat_thumb_url = wp_get_attachment_url($cat_thumb_id);
 
   if (empty($cat_thumb_url)) {
@@ -805,22 +842,22 @@ function generate_dynamic_thumbnail($post_id) {
 
 function add_config_auto_thumbnail_to_post(){
   $config_thumbnail = [
-      "auto_thumbnail" => array(
-          'label' => 'Auto thumbnail',
-          'key' => "auto_thumbnail",
-          'type' => 'select',
-          "options" => [
-              "off" => "No",
-              "on" =>  "Yes",
-          ],
-          'placeholder' => 'Auto thumbnail',
-      ),
-      "short_title" => array(
-          'label' => 'Short title',
-          'key' => "short_title",
-          'type' => 'input_text',
-          'placeholder' => 'Title',
-      ),
+      "disable_auto_thumbnail" => array(
+        'label' => 'Disable Auto thumbnail',
+        'key' => "disable_auto_thumbnail",
+        'type' => 'select',
+        "options" => [
+            "off" => "No",
+            "on" =>  "Yes",
+        ],
+        'placeholder' => 'Disable thumbnail thumbnail',
+    ),
+    "short_title" => array(
+        'label' => 'Short title',
+        'key' => "short_title",
+        'type' => 'input_text',
+        'placeholder' => 'Title',
+    ),
   ];
   $auto_thumbnail = new Posts_custom_fields($config_thumbnail,"post","Thumbnail");
   $auto_thumbnail->run();
