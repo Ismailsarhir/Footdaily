@@ -9,7 +9,7 @@
             }
         }
     }
-    &:last-child{
+    &:nth-child(3){
         transform: translate(50%, 0%);
     }
 }
