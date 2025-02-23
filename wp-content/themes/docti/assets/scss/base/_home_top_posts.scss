@@ -26,7 +26,8 @@
                     box-shadow: $shadow_color 2.4px 2.4px 3.2px;
                     img{
                         width: 100%;
-                        height: auto;
+                        height: 212px;
+                        min-height: 212px ;
                         max-height: 212px ;
                         object-fit: cover;
                         -webkit-transform: scale(1);

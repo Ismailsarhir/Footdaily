@@ -10,7 +10,7 @@ $post_item_classes =  is_archive() || is_search() ? "col-xs-12 col-sm-6 col-md-6
             $thumbnail_url = get_the_post_thumbnail_url($post, 'thumbnail_365_200', NULL);
             $thumbnail_url = $thumbnail_url ? $thumbnail_url : $placeholder_src;
             
-            $thumbnail = '<img src="' . $placeholder_src . '" data-src="' . $thumbnail_url . '" alt="' . $post_title . '">';
+            $thumbnail = '<img class="image-thumbnail" src="' . $placeholder_src . '" data-src="' . $thumbnail_url . '" alt="' . $post_title . '">';
             echo $thumbnail;
         ?>
         </div>

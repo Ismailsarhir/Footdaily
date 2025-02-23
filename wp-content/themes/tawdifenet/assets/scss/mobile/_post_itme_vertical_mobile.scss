@@ -2,7 +2,9 @@
     .post-item-wrapper{
         .post-thumbnail{
             img{
+                height:84px;
                 max-height:84px;
+                min-height:84px;
             }
         }
         

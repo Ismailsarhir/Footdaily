@@ -57,7 +57,7 @@ add_action('pre_get_posts', 'pre_get_posts_in_pages');
 add_action('pre_get_posts', 'include_jobs_in_categories_and_search');
 add_action('wp_head', 'add_preload_thumbnail_single');
 add_action('admin_init', 'image_header_taxonomy_meta_boxes');
-add_action( 'save_post', 'generate_dynamic_thumbnail' );
+add_action( 'save_post', 'generate_dynamic_thumbnail',9, 2 );
 add_action('admin_init', 'image_valide_taxonomy_meta_boxes');
 
 add_filter('template_nav_menu', 'change_template_nav_menu');
@@ -663,8 +663,8 @@ function image_valide_taxonomy_meta_boxes() {
 
 
 
-function generate_dynamic_thumbnail($post_id) {
-  if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE || wp_is_post_revision($post_id) || has_post_thumbnail($post_id)) {
+function generate_dynamic_thumbnail($post_id,$post) {
+  if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE || wp_is_post_revision($post_id) || has_post_thumbnail($post_id) || !in_array($post->post_status, ['publish','future'])) {
       return;
   }
 
