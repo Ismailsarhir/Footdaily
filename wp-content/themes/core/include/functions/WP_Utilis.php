@@ -7,6 +7,27 @@ if(!function_exists('is_wp_home')){
     }
 }
 
+if(!function_exists('core_wp_is_mobile')){
+    function core_wp_is_mobile(){
+        $return = wp_is_mobile();
+        /*
+        $return = defined('MOBILE_MODE') && MOBILE_MODE;
+        if(!$return){
+            $return = core_wp_is_tablet();
+        }
+        */
+        return $return;
+    }
+}
+
+if(!function_exists('core_wp_is_tablet')){
+    function core_wp_is_tablet(){
+        var_dump(DEVICE_TYPE);
+        return defined('DEVICE_TYPE') && DEVICE_TYPE == 'Tablet';
+    }
+}
+
+
 function mini_text($text, $max ,$fin= " ...") {
     $text = trim($text);
     $text = str_replace('&nbsp;&raquo;', '"', $text);

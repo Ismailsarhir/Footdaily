@@ -1,0 +1,10 @@
+.home-categories-sections{
+    .home-category-section{
+        .home-cat-body{
+            @import "post_item_tablet";
+        }
+    }
+    .home-category-section-vertical{
+        @import "post_itme_vertical_tablet";
+    }
+}

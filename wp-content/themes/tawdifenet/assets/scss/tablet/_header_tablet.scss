@@ -1,0 +1,110 @@
+.header {
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: 0;
+    z-index: 9;
+    .header-container {
+        display: flex;
+        flex-wrap: nowrap;
+        justify-content: center;
+        align-items: center;
+        position: relative;
+
+        .menu-button {
+            width: 30px;
+            height: 30px;
+            display: block;
+            position: absolute;
+            right: 15px;
+            .bar-item {
+                display: block;
+                width: 25px;
+                height: 2px;
+                background-color: $prussian-blue;
+                margin: 5px auto;
+                border-radius: 2px;
+                transition: all .5s;
+            }
+
+            &.active {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+
+                .bar-item {
+                    position: absolute;
+                }
+
+                .item1 {
+                    transform: rotate(45deg);
+                }
+
+                .item2,
+                .item3 {
+                    transform: rotate(135deg);
+                }
+            }
+        }
+
+        .main-logo{
+            max-width: 165px;
+        }
+
+        .search-box{
+            position: absolute;
+            left: 10px;
+            button{
+                width: 40px;
+                height: 40px;
+                border: none;
+                background-color: transparent;
+                &::after{
+                    display: flex;
+                    content: '\f002';
+                    font-size: 20px;
+                    font-family: $fontawesome-solid;
+                    justify-content: center;
+                    align-items: center;
+                    color:  $tajawal-bold;
+                }
+            }
+        }
+
+        .header-menu{
+            position: absolute;
+            top: -100vh;
+            width: 100%;
+            height: auto;
+            z-index: 10;
+            background-color: $wheat-color;
+            border-radius: 0 0 20px 20px ;
+            box-shadow: rgba($shadow_color , .5 ) 0px 114px 112px 20px;
+            height: auto;
+            transition: 0.2s;
+            .header_toplinks{
+                padding: 0;
+                margin: 0;
+                margin: 20px 0;
+                li{
+                    text-align: center;
+                    margin: 30px 0;
+                    font-size: 18px;
+                    font-family: $tajawal-bold;
+                    a{
+                        color: $prussian-blue;
+                    }
+                    &.current-menu-item{
+                        //color:  ;
+                    }
+                }
+            }
+            &.active{
+                top: 56px;
+            }
+        }
+
+        @import "../base/search_box_dialog";
+    }
+
+}

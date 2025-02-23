@@ -43,7 +43,7 @@ get_header();
             <?php endif; ?>
 
         </div>
-        <?php if (!wp_is_mobile()) get_sidebar() ?>
+        <?php if (!core_wp_is_mobile()) get_sidebar() ?>
     </div>
 </div>
 

@@ -7,7 +7,7 @@ $current_cat = $wp_query->queried_object;
 $args = array(
     'parent' => $current_cat->term_id
 );
-$args["number"] = wp_is_mobile() ? 2 : 4;
+$args["number"] = core_wp_is_mobile() ? 2 : 4;
 $childs_categories = get_categories($args);
 if (!empty($current_cat)) :
 ?>
@@ -76,7 +76,7 @@ if (!empty($current_cat)) :
                 </div>
             </div>
         </div>
-        <?php if (!wp_is_mobile()) get_sidebar() ?>
+        <?php if (!core_wp_is_mobile()) get_sidebar() ?>
     </div>
 <?php
 endif;

@@ -19,10 +19,10 @@ get_header();
                 <?php the_excerpt(); ?>
             </div>
             <?php } ?>
-            <?php if (is_active_sidebar('after-mobile-post-thumbnail') && wp_is_mobile()) : ?>
+            <?php if (is_active_sidebar('after-mobile-post-thumbnail') && core_wp_is_mobile()) : ?>
                 <?php dynamic_sidebar('after-mobile-post-thumbnail'); ?>
             <?php endif; ?>
-            <?php if (is_active_sidebar('after-post-thumbnail') && !wp_is_mobile()) : ?>
+            <?php if (is_active_sidebar('after-post-thumbnail') && !core_wp_is_mobile()) : ?>
                 <?php dynamic_sidebar('after-post-thumbnail'); ?>
             <?php endif; ?>
             <?php do_action('before_post_content') ?>
@@ -33,7 +33,7 @@ get_header();
             <?php do_action('after_post_content') ?>
 
         </div>
-        <?php if (!wp_is_mobile()) get_sidebar() ?>
+        <?php if (!core_wp_is_mobile()) get_sidebar() ?>
     </div>
 </div>
 

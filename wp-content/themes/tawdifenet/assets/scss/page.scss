@@ -17,6 +17,6 @@
 
 /* Medium devices (tablets, 768px and up) */
 @media only screen and (min-width: 577px) and ( max-width: 992px) {
-    @import "mobile/single_mobile";
-    @import "mobile/page_mobile";
+    @import "tablet/single_tablet";
+    @import "tablet/page_tablet";
 }

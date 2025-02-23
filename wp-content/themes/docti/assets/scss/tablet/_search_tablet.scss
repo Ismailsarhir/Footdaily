@@ -1,0 +1,45 @@
+#search-content{
+    margin-top: 65px;
+    .page-header{
+        margin: 0;
+        .page-title{
+            font-size: 20px;
+        }
+    }
+    .search-results-posts{
+        @include flex();
+        @include flex-wrap(wrap);
+        .post-item {
+            .post-title{
+                font-size: 19px;
+                min-height: 55px;
+            }   
+        }
+    }
+    
+    .no-result{
+        padding: 30px 0;
+        // .no-result-thumbnail
+        &-thumbnail{
+            img{
+                width: 55%;
+            }
+        }
+        
+        // .no-result-title 
+        &-title{
+            font-size: 30px;
+        }
+        
+        // .no-result-subtitle
+        &-subtitle{
+            font-size: 18px;
+            padding-top: 0;
+        }
+    }
+}
+body.admin-bar{
+    #search-content {
+        margin-top: 30px;
+    }
+}

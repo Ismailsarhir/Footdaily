@@ -1,7 +1,9 @@
 <?php
+define('PATH_TEMPLATE_CORE' , get_theme_root() . '/core');
+
 global $tawdifnet_widgets,$categories_custom_fields,$seo_adaptation;
 
-require('include/functions/WP_Utilis.php');
+require_once PATH_TEMPLATE_CORE . '/include/functions/WP_Utilis.php';
 
 require('include/functions/shortcodes.php');
 
@@ -294,7 +296,7 @@ function display_template_footer()
 
 function change_template_nav_menu($path)
 {
-  if (wp_is_mobile()) {
+  if (core_wp_is_mobile()) {
     $path = '/include/templates/template_mobile_nav_menu.php';
   }
   return $path;
@@ -433,7 +435,7 @@ function custom_get_post_thumbnail($html, $post_id, $post_thumbnail_id, $size, $
 
   $thumbnail_url = wp_get_attachment_image_url($post_thumbnail_id, $size);
 
-  $placeholder_src = !wp_is_mobile() ? TEMPLATE_DIRECTORY_URI . "/assets/images/placeholder.png" : TEMPLATE_DIRECTORY_URI . "/assets/images/placeholder_small.png";
+  $placeholder_src = !core_wp_is_mobile() ? TEMPLATE_DIRECTORY_URI . "/assets/images/placeholder.png" : TEMPLATE_DIRECTORY_URI . "/assets/images/placeholder_small.png";
 
   $attr['src'] = $placeholder_src;
   $attr['data-src'] = $thumbnail_url ? $thumbnail_url : $placeholder_src;
@@ -473,13 +475,13 @@ function insert_ads_in_post_content($content)
 
     $content = $content_with_ads;
   }
-  if (is_active_sidebar('below-content') && !wp_is_mobile()) {
+  if (is_active_sidebar('below-content') && !core_wp_is_mobile()) {
     ob_start();
     dynamic_sidebar('below-content');
     $ads_code = ob_get_clean();
     $content .= $ads_code;
   }
-  if (is_active_sidebar('below-mobile-content') && wp_is_mobile()) {
+  if (is_active_sidebar('below-mobile-content') && core_wp_is_mobile()) {
     ob_start();
     dynamic_sidebar('below-mobile-content');
     $ads_code = ob_get_clean();
@@ -546,7 +548,8 @@ function purge_pages_after_save_post( $post_id, $post ) {
 function pre_get_posts_in_pages($query){
   if (!is_admin() && is_wp_home() && $query->is_main_query()) {
     $query->set('post_type',["post"]);
-    $query->set('posts_per_page', 3);
+    $posts_per_page = core_wp_is_mobile() ? 4 : 3;
+    $query->set('posts_per_page', $posts_per_page);
     $query->set('orderby', 'post_date');
     $query->set('order', 'DESC');
   }
