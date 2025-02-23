@@ -15,9 +15,11 @@ class Google_tag_manager
 
   public function __construct()
   {
-    add_action("wp_head",[$this,"add_script_gtag_to_head"]);
-    add_action("wp_head",[$this,"add_script_gtm_to_head"]);
-    add_action("init_body",[$this,"add_script_gtm_to_body"]);
+    if(IS_PROD){
+      add_action("wp_head",[$this,"add_script_gtag_to_head"]);
+      add_action("wp_head",[$this,"add_script_gtm_to_head"]);
+      add_action("init_body",[$this,"add_script_gtm_to_body"]);
+    }
   }
   
   function add_script_gtm_to_head(){

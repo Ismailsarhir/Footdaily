@@ -9,15 +9,23 @@
             }
         }
     }
+
     .search-results-posts{
         @import "post_item";
         @include flex();
         @include flex-wrap(wrap);
+
         .post-item {
             .post-title{
                 font-size: 19px;
                 min-height: 55px;
-            }   
+            }
+            a .post-thumbnail img{
+                height: 180px;
+                max-height: 180px;
+                min-height: 180px;
+            }
+
         }
     }
     

@@ -3,6 +3,7 @@
 class Seo_adaptation
 {
     private static $instance;
+    private $site_name = "";
 
 	public static function get_instance()
 	{

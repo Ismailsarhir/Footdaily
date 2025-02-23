@@ -10,4 +10,7 @@
 }
 
 /* Medium devices (tablets, 768px and up) */
-@media only screen and (min-width: 577px) and ( max-width: 992px) {}
+@media only screen and (min-width: 577px) and ( max-width: 992px) {
+    @import "mobile/404_mobile";
+
+}

@@ -44,6 +44,7 @@ class Seo_adaptation
         add_filter('wpseo_twitter_metatags', array($this,'custom_wpseo_twitter_metatags'));
 
     }
+    
     function custom_wpseo_locale($locale) {
         return 'ar_AR';
     }
