@@ -3,7 +3,7 @@
         <div class="follow-box col-sm-12 col-md-6 col-lg-6">
             <div class="logo col-xs-12">
                 <?php
-                $placeholder_src = !wp_is_mobile() ? TEMPLATE_DIRECTORY_URI . "/assets/images/placeholder.png" : TEMPLATE_DIRECTORY_URI . "/assets/images/placeholder_small.png";
+                $placeholder_src = !core_wp_is_mobile() ? TEMPLATE_DIRECTORY_URI . "/assets/images/placeholder.png" : TEMPLATE_DIRECTORY_URI . "/assets/images/placeholder_small.png";
 
                 ?>
                 <img src="<?php echo $placeholder_src ?>" data-src="<?php echo TEMPLATE_DIRECTORY_URI ?>/assets/images/logo.png" alt="tawdifenet logo">

@@ -10,7 +10,7 @@ get_header();
 
 <div class="home-container row">
     <?php do_action('home_body'); ?>    
-    <?php if(!wp_is_mobile()) get_sidebar(); ?>
+    <?php if(!core_wp_is_mobile()) get_sidebar(); ?>
 </div>
 
 

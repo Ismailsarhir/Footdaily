@@ -29,9 +29,9 @@
 		
 		?>
 		<div class="container">
-		<?php if ( is_active_sidebar( 'after-page-header' ) && !wp_is_mobile() ): ?>
+		<?php if ( is_active_sidebar( 'after-page-header' ) && !core_wp_is_mobile() ): ?>
     		<?php dynamic_sidebar( 'after-page-header' ); ?>
 		<?php endif; ?>
-		<?php if ( is_active_sidebar( 'after-mobile-page-header' ) && wp_is_mobile() ): ?>
+		<?php if ( is_active_sidebar( 'after-mobile-page-header' ) && core_wp_is_mobile() ): ?>
     		<?php dynamic_sidebar( 'after-mobile-page-header' ); ?>
 		<?php endif; ?>

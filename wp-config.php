@@ -55,6 +55,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /** Sets up WordPress vars and included files. */
 
+require_once(ABSPATH . 'detect-mobile.php');
+
+if( isset($_SERVER['DEVICE_TYPE']) ) {
+    define('DEVICE_TYPE' , $_SERVER['DEVICE_TYPE']);
+}
+
+
 if(strpos( $_SERVER['HTTP_HOST']  , 'tawdife') !== false){
 	// Tawdife
 	define('UPLOADS', 'wp-content/uploads/tawdife');
