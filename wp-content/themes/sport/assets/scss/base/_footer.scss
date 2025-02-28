@@ -1,0 +1,90 @@
+#footer {
+    background-color: rgba($color: $maximum-yellow, $alpha: .3);
+
+    .container {
+        &.footer-top-section {
+
+            .footer-logo {
+                img {
+                    max-width: 88px;
+                    height: auto;
+                    margin: 20px auto;
+                    -webkit-filter: drop-shadow(0px 0px 25px $prussian-blue);
+                    filter: drop-shadow(0px 0px 25px $prussian-blue);
+                }
+            }
+
+            .footer-menu-section {
+                font-family: $tajawal-bold;
+                margin-top: 10px;
+                margin-bottom: 15px;
+
+                .footer-bottomlinks {
+                    padding: 0;
+                    margin: 0;
+                    font-size: 20px;
+                    display: flex;
+                    justify-content: center;
+
+                    .menu-item {
+                        padding: 0 10px;
+
+                        a {
+                            color: $prussian-blue;
+
+                            &:hover,
+                            &:focus {
+                                text-decoration: none;
+                            }
+                        }
+
+                        &.current-menu-item {
+                            a {
+                                color: $maximum-yellow;
+                                border-bottom: 3px solid $maximum-yellow;
+                                padding-bottom: 4px;
+                            }
+                        }
+                    }
+                }
+
+                .search-box {
+                    width: 5%;
+
+                    button {
+                        width: 40px;
+                        height: 40px;
+                        background-color: $prussian-blue;
+                        border: solid 1px $prussian-blue;
+                        border-radius: 10px;
+                        float: left;
+
+                        &::after {
+                            display: flex;
+                            content: '\f002';
+                            font-size: 16px;
+                            font-family: $fontawesome-solid;
+                            justify-content: center;
+                            align-items: center;
+                            color: $maximum-yellow;
+                        }
+                    }
+                }
+            }
+
+        }
+
+        &.footer-bottom-section {
+            @import "social_media_links";
+
+            .social-media-links {
+                margin: 15px 0 25px 0;
+
+                ul {
+                    justify-content: center;
+                }
+            }
+        }
+    }
+
+}

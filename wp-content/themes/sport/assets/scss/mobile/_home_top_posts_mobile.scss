@@ -1,0 +1,35 @@
+.home-top-posts-container {
+    margin-top: 0;
+
+    .home-last-posts {
+        padding: 0 15px;
+
+        .last-posts-header {
+            font-size: 25px;
+            margin-bottom: 10px;
+            margin-top: 80px;
+            .h-line {
+                width: 8%;
+            }
+        }
+    }
+
+    .last-posts-body {
+        .post-item {
+            .post-link {
+                .post-item-img {
+                    img {
+                        height: 210px;
+                        min-height: 210px;
+                        max-height: 210px;
+                    }
+                }
+
+            }
+
+            .post-item-img {
+                border-radius: 15px;
+            }
+        }
+    }
+}

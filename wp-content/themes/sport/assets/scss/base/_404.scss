@@ -1,0 +1,26 @@
+#_404_content{
+    text-align: center;
+    margin: 8% 0;
+    .page-title{
+        padding: 0;
+        font-size: 120px;
+        font-family: $tajawal-bold;
+        color: $prussian-blue;
+    }
+    .page-subtitle{
+        font-size: 30px;
+        font-family: $tajawal-bold;
+        span{
+            position: absolute;
+            padding: 0 15px;
+            font-size: 35px;
+            transform: rotate(-90deg);
+        }
+    }
+    .page-body{
+        margin: 25px 0;
+        font-size: 22px;
+        font-family: $tajawal-regular;
+    }
+
+}

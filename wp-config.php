@@ -128,6 +128,72 @@ if(strpos( $_SERVER['HTTP_HOST']  , 'tawdife') !== false){
 		define('DISALLOW_FILE_MODS', true);
 		define('DOMAIN_NAME', "tawdife.net");
 	}
+}elseif(strpos( $_SERVER['HTTP_HOST']  , 'sport') !== false){
+	// sport
+	define('UPLOADS', 'wp-content/uploads/sport');
+
+	/**#@+
+	 * Authentication unique keys and salts.
+	 *
+	 * Change these to different unique phrases! You can generate these using
+	 * the {@link https://api.wordpress.org/secret-key/1.1/salt/ WordPress.org secret-key service}.
+	 *
+	 * You can change these at any point in time to invalidate all existing cookies.
+	 * This will force all users to have to log in again.
+	 *
+	 * @since 2.6.0
+	 */
+	define('AUTH_KEY',         ':+Z7/D (~=Ec7 <|-$wJ3:Q${6.O=l/!S_@[#Iq_4UjZO.ddDZWNgxMS,$Y*Ij4N');
+	define('SECURE_AUTH_KEY',  '%-0j*klpm`F<k[,9x[v+2/Z+%0rc6Tj|6fXq]akY?|h-(aP=9WfZxZt+E %GI#>@');
+	define('LOGGED_IN_KEY',    'Noew]}S(|HlH; 5+u1jr$:it9jTU{A0Qn2|RKde-09W7^U+]XDtOhi&ck,]P[9G.');
+	define('NONCE_KEY',        'G?ZV&s@qg=@-A|JWQ+dJ7D}>)DN*;($6]/b#>&L[k<eXY5UkqU:7$+XU{A^hMa0/');
+	define('AUTH_SALT',        'N+*v]Aj-cZQ*X.hA3a|`j||Q{4G[jW{rGcx8ZsN/eS=l!Rfw`ch#rabs}tZyasn~');
+	define('SECURE_AUTH_SALT', 'L@bX|+)Y%l`gUpI#eU%:x#&F{C(YpoiXvH7+M>agTF|FK9rnn2=_,JN|j,XTfJ; ');
+	define('LOGGED_IN_SALT',   '0jC{:]b5jRT@qccT2@h:u:Eo<F$w$s1rsDGb./b6vyshrMB-`61wCA3wjLC2_Se6');
+	define('NONCE_SALT',       'Y(H6K}0~5dr$+z/8S1![I;qIDEOpL`TqWTXc$Gpa;RJ)HCcnWbUC&ABaqr`%e{Vm');
+
+	/**#@-*/
+	if ( strpos( $_SERVER['HTTP_HOST']  , 'sport.env') !== false ) {
+		define( 'DB_PASSWORD', 'root' );
+		define('DB_HOST', 'db');
+		define( 'WP_HOME', 'http://sport.env/' );
+		define( 'WP_SITEURL', 'http://sport.env/' );
+		define('WP_DEBUG_DISPLAY', true);
+		define('WP_DEBUG', true);
+		define('IS_PROD', false);
+		define('IS_PREPROD', false);
+		define('IS_LOCAL', true);
+		define( 'DB_NAME', 'sport_db' );
+		define('DOMAIN_NAME', "sport.env");
+
+	}elseif( strpos( $_SERVER['HTTP_HOST']  , 'pp.sport.online') !== false ){
+		define( 'DB_PASSWORD', 'RKs9b23NZ__Eq17zBi9S' );
+		define('DB_HOST', 'localhost');
+		define( 'WP_HOME', 'https://pp.sport.online/' );
+		define( 'WP_SITEURL', 'https://pp.sport.online/' );
+		define('WP_DEBUG_DISPLAY', true);
+		define('WP_DEBUG', true);
+		define('IS_PROD', false);
+		define('IS_LOCAL', false);
+		define('IS_PREPROD', true);
+		define( 'DB_NAME', 'sportpp_db' );
+		define('DISALLOW_FILE_MODS', true);
+		define('DOMAIN_NAME', "pp.sport.online");
+
+	}elseif(strpos( $_SERVER['HTTP_HOST']  , 'sport.online') !== false ){
+		define( 'DB_PASSWORD', 'RKs9b23NZ__Eq17zBi9S' );
+		define('DB_HOST', 'localhost');
+		define( 'WP_HOME', 'https://sport.online/' );
+		define( 'WP_SITEURL', 'https://sport.online/' );
+		define('WP_DEBUG_DISPLAY', false);
+		define('WP_DEBUG', false);
+		define('IS_PROD', true);
+		define('IS_LOCAL', false);
+		define('IS_PREPROD', false);
+		define( 'DB_NAME', 'sport_db' );
+		define('DISALLOW_FILE_MODS', true);
+		define('DOMAIN_NAME', "sport.online");
+	}
 }else{
 	// docti
 	define('UPLOADS', 'wp-content/uploads/docti');
