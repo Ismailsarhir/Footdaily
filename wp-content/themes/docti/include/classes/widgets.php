@@ -1,9 +1,8 @@
 <?php
 
-class Tawdifnet_widgets
+class Docti_widgets extends core_widgets
 {
 
-    private array $args_widgets;
     private static $instance;
 
 	public static function get_instance()
@@ -115,31 +114,7 @@ class Tawdifnet_widgets
                 'after_title' => '</h2>',
             ),
         );
-        add_action('widgets_init', array($this, 'tawdifnet_register_widgets'));
-        add_filter('widget_title', array($this, 'hide_widget_title'), 10, 3);
+        parent::__construct();
     }
 
-    function tawdifnet_register_widgets()
-    {
-        if (function_exists('register_sidebar')) {
-            $args_list = $this->args_widgets;
-            if (!empty($args_list)) {
-                foreach ($args_list as $args) {
-                    register_sidebar($args);
-                }
-            }
-        }
-    }
-
-    function hide_widget_title($title, $instance, $widget_id)
-    {
-        // Check if the current widget has a title
-        if (!empty($title)) {
-            // If the widget has a title, return an empty string to hide it
-            return '';
-        } else {
-            // If the widget does not have a title, return the original title
-            return $title;
-        }
-    }
 }

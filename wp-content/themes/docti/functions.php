@@ -1,17 +1,21 @@
 <?php
 define('PATH_TEMPLATE_CORE' , get_theme_root() . '/core');
 
-global $tawdifnet_widgets,$categories_custom_fields,$seo_adaptation;
+global $docti_widgets,$categories_custom_fields,$seo_adaptation;
 
 require_once PATH_TEMPLATE_CORE . '/include/functions/WP_Utilis.php';
+require_once PATH_TEMPLATE_CORE . '/include/functions/core_shortcodes.php';
+require_once PATH_TEMPLATE_CORE . '/include/classes/core_seo_adaptation.php';
+require_once PATH_TEMPLATE_CORE . '/include/classes/posts_custom_fields.php';
+require_once PATH_TEMPLATE_CORE . '/include/classes/categories_custom_fields.php';
+require_once PATH_TEMPLATE_CORE . '/include/classes/core_widgets.php';
+require_once PATH_TEMPLATE_CORE . '/include/classes/core_google_tag_manager.php';
+
+
 
 require('include/functions/shortcodes.php');
 
 require_once('include/classes/widgets.php');
-
-require_once('include/classes/posts_custom_fields.php');
-
-require_once('include/classes/categories_custom_fields.php');
 
 require_once('include/classes/seo_adaptation.php');
 
@@ -19,7 +23,7 @@ require_once('include/classes/google_tag_manager.php');
 
 
 
-$tawdifnet_widgets = Tawdifnet_widgets::get_instance();
+$docti_widgets = Docti_widgets::get_instance();
 $categories_custom_fields = Categories_custom_fields::get_instance();
 $seo_adaptation = Seo_adaptation::get_instance();
 $google_tag_manager = Google_tag_manager::get_instance();
@@ -143,7 +147,7 @@ function add_home_categories_sections()
     foreach ($categories as $categorie) {
       $index++;
       $args = array(
-        'posts_per_page'   => $index % 2 == 0 ? 4 : 3,
+        'posts_per_page'   => 4,
         'category'         => $categorie->term_id,
         'orderby'          => 'date',
         'order'            => 'DESC',
@@ -296,6 +300,7 @@ function display_template_footer()
 
 function change_template_nav_menu($path)
 {
+  
   if (core_wp_is_mobile()) {
     $path = '/include/templates/template_mobile_nav_menu.php';
   }
@@ -342,10 +347,7 @@ function get_breadcrumb()
     }
   }
 
-  if(is_single()){
-    global $post;
-    $breadcrumb[] = "<li><span>" .$post->post_title. "</span></li>";
-  }elseif(is_category() && count($breadcrumb) == 1){
+  if(is_category() && count($breadcrumb) == 1){
     $current_category = get_queried_object();
     $breadcrumb[] = "<li><span>" .$current_category->name. "</span></li>";
   }

@@ -9,14 +9,13 @@
 @import "base/follow_and_newsletter_box";
 
 
-/* Small devices (landscape phones, 576px and up) */
-@media only screen and (max-width: 576px) {
+@media only screen and (max-width: 575px) {
     @import "mobile/home_mobile";
     @import "mobile/home_categories_sections_mobile";
 }
 
-/* Medium devices (tablets, 768px and up) */
-@media only screen and (min-width: 577px) and ( max-width: 992px) {
+/*  tablet */
+@media only screen and (max-width: 991px) {
     @import "tablet/home_tablet";
     @import "tablet/home_categories_sections_tablet";
 }

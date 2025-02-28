@@ -6,14 +6,17 @@ define('PATH_TEMPLATE_CORE' , get_theme_root() . '/core');
 global $tawdifnet_widgets,$categories_custom_fields,$seo_adaptation;
 
 require_once PATH_TEMPLATE_CORE . '/include/functions/WP_Utilis.php';
+require_once PATH_TEMPLATE_CORE . '/include/functions/core_shortcodes.php';
+require_once PATH_TEMPLATE_CORE . '/include/classes/core_seo_adaptation.php';
+require_once PATH_TEMPLATE_CORE . '/include/classes/posts_custom_fields.php';
+require_once PATH_TEMPLATE_CORE . '/include/classes/categories_custom_fields.php';
+require_once PATH_TEMPLATE_CORE . '/include/classes/core_widgets.php';
+require_once PATH_TEMPLATE_CORE . '/include/classes/core_google_tag_manager.php';
+
 
 require('include/functions/shortcodes.php');
 
 require_once('include/classes/widgets.php');
-
-require_once('include/classes/posts_custom_fields.php');
-
-require_once('include/classes/categories_custom_fields.php');
 
 require_once('include/classes/seo_adaptation.php');
 
@@ -154,7 +157,7 @@ function add_home_categories_sections()
       $index++;
       $args = array(
         'post_type' => ['post','jobs'],
-        'posts_per_page'   => $index % 2 == 0 ? 4 : 3,
+        'posts_per_page'   => 4,
         'category'         => $categorie->term_id,
         'orderby'          => 'date',
         'order'            => 'DESC',
@@ -352,10 +355,7 @@ function get_breadcrumb()
     }
   }
 
-  if(is_single()){
-    global $post;
-    $breadcrumb[] = "<li><span>" .$post->post_title. "</span></li>";
-  }elseif(is_category() && count($breadcrumb) == 1){
+  if(is_category() && count($breadcrumb) == 1){
     $current_category = get_queried_object();
     $breadcrumb[] = "<li><span>" .$current_category->name. "</span></li>";
   }
@@ -713,7 +713,7 @@ function generate_dynamic_thumbnail($post_id,$post) {
   $random_img = array_rand($cat_thumb_ids);
   $cat_thumb_id = $cat_thumb_ids[$random_img];
 
- 
+
   $cat_thumb_url = wp_get_attachment_url($cat_thumb_id);
 
   if (empty($cat_thumb_url)) {
