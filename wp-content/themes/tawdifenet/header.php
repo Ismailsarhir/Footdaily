@@ -24,15 +24,15 @@
 	<div class="black-shadow"></div>
 	<div id="page">
 		<?php
-		// 
-			$template_nav_menu = apply_filters('template_nav_menu', '/include/templates/template_nav_menu.php');
-			include(locate_template($template_nav_menu));
-		
+
+		$template_nav_menu = apply_filters('template_nav_menu', '/include/templates/template_nav_menu.php');
+		include(locate_template($template_nav_menu));
+	
 		?>
 		<div class="container">
 		<?php if ( is_active_sidebar( 'after-page-header' ) && !core_wp_is_mobile() ): ?>
-    		<?php dynamic_sidebar( 'after-page-header' ); ?>
+			<?php dynamic_sidebar( 'after-page-header' ); ?>
 		<?php endif; ?>
 		<?php if ( is_active_sidebar( 'after-mobile-page-header' ) && core_wp_is_mobile() ): ?>
-    		<?php dynamic_sidebar( 'after-mobile-page-header' ); ?>
+			<?php dynamic_sidebar( 'after-mobile-page-header' ); ?>
 		<?php endif; ?>

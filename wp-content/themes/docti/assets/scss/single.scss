@@ -8,12 +8,12 @@
 @import "base/single";
 
 
-/* Small devices (landscape phones, 576px and up) */
-@media only screen and (max-width: 576px) {
+/* Small devices (landscape phones, 575px and up) */
+@media only screen and (max-width: 575px) {
     @import "mobile/single_mobile";
 }
 
-/* Medium devices (tablets, 768px and up) */
-@media only screen and (min-width: 577px) and ( max-width: 992px) {
+/*  tablet */
+@media only screen and (max-width: 991px) {
     @import "tablet/single_tablet";
 }

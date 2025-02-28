@@ -126,7 +126,7 @@ function get_related_posts_by_post_id($post_id) {
     $args = [
         'post_type' => ['post','jobs'],
         'post_status'    => ['publish'],
-        'posts_per_page' => 3,
+        'posts_per_page' => core_wp_is_mobile() ? 4 : 6,
         'category'       => $post_categories_ids,
         'post__not_in'   => [$post_id],
     ];

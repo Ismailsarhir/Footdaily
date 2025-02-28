@@ -4,13 +4,11 @@
 @import "base/404";
 
 
-/* Small devices (landscape phones, 576px and up) */
-@media only screen and (max-width: 576px) {
+@media only screen and (max-width: 575px) {
     @import "mobile/404_mobile";
 }
 
-/* Medium devices (tablets, 768px and up) */
-@media only screen and (min-width: 577px) and ( max-width: 992px) {
+/*  tablet */
+@media only screen and (max-width: 991px) {
     @import "tablet/404_tablet";
-
 }

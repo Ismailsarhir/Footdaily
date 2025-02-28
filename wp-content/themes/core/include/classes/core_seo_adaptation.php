@@ -1,18 +1,10 @@
 <?php
 
-class Seo_adaptation
+class Core_seo_adaptation
 {
-    private static $instance;
-    private $site_name = "";
+    protected $default_description = "";
+    protected $site_name = "";
 
-	public static function get_instance()
-	{
-		if (is_null(self::$instance)) {
-			self::$instance = new self();
-		}
-		return self::$instance;
-	}
-    
     public function __construct()
     {   
         // title / desc
@@ -45,41 +37,8 @@ class Seo_adaptation
         add_filter('wpseo_locale', array($this,'custom_wpseo_locale'));
         add_filter('wpseo_opengraph_type', array($this,'custom_wpseo_opengraph_type'));
         add_filter('wpseo_twitter_metatags', array($this,'custom_wpseo_twitter_metatags'));
-
-
-        // job
-        #TODO
-      //  add_action('wp_head', 'custom_job_posting_schema');
-
-
     }
 
-    function custom_job_posting_schema() {
-        if (is_singular('jobs')) {
-            $job_title = get_the_title();
-            $company_name = 'الحكومة المغربية';
-            $job_location = 'المغرب';
-            
-            $schema = array(
-                '@context' => 'https://schema.org',
-                '@type' => 'JobPosting',
-                'title' => $job_title,
-                'hiringOrganization' => array(
-                    '@type' => 'Organization',
-                    'name' => $company_name,
-                ),
-                'jobLocation' => array(
-                    '@type' => 'Place',
-                    'address' => array(
-                        '@type' => 'PostalAddress',
-                        'addressLocality' => $job_location,
-                    ),
-                ),
-            );
-            echo '<script type="application/ld+json">' . json_encode($schema) . '</script>';
-        }
-    }
-    
     function custom_wpseo_locale($locale) {
         return 'ar_AR';
     }
@@ -189,7 +148,7 @@ class Seo_adaptation
         } elseif (is_search()) {
             $search_query  = get_search_query();
             if (!empty($search_query)) {
-                $title .= ' | ' . __(' نتائج البحث عن ' . $search_query, 'tawdifenet');
+                $title .= ' | ' . __(' نتائج البحث عن ' . $search_query, $this->site_name);
             }
         }
         return $title;
@@ -199,7 +158,6 @@ class Seo_adaptation
     function adapter_content_meta_description($description)
     {
         if (empty($description)) {
-            $default_description = "توفر منصة توظيف نت أفضل الفرص في المغرب للباحثين عن عمل وللطلبة الراغبين في الالتحاق بالمدارس والمعاهد. اكتشف وظائف جديدة، وفرص تعليمية، وكل ما تحتاجه لتحقيق أهدافك المهنية والتعليمية في مكان واحد";
             if (is_single()) {
                 global $post;
                 $desc = !empty($post->post_excerpt) ? $post->post_excerpt : $post->post_content;
@@ -211,13 +169,13 @@ class Seo_adaptation
             } elseif (is_category()) {
                 $description = strip_tags(category_description());
             }elseif(is_wp_home()){
-               $description = $default_description;
+               $description = $this->default_description;
             }
             if (empty($description)) {
                 $description = get_bloginfo('description');
             }
             if (empty($description)) {
-                $description = $default_description;
+                $description = $this->default_description;
             }
 
         }
