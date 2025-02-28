@@ -1,0 +1,39 @@
+.post-item{
+    margin-bottom: 20px;
+    a{
+        color: $prussian-blue;
+        &:hover , &:focus{
+            color: $tennessee-orange;
+            text-decoration: none;
+        }
+        .post-thumbnail{
+            img{
+                width: 100%;
+                height: 125px;
+                min-height: 125px;
+                max-height: 125px;
+                border-radius: 10px;
+                box-shadow: $shadow_color 2.4px 2.4px 3.2px;
+            }
+        }
+    }
+    .post-title{
+        margin-top: 10px;
+        margin-bottom: 8px;
+        font-family: $tajawal-medium;
+        font-size: 16px;
+        @include shave(2);
+    }
+    .post-date{
+        color: $maximum-yellow;
+        font-size: 13px;
+        font-family: $tajawal-medium;
+        &::before{
+            content: "\f017";
+            font-size: 13px;
+            color: $maximum-yellow;
+            font-family: $fontawesome-regular;
+            margin-left: 5px;
+        }
+    }
+}

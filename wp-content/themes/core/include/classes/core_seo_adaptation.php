@@ -37,8 +37,43 @@ class Core_seo_adaptation
         add_filter('wpseo_locale', array($this,'custom_wpseo_locale'));
         add_filter('wpseo_opengraph_type', array($this,'custom_wpseo_opengraph_type'));
         add_filter('wpseo_twitter_metatags', array($this,'custom_wpseo_twitter_metatags'));
+
+        // reindex
+        add_action( 'save_post', [$this,'reindex_og_and_canonical_on_publish'], 10, 3 );
+
     }
 
+    function reindex_og_and_canonical_on_publish( $post_id, $post, $update ) {
+        // Check if it's a valid post and not an autosave or revision
+        if ( defined('DOING_AUTOSAVE') && DOING_AUTOSAVE ) {
+            return;
+        }
+    
+        // If the post is being updated, only proceed if it is published
+        if ( $update && get_post_status( $post_id ) !== 'publish' ) {
+            return;
+        }
+    
+        // Ensure Yoast SEO is installed and the required class is available
+        if ( class_exists( 'WPSEO_Frontend' ) ) {
+            // Get the post permalink
+            $post_url = get_permalink( $post_id );
+    
+            // Apply the filters for canonical and OpenGraph URLs
+            // Force Yoast SEO to update these URLs
+            add_filter( 'wpseo_canonical', function() use ( $post_url ) {
+                return $post_url;
+            });
+            
+            add_filter( 'wpseo_opengraph_url', function() use ( $post_url ) {
+                return $post_url;
+            });
+            
+            // Optional: Clear cache or update metadata if required
+            // This ensures Yoast SEO recalculates any associated meta tags
+            wpseo_replace_vars( '', '', $post_id ); // Clear and update Yoast metadata
+        }
+    }
     function custom_wpseo_locale($locale) {
         return 'ar_AR';
     }
@@ -251,5 +286,4 @@ class Core_seo_adaptation
             }
         }
     }
-
 }

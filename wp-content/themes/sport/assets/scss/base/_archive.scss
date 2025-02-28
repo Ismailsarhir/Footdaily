@@ -1,0 +1,68 @@
+#archive-content {
+    min-height: 1000px;
+    padding: 0;
+    .category-name {
+        @include custom_section_title(35px, 6%, 10px);
+    }
+
+    .category-childs {
+        margin-bottom: 15px;
+
+        .childs-list {
+            padding: 0;
+            @include flex();
+            @include flex-wrap(nowrap);
+            @include align-items(center);
+            @include justify-content(center);
+
+            .child-list-item {
+                padding: 0 15px;
+
+                a {
+                    color: $prussian-blue;
+
+                    &:hover,
+                    &:focus {
+                        color: $tennessee-orange;
+                        text-decoration: none;
+                    }
+
+                    &::before {
+                        content: '\f111';
+                        font-size: 12px;
+                        font-family: $fontawesome-solid;
+                        padding: 0 5px;
+                    }
+                }
+            }
+        }
+    }
+
+    .category-posts {
+        @import "post_item";
+        @include flex();
+        @include flex-wrap(wrap);
+
+        .post-item {
+            margin-bottom: 25px;
+
+            a {
+                .post-title {
+                    font-size: 19px;
+                    min-height: 55px;
+                }
+
+                .post-thumbnail {
+                    img {
+                        height: 200px;
+                        min-height: 200px;
+                        max-height: 200px;
+                    }
+                }
+            }
+
+        }
+    }
+}
+
+@import "pagination";

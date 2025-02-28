@@ -1,0 +1,78 @@
+.home-top-posts-container{
+    margin: 20px 0 30px 0;    
+    .last-posts-header{
+        font-size: 35px;
+        font-family: $tajawal-bold;
+        text-align: center;
+        color:  $prussian-blue;
+        margin-bottom: 20px;
+        position: relative;
+        .h-line{
+            width: 6%;
+            height: 10px;
+            display: inline-block;
+            background-color: $maximum-yellow;
+            border-radius: 5px;
+            margin: 0 5px;
+            margin: 0px 10px;
+        }
+    }
+    .last-posts-body{
+        .post-item{
+            padding: 0;
+            .post-link{
+                .post-item-img{
+                    overflow: hidden;
+                    box-shadow: $shadow_color 2.4px 2.4px 3.2px;
+                    img{
+                        width: 100%;
+                        height: 212px;
+                        min-height: 212px ;
+                        max-height: 212px ;
+                        object-fit: cover;
+                        -webkit-transform: scale(1);
+                        transform: scale(1);
+                        -webkit-transition: .7s ease-in-out;
+                        transition: .2s ease-in-out;
+                    }
+                }
+                .post-item-title{
+                    margin: 10px;
+                    font-family: $tajawal-bold;
+                    font-size: 18px;
+                    color: $prussian-blue;
+                    @include shave(2);
+                }
+                .post-item-shadow{
+                    position: absolute;
+                    width: 100%;    
+                    height: 250px;
+                    top: 0;
+                    box-shadow: $prussian-blue 0px -107px 72px -50px inset;
+                }
+                &:hover , &:focus{
+                    text-decoration: none;
+                    .post-item-img{
+                        img{
+                            -webkit-transform: scale(1.1);
+                            transform: scale(1.1);
+                        }
+                    }
+                    .post-item-title{
+                        color: $maximum-yellow;
+                    }
+                }
+            }
+            &:last-child{
+                .post-item-img{
+                    border-radius: 0 15px 15px 0;
+                }
+            }
+            &:first-child{
+                .post-item-img{
+                    border-radius: 15px 0  0 15px;
+                }
+            }
+        }
+    }
+}

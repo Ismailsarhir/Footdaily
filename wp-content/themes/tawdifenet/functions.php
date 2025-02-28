@@ -12,6 +12,7 @@ require_once PATH_TEMPLATE_CORE . '/include/classes/posts_custom_fields.php';
 require_once PATH_TEMPLATE_CORE . '/include/classes/categories_custom_fields.php';
 require_once PATH_TEMPLATE_CORE . '/include/classes/core_widgets.php';
 require_once PATH_TEMPLATE_CORE . '/include/classes/core_google_tag_manager.php';
+require_once PATH_TEMPLATE_CORE . '/wp_functions.php';
 
 
 require('include/functions/shortcodes.php');
@@ -45,9 +46,6 @@ if (!defined('CACHE_VERSION_CDN')) {
   define('CACHE_VERSION_CDN', get_cache_version_cdn());
 }
 
-add_theme_support('post-thumbnails');
-register_nav_menu('primary-header-menu', __('Header Menu'));
-register_nav_menu('primary-footer-menu', __('Footer Menu'));
 
 add_action('wp_enqueue_scripts', 'enqueue_theme_styles');
 add_action('wp_enqueue_scripts', 'core_enqueue_css_js', 9);
@@ -71,7 +69,6 @@ add_filter('template_nav_menu', 'change_template_nav_menu');
 add_filter('excerpt_length', 'custom_excerpt_length', 999);
 add_filter('the_excerpt', 'edit_the_post_excerpt', 999);
 add_filter('post_thumbnail_html', 'custom_get_post_thumbnail', 10, 5);
-add_filter('the_content', 'insert_ads_in_post_content');
 add_filter('show_widget_wraper', 'remove_widget_text_wrapper', 3, 10);
 add_filter('template_include', 'redirect_page_to_single_template');
 
@@ -457,46 +454,6 @@ function custom_get_post_thumbnail($html, $post_id, $post_thumbnail_id, $size, $
   return $modified_html;
 }
 
-function insert_ads_in_post_content($content)
-{
-  if (is_active_sidebar('after-each-paragraph-or-990-characters')) {
-    ob_start();
-    dynamic_sidebar('after-each-paragraph-or-990-characters');
-    $ads_code = ob_get_clean();
-    $characters_threshold = 990;
-    $paragraphs = preg_split('/<\/p>/', $content);
-    $char_count = 0;
-    $content_with_ads = '';
-    $total_paragraphs = count($paragraphs);
-    foreach ($paragraphs as $index => $paragraph) {
-      if ($index === $total_paragraphs - 1) {
-        $content_with_ads .= $paragraph . '</p>';
-      } else {
-        $char_count += strlen(strip_tags($paragraph));
-        $content_with_ads .= $paragraph . '</p>';
-        if ($char_count >= $characters_threshold) {
-          $content_with_ads .= $ads_code;
-          $char_count = 0;
-        }
-      }
-    }
-
-    $content = $content_with_ads;
-  }
-  if (is_active_sidebar('below-content') && !core_wp_is_mobile()) {
-    ob_start();
-    dynamic_sidebar('below-content');
-    $ads_code = ob_get_clean();
-    $content .= $ads_code;
-  }
-  if (is_active_sidebar('below-mobile-content') && core_wp_is_mobile()) {
-    ob_start();
-    dynamic_sidebar('below-mobile-content');
-    $ads_code = ob_get_clean();
-    $content .= $ads_code;
-  }
-  return $content;
-}
 
 function remove_widget_text_wrapper($is_visible, $args, $instance)
 {

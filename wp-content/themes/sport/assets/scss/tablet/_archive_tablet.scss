@@ -1,0 +1,6 @@
+#archive-content{
+    margin-top: 75px;
+    .category-posts{
+        @import "post_item_tablet";
+    }
+}

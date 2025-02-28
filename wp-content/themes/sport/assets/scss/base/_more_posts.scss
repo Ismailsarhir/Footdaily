@@ -1,0 +1,10 @@
+.more-posts{
+    margin: 20px 0;
+    .more-posts-header{
+        @include custom_section_title(24px , 5% , 5px);
+    }
+    .more-post-list{
+        @import "post_item";
+    }
+    
+}
