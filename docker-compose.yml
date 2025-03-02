@@ -13,6 +13,8 @@ services:
             - ./dockers/php/php.ini:/usr/local/etc/php/php.ini
         depends_on:
             - db
+        networks:
+            - tawdife_AI_network
     
     nginx:
         container_name: tawdife_nginx
@@ -57,3 +59,20 @@ services:
             - PMA_ARBITRARY=1
         ports:
             - '8081:80'
+    
+    ollama:
+        container_name: tawdife_ollama
+        image: ollama/ollama:smollm2-135m  # Using the small model
+        volumes:
+            - ./dockers/ollama:/app
+        ports:
+            - '5000:5000'
+        depends_on:
+            - php
+            - db
+        networks:
+            - tawdife_AI_network
+
+networks:
+    tawdife_AI_network:
+        driver: bridge

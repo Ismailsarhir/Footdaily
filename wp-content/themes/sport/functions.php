@@ -3,6 +3,7 @@ define('PATH_TEMPLATE_CORE' , get_theme_root() . '/core');
 
 global $sport_widgets,$categories_custom_fields,$seo_adaptation;
 
+require_once PATH_TEMPLATE_CORE . '/core_functions.php';
 require_once PATH_TEMPLATE_CORE . '/include/functions/WP_Utilis.php';
 require_once PATH_TEMPLATE_CORE . '/include/functions/core_shortcodes.php';
 require_once PATH_TEMPLATE_CORE . '/include/classes/core_seo_adaptation.php';
@@ -10,7 +11,6 @@ require_once PATH_TEMPLATE_CORE . '/include/classes/posts_custom_fields.php';
 require_once PATH_TEMPLATE_CORE . '/include/classes/categories_custom_fields.php';
 require_once PATH_TEMPLATE_CORE . '/include/classes/core_widgets.php';
 require_once PATH_TEMPLATE_CORE . '/include/classes/core_google_tag_manager.php';
-require_once PATH_TEMPLATE_CORE . '/wp_functions.php';
 
 
 

@@ -18,3 +18,8 @@ RUN docker-php-ext-enable imagick
 WORKDIR /var/www
 
 RUN curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
+
+# Ollama Configuration
+RUN apt-get update && apt-get install -y curl bash
+RUN curl -fsSL https://ollama.com/install.sh | sh
+EXPOSE 5000

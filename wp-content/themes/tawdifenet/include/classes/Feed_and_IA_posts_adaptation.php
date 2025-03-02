@@ -49,7 +49,7 @@ class Feed_and_IA_posts
             }
         }
         if(!empty($_GET["run_j"])){
-        //    add_action('wp', [$this,'run_rss_import']);
+       //     add_action('wp', [$this,'run_rss_import']);
         }
     }
 
@@ -60,7 +60,7 @@ class Feed_and_IA_posts
             if(isset($feed_data["category_id"]) && isset($feed_data["author_id"])){
                 $importer = new RSSFeedImporter($feed_data);
                 $importer->import();
-                sleep(3);           
+            //    sleep(3);           
             }
         }
     }

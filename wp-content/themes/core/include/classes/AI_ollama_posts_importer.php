@@ -22,24 +22,36 @@ class OllamaRewriter
 
     private function send_request($prompt)
     {
-        $data = json_encode([
+        $url = 'http://tawdife_nginx/ollama_api.php';
+
+        $postData = [
             'model'  => 'gemma2:9b',
-            'prompt' => $prompt,
-            'stream' => false
+            "prompt" => "ayob"
+        ];
+    
+        $curl = curl_init();
+    
+        curl_setopt_array($curl, [
+            CURLOPT_URL => $url,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_ENCODING => '',
+            CURLOPT_MAXREDIRS => 10,
+            CURLOPT_TIMEOUT => 0,
+            CURLOPT_FOLLOWLOCATION => true,
+            CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+            CURLOPT_CUSTOMREQUEST => 'POST',
+            CURLOPT_POSTFIELDS => json_encode($postData, JSON_UNESCAPED_UNICODE),
+            CURLOPT_HTTPHEADER => [
+                'Content-Type: application/json'
+            ],
         ]);
-
-        $ch = curl_init($this->apiUrl);
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($ch, CURLOPT_POST, true);
-        curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
-        curl_setopt($ch, CURLOPT_POSTFIELDS, $data);
-
-        $response = curl_exec($ch);
-        var_dump("ayoub");
+    
+        $response = curl_exec($curl);
         var_dump($response);
-        
-        curl_close($ch);
+
+        curl_close($curl);
         die;
+    
         return $response;
     }
 
