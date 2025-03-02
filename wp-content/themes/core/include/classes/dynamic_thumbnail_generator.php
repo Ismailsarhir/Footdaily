@@ -1,0 +1,316 @@
+<?php
+class Dynamic_thumbnail_generator {
+
+    private $post_id;
+    private $post;
+    private $upload_dir;
+    private $image_path;
+    private $img;
+
+    // Parameters
+    private $path_logo;
+    private $add_logo;
+    private $color_text; // RGB array for text color
+    private $add_text;
+    private $add_background;
+    private $color_background; // RGB array for background color
+    
+    public function __construct($post, $params = []) {
+        if(is_int($post)){
+            $post = get_post($post);
+        }
+        if(!is_object($post)){
+            return;
+        }
+        $this->post_id = $post->ID;
+        $this->post = $post;
+        $this->upload_dir = wp_upload_dir();
+
+        // Set parameters
+        $this->path_logo = $params['path_logo'] ?? get_stylesheet_directory() . '/assets/images/horizontal-logo-w.png';
+        $this->add_logo = $params['add_logo'] ?? true;
+        $this->color_text = $params['color_text'] ?? [255, 255, 255]; // Default white text
+        $this->add_text = $params['add_text'] ?? true;
+        $this->add_background = $params['add_background'] ?? true;
+        $this->color_background = $params['color_background'] ?? [12, 49, 72, 64]; // Default blue with opacity
+    }
+
+    public function generate() {
+        if ($this->shouldSkipGeneration()) {
+            return;
+        }
+        $image_from = "";
+        if(has_post_thumbnail($this->post_id)){
+            $thumb_ids = $this->getPostThumbnail();
+            if (empty($thumb_ids)) {
+                return;
+            }
+            $image_from = "post";
+        }else{
+            $thumb_ids = $this->getCategoryThumbnails();
+            if (empty($thumb_ids)) {
+                return;
+            }
+            $image_from = "cat";
+        }
+
+        if(!$this->loadImage($thumb_ids)){
+            return;
+        }
+
+        if ($this->add_background) {
+            $this->prepareBackground();
+        }
+
+        if ($this->add_logo) {
+            $this->prepareLogo();
+        }
+
+        if ($this->add_text) {
+            $this->prepareText();
+        }
+
+        $this->saveAndAttachImage();
+
+        // Remove atttachent if geting from post
+        if ($image_from === "post") { #TODO , IF IMAGE USED ?
+            wp_delete_attachment(reset($thumb_ids),true);
+        }
+    }
+
+    private function shouldSkipGeneration() {
+        if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE || wp_is_post_revision($this->post_id) || !in_array($this->post->post_status, ['publish','future'])) {
+            return true;
+        }
+
+        $disable_auto_thumbnail = get_post_meta($this->post_id, 'disable_auto_thumbnail', true);
+        if (!empty($disable_auto_thumbnail) && $disable_auto_thumbnail == "on") {
+            return true;
+        }
+
+        return false;
+    }
+
+    private function getPostThumbnail() {
+        $thumb_id = get_post_thumbnail_id($this->post);
+        if(empty($thumb_id)) {
+            return [];
+        }
+        $image_modified = get_term_meta($thumb_id, "logo_image_and_text_added", true);
+        if (!empty($image_modified)) {
+            return [];
+        }
+        return [$thumb_id];
+    }
+
+    private function getCategoryThumbnails() {
+        $categories = get_the_category($this->post_id);
+        if (empty($categories)) {
+            return [];
+        }
+
+        $cat_thumb_ids = [];
+        foreach ($categories as $category) {
+            $cat_thumb_id = $this->getValidThumbnail($category, 'thumbnail_id', 'cat_image_valide');
+            if ($cat_thumb_id) {
+                $cat_thumb_ids[] = $cat_thumb_id;
+            }
+
+            $cat_thumb_id_2 = $this->getValidThumbnail($category, 'thumbnail_id_2', 'cat_image_2_valide');
+            if ($cat_thumb_id_2) {
+                $cat_thumb_ids[] = $cat_thumb_id_2;
+            }
+        }
+
+        return $cat_thumb_ids;
+    }
+
+    private function getValidThumbnail($category, $thumbnail_meta, $validation_meta) {
+        $cat_thumb_id = get_term_meta($category->term_id, $thumbnail_meta, true);
+        if (!empty($cat_thumb_id)) {
+            $cat_image_valide = get_term_meta($category->term_id, $validation_meta, true);
+            if (!empty($cat_image_valide) && $cat_image_valide == "yes") {
+                return $cat_thumb_id;
+            }
+        }
+        return false;
+    }
+
+    private function loadImage($thumb_ids) {
+        $random_img = array_rand($thumb_ids);
+        $thumb_id = $thumb_ids[$random_img];
+        $thumb_url = wp_get_attachment_url($thumb_id);
+
+        if (empty($thumb_url)) {
+            return false;
+        }
+
+        // Check if the file exists on the server
+        $thumb_path = parse_url( $thumb_url, PHP_URL_PATH );
+        $full_path = ABSPATH . ltrim($thumb_path,"/"); 
+        if ( !file_exists( $full_path ) ) {
+            return false;
+        }
+
+        $this->image_path = str_replace($this->upload_dir['baseurl'], $this->upload_dir['basedir'], $thumb_url);
+
+        if (!file_exists($this->image_path)) {
+            return false;
+        }
+
+        $image_contents = file_get_contents($this->image_path);
+        if ($image_contents === false) {
+            return false;
+        }
+
+        $this->img = imagecreatefromstring($image_contents);
+        if (!$this->img) {
+            return false;
+        }
+        return true;
+    }
+
+    private function prepareBackground() {
+        // Allocate background color
+        $background_color = imagecolorallocatealpha(
+            $this->img,
+            $this->color_background[0], // Red
+            $this->color_background[1], // Green
+            $this->color_background[2], // Blue
+            $this->color_background[3]  // Alpha (opacity)
+        );
+        imagefilledrectangle($this->img, 0, 0, imagesx($this->img), imagesy($this->img), $background_color);
+    }
+
+    private function prepareLogo() {
+        if (file_exists($this->path_logo)) {
+            $logo = imagecreatefrompng($this->path_logo);
+            if ($logo) {
+                $logo_width = imagesx($logo);
+                $logo_height = imagesy($logo);
+
+                // Resize logo if necessary
+                $new_logo_width = imagesx($this->img) * 0.3; // 30% of thumbnail width
+                $new_logo_height = ($logo_height / $logo_width) * $new_logo_width; // Maintain aspect ratio
+
+                $resized_logo = imagecreatetruecolor($new_logo_width, $new_logo_height);
+                imagealphablending($resized_logo, false);
+                imagesavealpha($resized_logo, true);
+                imagecopyresampled($resized_logo, $logo, 0, 0, 0, 0, $new_logo_width, $new_logo_height, $logo_width, $logo_height);
+
+                // Define logo position (center horizontally and 10% from the bottom)
+                $logo_x = (imagesx($this->img) - $new_logo_width) / 2; // Center horizontally
+                $logo_y = imagesy($this->img) * 0.9 - $new_logo_height; // 10% from the bottom
+
+                // Merge the logo onto the image
+                imagecopy($this->img, $resized_logo, $logo_x, $logo_y, 0, 0, $new_logo_width, $new_logo_height);
+
+                // Free memory
+                imagedestroy($logo);
+                imagedestroy($resized_logo);
+            }
+        }
+    }
+
+    private function fix_spcail_caracters_in_title($title){
+        $title = str_replace([".","“","”","-",'"',"'","/","\\"],"", $title);
+        return $title;
+    }
+
+    private function prepareText() {
+        require_once PATH_TEMPLATE_CORE . '/vendor/ar-php/ar-php/I18N/Arabic.php';
+        $Arabic = new I18N_Arabic('Glyphs');
+        $post_title = get_post_meta($this->post_id, "short_title", true);
+        $post_title = !empty($post_title) ? $post_title : get_the_title($this->post_id);
+        $post_title = $this->fix_spcail_caracters_in_title($post_title);
+        $post_title = $Arabic->utf8Glyphs($post_title);
+        $arabicNumbers = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+        $frenchNumbers = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+        $post_title = str_replace($arabicNumbers, $frenchNumbers, $post_title);
+
+        $font_path = get_stylesheet_directory() . '/assets/stylesheets/fonts/IBMPlexSansArabic-Bold.ttf';
+        if (file_exists($font_path)) {
+            $font_size = 60;
+            $angle = 0;
+
+            // Allocate text color
+            $text_color = imagecolorallocate(
+                $this->img,
+                $this->color_text[0], // Red
+                $this->color_text[1], // Green
+                $this->color_text[2]  // Blue
+            );
+
+            // Split text into lines (assuming lines are separated by \n)
+            $lines = explode("\n", $post_title);
+            $line_height = $font_size * 1.2; // Adjust line height as needed
+
+            // Calculate total text height
+            $total_text_height = count($lines) * $line_height;
+
+            // Calculate starting Y position (35% from the bottom)
+            $start_y = imagesy($this->img) * 0.65 - ($total_text_height / 2); // 35% from the bottom
+
+            // Loop through each line and render it
+            foreach ($lines as $line) {
+                $bbox = imagettfbbox($font_size, $angle, $font_path, $line);
+                if ($bbox) {
+                    $text_width = abs($bbox[2] - $bbox[0]); // Width of the text
+                    $text_height = abs($bbox[7] - $bbox[1]); // Height of the text
+
+                    // Ensure text width does not exceed 80% of the image width
+                    $max_text_width = imagesx($this->img) * 0.8;
+                    if ($text_width > $max_text_width) {
+                        $font_size = $font_size * ($max_text_width / $text_width);
+                        $line_height = $font_size * 1.8; // Adjust line height for new font size
+
+                        // Recalculate bounding box with new font size
+                        $bbox = imagettfbbox($font_size, $angle, $font_path, $line);
+                        $text_width = abs($bbox[2] - $bbox[0]); // Update text width
+                        $text_height = abs($bbox[7] - $bbox[1]); // Update text height
+                    }
+
+                    // Center horizontally
+                    $x = (imagesx($this->img) - $text_width) / 2;
+
+                    // Add the text
+                    imagettftext($this->img, $font_size, $angle, $x, $start_y, $text_color, $font_path, $line);
+
+                    // Move Y position down for the next line
+                    $start_y += $line_height;
+                }
+            }
+        }
+    }
+
+    private function saveAndAttachImage() {
+        $new_filename = 'post-thumbnail-' . $this->post_id . '-' . wp_rand() . '.jpg';
+        $new_filepath = trailingslashit($this->upload_dir['path']) . $new_filename;
+        imagejpeg($this->img, $new_filepath, 90); // 90 is the JPEG quality.
+        imagedestroy($this->img);
+
+        $wp_filetype = wp_check_filetype($new_filename, null);
+        $attachment = [
+            'guid'           => trailingslashit($this->upload_dir['url']) . $new_filename,
+            'post_mime_type' => $wp_filetype['type'],
+            'post_title'     => sanitize_file_name($new_filename),
+            'post_content'   => '',
+            'post_status'    => 'inherit',
+        ];
+
+        $attach_id = wp_insert_attachment($attachment, $new_filepath, $this->post_id);
+        if (is_wp_error($attach_id)) {
+            return;
+        }
+
+        require_once(ABSPATH . 'wp-admin/includes/image.php');
+        $attach_data = wp_generate_attachment_metadata($attach_id, $new_filepath);
+        wp_update_attachment_metadata($attach_id, $attach_data);
+
+        // Set the generated image as the featured image.
+        set_post_thumbnail($this->post_id, $attach_id);
+
+        // add meta to the attachment
+        update_post_meta($attach_id, 'logo_image_and_text_added', "yes");
+    }
+}
