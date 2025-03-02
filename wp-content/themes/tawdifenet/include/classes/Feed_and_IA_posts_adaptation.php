@@ -12,14 +12,25 @@ class Feed_and_IA_posts
             "from_feed" => "hespress.com/economie",
             "run" => "on",
             'get_thumbnail' => true,
-            "AI_prompt" => "أعد كتابة وتحسين النص التالي وفقًا للخطوات التالية:\n\n"
-                . "- استخدم كلمات جيدة لتحسين محركات البحث (SEO).\n"
-                . "- يمكنك استخدام وسوم HTML مثل <h2> إلى <h5> و <p>.\n"
-                . "- قم بإزالة أي جمل تحتوي على روابط إلى مواقع مثل \"hespress\" أو روابط إلى مواقع أخرى.\n\n"
-                . "عنوان المقال: \"%%Title%%\"\n\n"
-                . "محتوى المقال: \"%%Content%%\"\n\n"
-                . "وصف المقال:\n%%Description%%\n\n"
-                . "الرجاء إعادة التنسيق بصيغة JSON: {\"post_title\": \"...\", \"post_description\": \"...\", \"post_content\": \"...\"}.",
+            "AI_prompt" => '
+                {
+                "instructions": {
+                    "step_1": "استخدم كلمات جيدة لتحسين محركات البحث (SEO) مع التركيز على الكلمات المفتاحية المناسبة.",
+                    "step_2": "قم بتنسيق النص باستخدام وسوم HTML مثل <h2> إلى <h5> للعناوين و <p> للفقرات.",
+                    "step_3": "احذف أي جمل تحتوي على روابط إلى مواقع خارجية مثل "hespress" أو أي روابط أخرى."
+                },
+                "input": {
+                    "title": "%%Title%%",
+                    "content": "%%Content%%",
+                    "description": "%%Description%%"
+                },
+                "output_format": {
+                    "post_title": "عنوان المقال المحسن",
+                    "post_description": "وصف المقال المحسن",
+                    "post_content": "محتوى المقال المحسن مع وسوم HTML"
+                }
+                }
+            ',
         ]
     );
 
@@ -49,7 +60,7 @@ class Feed_and_IA_posts
             }
         }
         if(!empty($_GET["run_j"])){
-       //     add_action('wp', [$this,'run_rss_import']);
+            add_action('wp', [$this,'run_rss_import']);
         }
     }
 

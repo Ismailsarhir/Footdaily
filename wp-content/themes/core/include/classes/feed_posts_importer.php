@@ -56,8 +56,16 @@ class RSSFeedImporter {
         }
 
         $post_title = (string) $item->title;
+        $post_title = str_replace('"',"",$post_title);
+        $post_title = str_replace("'","",$post_title);
+
         $post_description = (string) $item->description;
+        $post_description = strip_tags($post_description,["p","h2","h3","h4","h5","h6"]);
+        $post_description = str_replace("'",'"',$post_description);
+
         $post_content = (string) $item->children('content', true)->encoded;
+        $post_content = strip_tags($post_content,["p","h2","h3","h4","h5","h6"]);
+        $post_content = str_replace('"','"',$post_content);
        
         if(!empty($this->AI_prompt)){
             $rewritten = $this->ollama->rewrite_content($post_title, $post_content, $post_description);
@@ -69,10 +77,8 @@ class RSSFeedImporter {
             $post_title = $rewritten['post_title'];
             $post_description = $rewritten['post_description'];
             $post_content = $rewritten['post_content'];
-            var_dump($rewritten);
-            die;
+
         }
-        die("ayoub");
 
         // Create new post as draft
         $new_post = array(
@@ -99,6 +105,7 @@ class RSSFeedImporter {
                 $this->set_post_thumbnail_from_url($post_id, $image_url,$post_title);
             }
         }
+        var_dump($post_id);
         die;
     }
 

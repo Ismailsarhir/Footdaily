@@ -22,13 +22,14 @@ class OllamaRewriter
 
     private function send_request($prompt)
     {
-        $url = 'http://tawdife_nginx/ollama_api.php';
+        $url = 'http://nginx/api/v1/';
+
 
         $postData = [
             'model'  => 'gemma2:9b',
-            "prompt" => "ayob"
+            "prompt" => $prompt
         ];
-    
+       
         $curl = curl_init();
     
         curl_setopt_array($curl, [
@@ -47,11 +48,8 @@ class OllamaRewriter
         ]);
     
         $response = curl_exec($curl);
-        var_dump($response);
 
-        curl_close($curl);
-        die;
-    
+        curl_close($curl);    
         return $response;
     }
 
@@ -60,7 +58,7 @@ class OllamaRewriter
         $response = trim($response);
 
         $parsed_json = json_decode($response, true);
-
+        var_dump($parsed_json);
         if (isset($parsed_json['post_title'], $parsed_json['post_content'], $parsed_json['post_description'])) {
             return [
                 'post_title' => trim($parsed_json['post_title']),
