@@ -13,23 +13,19 @@ class Feed_and_IA_posts
             "run" => "on",
             'get_thumbnail' => true,
             "AI_prompt" => '
-                {
-                "instructions": {
-                    "step_1": "استخدم كلمات جيدة لتحسين محركات البحث (SEO) مع التركيز على الكلمات المفتاحية المناسبة.",
-                    "step_2": "قم بتنسيق النص باستخدام وسوم HTML مثل <h2> إلى <h5> للعناوين و <p> للفقرات.",
-                    "step_3": "احذف أي جمل تحتوي على روابط إلى مواقع خارجية مثل "hespress" أو أي روابط أخرى."
-                },
-                "input": {
-                    "title": "%%Title%%",
-                    "content": "%%Content%%",
-                    "description": "%%Description%%"
-                },
-                "output_format": {
-                    "post_title": "عنوان المقال المحسن",
-                    "post_description": "وصف المقال المحسن",
-                    "post_content": "محتوى المقال المحسن مع وسوم HTML"
-                }
-                }
+                    Rewrite the input text while preserving all key information and meaning. Focus on clarity, readability, and coherence without altering the original intent or critical details. Use formal Arabic and ensure logical flow. \n
+                    Input Text: \n
+                    {%%original_text%%} \n
+
+                    Output Requirements: \n
+                    1. The transformed text should maintain the original article s critical information and meaning. \n
+                    2. Use formal and clear Arabic language. \n
+                    3. Ensure logical flow and coherence in the transformed text. \n
+                    4. Do not add, remove, or alter any critical facts or details. \n
+                    5. The transformed text should be well-structured with appropriate paragraphing. \n
+                    6. Do not include any notes, summaries, or comments about the response. \n
+
+                    End of Prompt \n
             ',
         ]
     );
@@ -59,7 +55,7 @@ class Feed_and_IA_posts
                 $this->feeds[$key]["author_id"] = $author->ID;
             }
         }
-        if(!empty($_GET["run_j"])){
+        if(!IS_PROD && !empty($_GET["run_j"])){
             add_action('wp', [$this,'run_rss_import']);
         }
     }

@@ -35,6 +35,7 @@ class RSSFeedImporter {
 
             foreach ($rss->channel->item as $item) {
                 $this->import_article($item);
+                die;
             }
         }
     }
@@ -68,16 +69,21 @@ class RSSFeedImporter {
         $post_content = str_replace('"','"',$post_content);
        
         if(!empty($this->AI_prompt)){
-            $rewritten = $this->ollama->rewrite_content($post_title, $post_content, $post_description);
-            if (!$rewritten['success']) {
-                error_log("AI processing failed for: $post_link");
-                return;
+            $post_content_IA = $this->ollama->rewrite_content($post_content);
+            if($post_content_IA["success"]){
+                $post_content = $post_content_IA["response"];
             }
-    
-            $post_title = $rewritten['post_title'];
-            $post_description = $rewritten['post_description'];
-            $post_content = $rewritten['post_content'];
 
+            $post_title_IA = $this->ollama->rewrite_content($post_title);
+            if($post_title_IA["success"]){
+                $post_title = $post_title_IA["response"];
+            }
+
+            $post_description_IA = $this->ollama->rewrite_content($post_description);
+            if($post_description_IA["success"]){
+                $post_description = $post_description_IA["response"];
+            }
+            
         }
 
         // Create new post as draft
@@ -106,7 +112,6 @@ class RSSFeedImporter {
             }
         }
         var_dump($post_id);
-        die;
     }
 
     private function set_post_thumbnail_from_url($post_id, $image_url, $post_title) {
