@@ -40,7 +40,23 @@ class Core_seo_adaptation
 
         // reindex
         add_action( 'save_post', [$this,'reindex_og_and_canonical_on_publish'], 10, 3 );
+        
+        // preload
+        add_action('wp_head', [$this,'add_preload_thumbnail_single']);
 
+    }
+
+    function add_preload_thumbnail_single() {
+        if (is_single()) {
+            global $post;
+            if (has_post_thumbnail($post->ID)) {
+                $thumb_url = get_the_post_thumbnail_url($post->ID, 'full');
+                $thumb_extension = pathinfo($thumb_url, PATHINFO_EXTENSION); // Get the image extension
+                if ($thumb_url) {
+                    echo '<link rel="preload" as="image" href="' . esc_url($thumb_url) . '" type="image/' . esc_attr($thumb_extension) . '">';
+                }
+            }
+        }
     }
 
     function reindex_og_and_canonical_on_publish( $post_id, $post, $update ) {

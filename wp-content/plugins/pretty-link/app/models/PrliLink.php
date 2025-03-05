@@ -278,14 +278,14 @@ class PrliLink {
     return $wpdb->get_var($query);
   }
 
-  public function get_or_create_pretty_link_for_target_url( $target_url, $group=0 ) {
+  public function get_or_create_pretty_link_for_target_url( $target_url, $group=0 , $name = "") {
     global $wpdb;
     $query_str = "SELECT * FROM {$this->table_name} WHERE link_status='enabled' AND url=%s LIMIT 1";
     $query = $wpdb->prepare($query_str,$target_url);
     $pretty_link = $wpdb->get_row($query);
 
     if(empty($pretty_link) or !$pretty_link) {
-      $pl_insert_id = prli_create_pretty_link( $target_url, '', '', '', $group );
+      $pl_insert_id = prli_create_pretty_link( $target_url,'', $name, '', $group );
       $pretty_link = $this->getOne($pl_insert_id);
     }
 

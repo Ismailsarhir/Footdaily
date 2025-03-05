@@ -22,7 +22,6 @@ if(!function_exists('core_wp_is_mobile')){
 
 if(!function_exists('core_wp_is_tablet')){
     function core_wp_is_tablet(){
-        var_dump(DEVICE_TYPE);
         return defined('DEVICE_TYPE') && DEVICE_TYPE == 'Tablet';
     }
 }
@@ -147,7 +146,6 @@ function get_related_posts_by_post_id($post_id) {
     return ['posts' => $posts, 'bloc_title' => $bloc_title];
 }
 
-
 function add_preload_thumbnail_single() {
     if (is_single()) {
         global $post;
@@ -159,4 +157,30 @@ function add_preload_thumbnail_single() {
             }
         }
     }
+}
+
+function get_data_share_post($post_id) {
+
+    if (empty($post_id)) {
+      return array( "status" => 404 , 'error' => 'post not found.' );
+    }
+  
+    $post = get_post($post_id);
+    if ( ! $post ) {
+      return array( "status" => 404 , 'error' => 'post not found.' );
+    }
+  
+    $post_excerpt = $post->post_excerpt;
+    $text_shorturl = $post->post_type == "jobs" ? "التفاصيل الكاملة وطريقة التقديم عبر الرابط" : "التفاصيل الكاملة عبر الرابط";
+  
+    $shorturl = get_permalink($post_id);
+    if ( class_exists( 'PrliLink' ) && method_exists( 'PrliLink', 'get_or_create_pretty_link_for_target_url' ) ) {
+        $prli_link = new PrliLink();
+        $pretty_link = $prli_link->get_or_create_pretty_link_for_target_url( $shorturl , 0 , $post->post_title );
+        if ( $pretty_link && isset( $pretty_link->slug ) ) {
+            $shorturl = home_url( '/' . $pretty_link->slug );
+        }
+    }
+    $text = $post_excerpt."\n".$text_shorturl." : ".$shorturl."\n";
+    return  array( "status" => 200 , 'message' => $text , "shorturl" => $shorturl);
 }
