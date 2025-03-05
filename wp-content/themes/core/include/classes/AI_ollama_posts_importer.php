@@ -1,63 +1,87 @@
 <?php
 class OllamaRewriter
 {
-    private $apiUrl;
+    private $apiUrl = "http://localhost:11434/api/generate";
+    private $model = "gemma2:9b";
+    private $stream = false;
+    private $maxTokens = 50;
+    private $temperature = 0.3;
     private $prompt;
 
-    public function __construct($prompt, $apiUrl = "http://localhost:8082/ollama_api.php")
+
+    public function __construct($prompt,$args = [])
     {
-        $this->apiUrl = $apiUrl;
         $this->prompt = $prompt;
+        if(!empty($args["apiUrl"])){
+            $this->apiUrl = $args["apiUrl"];
+        }
+        if(!empty($args["model"])){
+            $this->model = $args["model"];
+        }
+        if(!empty($args["stream"])){
+            $this->stream = $args["stream"];
+        }
+        if(!empty($args["maxTokens"])){
+            $this->maxTokens = $args["maxTokens"];
+        }
+        if(!empty($args["temperature"])){
+            $this->temperature = $args["temperature"];
+        }
     }
 
-    public function rewrite_content($title, $text, $description)
+    public function rewrite_text($text,$maxTokens = 0,$temperature = 0)
     {
-        $prompt = str_replace("%%Title%%", $title, $this->prompt);
-        $prompt = str_replace("%%Description%%", $description, $prompt);
-        $prompt = str_replace("%%Content%%", $text, $prompt);
-
+        if($maxTokens){
+            $this->maxTokens = $maxTokens;
+        }
+        if($temperature){
+            $this->temperature = $temperature;
+        }
+        $prompt = $this->build_prompt($text);
         $response = $this->send_request($prompt);
         return $this->parse_response($response);
     }
 
+    private function build_prompt($text){
+        $prompt = str_replace("%%original_text%%", $text, $this->prompt);
+        return $prompt;
+    }
+
     private function send_request($prompt)
     {
-        $data = json_encode([
-            'model'  => 'gemma2:9b',
+        $payload = [
+            'model' => $this->model,
             'prompt' => $prompt,
-            'stream' => false
-        ]);
+            'stream' => $this->stream,
+            'max_tokens' => $this->maxTokens,
+            'temperature' => $this->temperature
+        ];
 
+     
         $ch = curl_init($this->apiUrl);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($ch, CURLOPT_POST, true);
         curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
-        curl_setopt($ch, CURLOPT_POSTFIELDS, $data);
+        curl_setopt($ch, CURLOPT_POST, true);
+        curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($payload, JSON_UNESCAPED_UNICODE));
 
         $response = curl_exec($ch);
-        var_dump("ayoub");
-        var_dump($response);
-        
-        curl_close($ch);
-        die;
+        if (curl_errno($ch)) {
+            error_log('CURL Error: ' . curl_error($ch));
+            curl_close($ch);
+            return null;
+        }
         return $response;
     }
 
     private function parse_response($response)
     {
-        $response = trim($response);
-
-        $parsed_json = json_decode($response, true);
-
-        if (isset($parsed_json['post_title'], $parsed_json['post_content'], $parsed_json['post_description'])) {
-            return [
-                'post_title' => trim($parsed_json['post_title']),
-                'post_content' => trim($parsed_json['post_content']),
-                'post_description' => trim($parsed_json['post_description']),
-                'success' => true
-            ];
+        if (!$response) {
+            return ['success' => false, 'error' => 'Empty response from API'];
         }
-
+        $parsedJson = json_decode($response, true);
+        if ($parsedJson['done']) {
+            return ['success' => true, 'created_at' => $parsedJson['created_at'], "response" => $parsedJson["response"]];
+        }
         return ['success' => false, 'error' => 'Failed to process response'];
     }
 }

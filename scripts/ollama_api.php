@@ -1,10 +1,7 @@
 <?php
-echo json_encode(['errossr' => 'No promsssspt provided']);
-
- die;
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     header('Content-Type: application/json');
-
+    
     // Get the input from the request
     $input = json_decode(file_get_contents('php://input'), true);
 
@@ -17,6 +14,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // Execute modele command on the host system
     $command = 'echo "'.$prompt.'" | sudo ollama run gemma2:9b';
+    $command = 'sudo cat /etc/hosts';
    
     $output = shell_exec($command);
 

@@ -5,7 +5,7 @@ define('PATH_TEMPLATE_CORE' , get_theme_root() . '/core');
 
 global $tawdifnet_widgets,$categories_custom_fields,$seo_adaptation;
 
-require_once PATH_TEMPLATE_CORE . '/wp_functions.php';
+require_once PATH_TEMPLATE_CORE . '/core_functions.php';
 require_once PATH_TEMPLATE_CORE . '/include/functions/WP_Utilis.php';
 require_once PATH_TEMPLATE_CORE . '/include/functions/core_shortcodes.php';
 require_once PATH_TEMPLATE_CORE . '/include/classes/core_seo_adaptation.php';

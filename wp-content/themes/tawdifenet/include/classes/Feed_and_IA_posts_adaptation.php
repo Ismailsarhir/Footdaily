@@ -12,14 +12,21 @@ class Feed_and_IA_posts
             "from_feed" => "hespress.com/economie",
             "run" => "on",
             'get_thumbnail' => true,
-            "AI_prompt" => "أعد كتابة وتحسين النص التالي وفقًا للخطوات التالية:\n\n"
-                . "- استخدم كلمات جيدة لتحسين محركات البحث (SEO).\n"
-                . "- يمكنك استخدام وسوم HTML مثل <h2> إلى <h5> و <p>.\n"
-                . "- قم بإزالة أي جمل تحتوي على روابط إلى مواقع مثل \"hespress\" أو روابط إلى مواقع أخرى.\n\n"
-                . "عنوان المقال: \"%%Title%%\"\n\n"
-                . "محتوى المقال: \"%%Content%%\"\n\n"
-                . "وصف المقال:\n%%Description%%\n\n"
-                . "الرجاء إعادة التنسيق بصيغة JSON: {\"post_title\": \"...\", \"post_description\": \"...\", \"post_content\": \"...\"}.",
+            "AI_prompt" => '
+                    Rewrite the input text while preserving all key information and meaning. Focus on clarity, readability, and coherence without altering the original intent or critical details. Use formal Arabic and ensure logical flow. \n
+                    Input Text: \n
+                    {%%original_text%%} \n
+
+                    Output Requirements: \n
+                    1. The transformed text should maintain the original article s critical information and meaning. \n
+                    2. Use formal and clear Arabic language. \n
+                    3. Ensure logical flow and coherence in the transformed text. \n
+                    4. Do not add, remove, or alter any critical facts or details. \n
+                    5. The transformed text should be well-structured with appropriate paragraphing. \n
+                    6. Do not include any notes, summaries, or comments about the response. \n
+
+                    End of Prompt \n
+            ',
         ]
     );
 
@@ -48,8 +55,8 @@ class Feed_and_IA_posts
                 $this->feeds[$key]["author_id"] = $author->ID;
             }
         }
-        if(!empty($_GET["run_j"])){
-        //    add_action('wp', [$this,'run_rss_import']);
+        if(!IS_PROD && !empty($_GET["run_j"])){
+            add_action('wp', [$this,'run_rss_import']);
         }
     }
 
@@ -60,7 +67,7 @@ class Feed_and_IA_posts
             if(isset($feed_data["category_id"]) && isset($feed_data["author_id"])){
                 $importer = new RSSFeedImporter($feed_data);
                 $importer->import();
-                sleep(3);           
+            //    sleep(3);           
             }
         }
     }
