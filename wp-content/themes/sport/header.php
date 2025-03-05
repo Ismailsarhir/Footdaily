@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html dir="rtl" lang="ar">
 <head>
 <?php if ( is_active_sidebar( 'in-header' ) ): ?>
 	<?php  dynamic_sidebar( 'in-header' ); ?>

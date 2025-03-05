@@ -19,7 +19,7 @@ class RSSFeedImporter {
         $this->AI_prompt = $feed_data["AI_prompt"] ?? false;
         $this->get_thumbnail = $feed_data["get_thumbnail"] ?? false;
         if(!empty($this->AI_prompt)){
-            $this->ollama = new OllamaRewriter($this->AI_prompt); // Use AI class
+            $this->ollama = new OllamaRewriter($this->AI_prompt);
         }
     }
 
@@ -40,6 +40,21 @@ class RSSFeedImporter {
         }
     }
 
+    function clear_text($text) {
+        $text = html_entity_decode($text, ENT_QUOTES, 'UTF-8');
+        $text = strip_tags($text);
+        $text = str_replace(['"', "'", '“', '”', '‘', '’', '«', '»', "[","]",".."], '', $text);
+        $text = preg_replace('/\s+/', ' ', $text);
+        $text = trim($text);
+        $text = $this->remove_copyright_paragraphs($text);
+        return $text;
+    }
+
+    function remove_copyright_paragraphs($text) {
+        $text = preg_replace('/<p[^>]*>.*?hespress.*?<\/p>/is', '', $text);
+        return $text;
+    }
+
     private function import_article($item) {
         $post_link = (string) $item->link;
 
@@ -57,29 +72,27 @@ class RSSFeedImporter {
         }
 
         $post_title = (string) $item->title;
-        $post_title = str_replace('"',"",$post_title);
-        $post_title = str_replace("'","",$post_title);
-
         $post_description = (string) $item->description;
-        $post_description = strip_tags($post_description,["p","h2","h3","h4","h5","h6"]);
-        $post_description = str_replace("'",'"',$post_description);
-
         $post_content = (string) $item->children('content', true)->encoded;
-        $post_content = strip_tags($post_content,["p","h2","h3","h4","h5","h6"]);
-        $post_content = str_replace('"','"',$post_content);
+ 
+        $post_title = $this->clear_text($post_title);
+        $post_description = $this->clear_text($post_description);
+        $post_content = $this->clear_text($post_content);
+        
        
         if(!empty($this->AI_prompt)){
-            $post_content_IA = $this->ollama->rewrite_content($post_content);
-            if($post_content_IA["success"]){
-                $post_content = $post_content_IA["response"];
-            }
-
-            $post_title_IA = $this->ollama->rewrite_content($post_title);
+            
+            $post_title_IA = $this->ollama->rewrite_text($post_title,50,0.1);
             if($post_title_IA["success"]){
                 $post_title = $post_title_IA["response"];
             }
 
-            $post_description_IA = $this->ollama->rewrite_content($post_description);
+            $post_content_IA = $this->ollama->rewrite_text($post_content,1000,0.7);
+            if($post_content_IA["success"]){
+                $post_content = $post_content_IA["response"];
+            }
+            
+            $post_description_IA = $this->ollama->rewrite_text($post_description,200,0.5);
             if($post_description_IA["success"]){
                 $post_description = $post_description_IA["response"];
             }
@@ -97,21 +110,25 @@ class RSSFeedImporter {
         );
 
         $post_id = wp_insert_post($new_post);
-
-        if ($post_id && $this->get_thumbnail) {
+        $image_url = '';
+        if ($post_id) {
             // Add meta fields
             update_post_meta($post_id, 'from_feed', $this->from_feed);
             update_post_meta($post_id, 'feed_old_post_url', $post_link);
             // Set featured image if available
-            $image_url = '';
-            if (isset($item->children('media', true)->content)) {
-                $image_url = (string) $item->children('media', true)->content->attributes()->url;
+            if($this->get_thumbnail){
+                if (isset($item->children('media', true)->content)) {
+                    $image_url = (string) $item->children('media', true)->content->attributes()->url;
+                }
+                if (!empty($image_url)) {
+                    $this->set_post_thumbnail_from_url($post_id, $image_url,$post_title);
+                }
+                // add log 
             }
-            if (!empty($image_url)) {
-                $this->set_post_thumbnail_from_url($post_id, $image_url,$post_title);
-            }
+
+            $log_message = 'Feed: '. $this->from_feed. ', Title: '. $post_title. ', Post ID: '. $post_id. ', Image URL: '. $image_url . "\n";
+            echo $log_message;
         }
-        var_dump($post_id);
     }
 
     private function set_post_thumbnail_from_url($post_id, $image_url, $post_title) {

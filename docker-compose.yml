@@ -80,13 +80,13 @@ services:
     volumes:
       - ./dockers/ollama:/root/.ollama  # Persist Ollama data
     ports:
-      - '11434:11434'  # Ollama runs on port 11434
+      - '11435:11435'  # Ollama runs on port 11434
     environment:
-      - OLLAMA_HOST=0.0.0.0:11434  # Allow external connections
+      - OLLAMA_HOST=0.0.0.0:11435  # Allow external connections
     command: >
       sh -c "ollama serve &
-             sleep 10 &&  # Wait for the service to start
-             ollama pull gemma2:2b"  # Pull the model after the service starts
+             sleep 10 &&
+             ollama pull gemma2:9b"
     networks:
       - tawdife_AI_network
 

@@ -2,14 +2,14 @@
 class OllamaRewriter
 {
     private $apiUrl = "http://localhost:11434/api/generate";
-    private $model = "gemma2:2b";
+    private $model = "gemma2:9b";
     private $stream = false;
     private $maxTokens = 50;
     private $temperature = 0.3;
     private $prompt;
 
 
-    public function __construct($prompt, $args = [])
+    public function __construct($prompt,$args = [])
     {
         $this->prompt = $prompt;
         if(!empty($args["apiUrl"])){
@@ -29,12 +29,17 @@ class OllamaRewriter
         }
     }
 
-    public function rewrite_content($text)
+    public function rewrite_text($text,$maxTokens = 0,$temperature = 0)
     {
+        if($maxTokens){
+            $this->maxTokens = $maxTokens;
+        }
+        if($temperature){
+            $this->temperature = $temperature;
+        }
         $prompt = $this->build_prompt($text);
         $response = $this->send_request($prompt);
-        var_dump( $this->parse_response($response));
-        die;
+        return $this->parse_response($response);
     }
 
     private function build_prompt($text){

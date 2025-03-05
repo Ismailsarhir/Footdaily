@@ -36,4 +36,4 @@ RUN curl -fsSL https://ollama.com/install.sh | sh
 FROM base AS runtime
 
 # Start Ollama service and pull the model
-CMD ollama serve & sleep 20 && ollama pull gemma2:2b && php-fpm
+CMD ollama serve & sleep 20 && ollama pull gemma2:9b && php-fpm
