@@ -1,18 +1,12 @@
 <?php
 
 define('PATH_TEMPLATE_CORE' , get_theme_root() . '/core');
+define('PATH_URI_TEMPLATE_CORE', get_theme_root_uri() . '/core');
 
 
 global $tawdifnet_widgets,$categories_custom_fields,$seo_adaptation;
 
 require_once PATH_TEMPLATE_CORE . '/core_functions.php';
-require_once PATH_TEMPLATE_CORE . '/include/functions/WP_Utilis.php';
-require_once PATH_TEMPLATE_CORE . '/include/functions/core_shortcodes.php';
-require_once PATH_TEMPLATE_CORE . '/include/classes/core_seo_adaptation.php';
-require_once PATH_TEMPLATE_CORE . '/include/classes/posts_custom_fields.php';
-require_once PATH_TEMPLATE_CORE . '/include/classes/categories_custom_fields.php';
-require_once PATH_TEMPLATE_CORE . '/include/classes/core_widgets.php';
-require_once PATH_TEMPLATE_CORE . '/include/classes/core_google_tag_manager.php';
 require_once PATH_TEMPLATE_CORE . '/include/classes/feed_posts_importer.php';
 require_once PATH_TEMPLATE_CORE . '/include/classes/AI_ollama_posts_importer.php';
 require_once PATH_TEMPLATE_CORE . '/include/classes/dynamic_thumbnail_generator.php';
@@ -29,12 +23,16 @@ require_once('include/classes/jobs.php');
 
 require_once('include/classes/Feed_and_IA_posts_adaptation.php');
 
+require_once('include/classes/facebook_post_sharer.php');
+
+
 $tawdifnet_widgets = Tawdifnet_widgets::get_instance();
 $categories_custom_fields = Categories_custom_fields::get_instance();
 $seo_adaptation = Seo_adaptation::get_instance();
 $google_tag_manager = Google_tag_manager::get_instance();
 $jobs = Jobs::get_instance();
 $feed_and_IA_posts = Feed_and_IA_posts::get_instance();
+$facebook_post_sharer = Facebook_post_sharer::get_instance();
 
 
 if (!defined('DEFAULT_CACHE_VERSION_CDN')) {
@@ -64,7 +62,6 @@ add_action( 'save_post', 'purge_pages_after_save_post', 10, 2 );
 add_action('page_breadcrumbs', 'add_page_breadcrumbs');
 add_action('pre_get_posts', 'pre_get_posts_in_pages');
 add_action('pre_get_posts', 'include_jobs_in_categories_and_search');
-add_action('wp_head', 'add_preload_thumbnail_single');
 add_action('admin_init', 'image_header_taxonomy_meta_boxes');
 add_action('admin_init', 'image_valide_taxonomy_meta_boxes');
 add_action('wp_after_insert_post', 'generate_dynamic_thumbnail', 9, 2);

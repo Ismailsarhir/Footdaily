@@ -1,17 +1,10 @@
 <?php
 define('PATH_TEMPLATE_CORE' , get_theme_root() . '/core');
+define('PATH_URI_TEMPLATE_CORE', get_theme_root_uri() . '/core');
 
 global $sport_widgets,$categories_custom_fields,$seo_adaptation;
 
 require_once PATH_TEMPLATE_CORE . '/core_functions.php';
-require_once PATH_TEMPLATE_CORE . '/include/functions/WP_Utilis.php';
-require_once PATH_TEMPLATE_CORE . '/include/functions/core_shortcodes.php';
-require_once PATH_TEMPLATE_CORE . '/include/classes/core_seo_adaptation.php';
-require_once PATH_TEMPLATE_CORE . '/include/classes/posts_custom_fields.php';
-require_once PATH_TEMPLATE_CORE . '/include/classes/categories_custom_fields.php';
-require_once PATH_TEMPLATE_CORE . '/include/classes/core_widgets.php';
-require_once PATH_TEMPLATE_CORE . '/include/classes/core_google_tag_manager.php';
-
 
 
 require('include/functions/shortcodes.php');
@@ -57,7 +50,6 @@ add_action( 'save_post', 'purge_pages_after_save_post', 10, 2 );
 add_action('page_breadcrumbs', 'add_page_breadcrumbs');
 add_action('pre_get_posts', 'pre_get_posts_in_pages');
 add_action('admin_init', 'image_header_taxonomy_meta_boxes');
-add_action('wp_head', 'add_preload_thumbnail_single');
 
 add_filter('template_nav_menu', 'change_template_nav_menu');
 add_filter('excerpt_length', 'custom_excerpt_length', 999);

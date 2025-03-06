@@ -1,18 +1,92 @@
 <?php
+## includes
 
+require_once PATH_TEMPLATE_CORE . '/include/functions/WP_Utilis.php';
+require_once PATH_TEMPLATE_CORE . '/include/functions/core_shortcodes.php';
+require_once PATH_TEMPLATE_CORE . '/include/classes/core_seo_adaptation.php';
+require_once PATH_TEMPLATE_CORE . '/include/classes/posts_custom_fields.php';
+require_once PATH_TEMPLATE_CORE . '/include/classes/categories_custom_fields.php';
+require_once PATH_TEMPLATE_CORE . '/include/classes/core_widgets.php';
+require_once PATH_TEMPLATE_CORE . '/include/classes/core_google_tag_manager.php';
+require_once PATH_TEMPLATE_CORE . '/include/classes/core_facebook_post_sharer.php';
+
+// web-config
+global $web_config;
+$web_config_path = get_template_directory() . '/include/web-config.php';
+if (file_exists($web_config_path)) {
+    include_once $web_config_path;
+}
+$web_config = $web_config ?? [];
+
+# Instance
+
+
+
+
+# support themes
 add_theme_support('post-thumbnails');
 register_nav_menu('primary-header-menu', __('Header Menu'));
 register_nav_menu('primary-footer-menu', __('Footer Menu'));
 
 
-// filters
+## filters
 add_filter('the_content', 'insert_ads_in_post_content');
+if(!empty($web_config["use_BO_shareText_and_imagedDownload"])){
+  add_filter("manage_edit-post_sortable_columns",  'make_columns_share_text');
+  add_filter("manage_post_posts_columns", 'make_columns_share_text');
+}
 
 
-// actions
+## actions
+add_action('admin_enqueue_scripts', 'core_admin_scripts');
+add_action('admin_enqueue_scripts', 'add_global_ajax_object');
+if(!empty($web_config["use_BO_shareText_and_imagedDownload"])){
+  add_action("manage_post_posts_custom_column",'populate_columns_share_text', 10, 2);
+}
 
 
-// callbacks
+## AJAX
+if(!empty($web_config["use_BO_shareText_and_imagedDownload"])){
+  add_action( 'wp_ajax_get_data_share_post', 'ajax_share_text_post' );
+}
+
+
+## callbacks
+
+function populate_columns_share_text($column, $post_id) {
+  if ($column === "share_text") {
+    $btn_share_text = "<input type='button' class='button' onclick='click_btn_share_text($post_id)' value='Share text'>";
+    echo $btn_share_text;
+
+    $thumbnail_url = get_the_post_thumbnail_url($post_id,"full");
+    if (!empty($thumbnail_url)) {
+        $thumbnail_url = esc_url($thumbnail_url);
+        $btn_thumb = "<input style='margin-top:5px' type='button' class='button' onclick='click_btn_download_thumb_post(\"{$thumbnail_url}\", {$post_id})' value='Download Image'>";
+        echo $btn_thumb;
+    }
+  }
+}
+
+
+function make_columns_share_text($columns) {
+  $columns["share_text"] = "Share text";
+  return $columns;
+}
+
+function core_admin_scripts(){
+  $screen = get_current_screen();
+  global $web_config;
+  if (!empty($screen->base) && $screen->base == 'edit') {
+    if($web_config["use_BO_shareText_and_imagedDownload"]){
+      wp_enqueue_script('core_bo_shareText_and_imagedDownload', PATH_URI_TEMPLATE_CORE . '/assets/javascripts/admin/bo_shareText_and_imagedDownload.js', array('jquery'), CACHE_VERSION_CDN, true);
+    }
+  }
+}
+
+function add_global_ajax_object() {
+  $script = "var custom_ajax = { ajax_url: '" . admin_url('admin-ajax.php') . "' };";
+  wp_add_inline_script('jquery', $script, 'before');
+}
 
 function insert_ads_in_post_content($content)
 {
@@ -53,4 +127,15 @@ function insert_ads_in_post_content($content)
     $content .= $ads_code;
   }
   return $content;
+}
+
+function ajax_share_text_post(){
+  if($_POST["post_id"]){
+    $data = get_data_share_post($_POST["post_id"]);
+    if($data["status"] == 200){
+      wp_send_json($data);
+    }else{
+      wp_send_json_error($data);
+    }
+  }
 }

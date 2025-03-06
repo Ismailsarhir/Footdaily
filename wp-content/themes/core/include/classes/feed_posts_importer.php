@@ -68,7 +68,7 @@ class RSSFeedImporter {
         ]);
 
         if (!empty($existing_post)) {
-         //   return; // Skip if post exists
+            return; // Skip if post exists
         }
 
         $post_title = (string) $item->title;
@@ -123,7 +123,6 @@ class RSSFeedImporter {
                 if (!empty($image_url)) {
                     $this->set_post_thumbnail_from_url($post_id, $image_url,$post_title);
                 }
-                // add log 
             }
 
             $log_message = 'Feed: '. $this->from_feed. ', Title: '. $post_title. ', Post ID: '. $post_id. ', Image URL: '. $image_url . "\n";
