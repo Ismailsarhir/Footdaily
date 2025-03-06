@@ -51,7 +51,8 @@ class Core_facebook_post_sharer
 
     public function sharePost($postId)
     {
-        if (empty($postId)) {
+        $post = get_post($postId);
+        if (empty($post)) {
             return array("status" => 500, 'message' => "Invalid post id");
         }
 
@@ -60,13 +61,8 @@ class Core_facebook_post_sharer
             return array("status" => 200, 'message' => "Post already published: Fb id $facebook_post_id");
         }
 
-        $data = get_data_share_post($postId);
-        if ($data["status"] != 200) {
-            return ["status" => 500, 'message' => 'Invalid post'];
-        }
-
-        $postLink = $data["shorturl"];
-        $message = $data["message"];
+        $postLink =  get_permalink($postId);
+        $message = $post->post_excerpt;
 
         $url = "https://graph.facebook.com/{$this->pageId}/feed";
         $params = [
