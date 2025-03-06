@@ -88,7 +88,7 @@ class Core_facebook_post_sharer
         }
 
         $body = json_decode(wp_remote_retrieve_body($response), true);
-
+        var_dump($body);
         if (!empty($body['id'])) {
             update_post_meta($postId, '_facebook_post_id', $body['id']);
             return array("status" => 200, 'message' => "Done, post published successfully: Fb id {$body['id']}");
