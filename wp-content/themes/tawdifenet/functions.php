@@ -23,12 +23,16 @@ require_once('include/classes/jobs.php');
 
 require_once('include/classes/Feed_and_IA_posts_adaptation.php');
 
+require_once('include/classes/facebook_post_sharer.php');
+
+
 $tawdifnet_widgets = Tawdifnet_widgets::get_instance();
 $categories_custom_fields = Categories_custom_fields::get_instance();
 $seo_adaptation = Seo_adaptation::get_instance();
 $google_tag_manager = Google_tag_manager::get_instance();
 $jobs = Jobs::get_instance();
 $feed_and_IA_posts = Feed_and_IA_posts::get_instance();
+$facebook_post_sharer = Facebook_post_sharer::get_instance();
 
 
 if (!defined('DEFAULT_CACHE_VERSION_CDN')) {

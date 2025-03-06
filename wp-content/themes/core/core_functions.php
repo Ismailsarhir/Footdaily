@@ -8,6 +8,7 @@ require_once PATH_TEMPLATE_CORE . '/include/classes/posts_custom_fields.php';
 require_once PATH_TEMPLATE_CORE . '/include/classes/categories_custom_fields.php';
 require_once PATH_TEMPLATE_CORE . '/include/classes/core_widgets.php';
 require_once PATH_TEMPLATE_CORE . '/include/classes/core_google_tag_manager.php';
+require_once PATH_TEMPLATE_CORE . '/include/classes/core_facebook_post_sharer.php';
 
 // web-config
 global $web_config;
@@ -17,6 +18,12 @@ if (file_exists($web_config_path)) {
 }
 $web_config = $web_config ?? [];
 
+# Instance
+
+
+
+
+# support themes
 add_theme_support('post-thumbnails');
 register_nav_menu('primary-header-menu', __('Header Menu'));
 register_nav_menu('primary-footer-menu', __('Footer Menu'));
@@ -32,14 +39,16 @@ if(!empty($web_config["use_BO_shareText_and_imagedDownload"])){
 
 ## actions
 add_action('admin_enqueue_scripts', 'core_admin_scripts');
+add_action('admin_enqueue_scripts', 'add_global_ajax_object');
 if(!empty($web_config["use_BO_shareText_and_imagedDownload"])){
-  add_action('admin_enqueue_scripts', 'add_global_ajax_object');
   add_action("manage_post_posts_custom_column",'populate_columns_share_text', 10, 2);
 }
 
 
 ## AJAX
-add_action( 'wp_ajax_get_data_share_post', 'ajax_share_text_post' );
+if(!empty($web_config["use_BO_shareText_and_imagedDownload"])){
+  add_action( 'wp_ajax_get_data_share_post', 'ajax_share_text_post' );
+}
 
 
 ## callbacks
@@ -49,8 +58,8 @@ function populate_columns_share_text($column, $post_id) {
     $btn_share_text = "<input type='button' class='button' onclick='click_btn_share_text($post_id)' value='Share text'>";
     echo $btn_share_text;
 
-    $thumbnail_url = get_the_post_thumbnail_url($post_id);
-    if ($thumbnail_url) {
+    $thumbnail_url = get_the_post_thumbnail_url($post_id,"full");
+    if (!empty($thumbnail_url)) {
         $thumbnail_url = esc_url($thumbnail_url);
         $btn_thumb = "<input style='margin-top:5px' type='button' class='button' onclick='click_btn_download_thumb_post(\"{$thumbnail_url}\", {$post_id})' value='Download Image'>";
         echo $btn_thumb;
