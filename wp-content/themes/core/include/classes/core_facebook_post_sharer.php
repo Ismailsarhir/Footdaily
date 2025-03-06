@@ -65,7 +65,6 @@ class Core_facebook_post_sharer
             return ["status" => 500, 'message' => 'Invalid post'];
         }
 
-        $postImage = get_the_post_thumbnail_url($postId, 'full');
         $postLink = $data["shorturl"];
         $message = $data["message"];
 
@@ -76,11 +75,7 @@ class Core_facebook_post_sharer
             'access_token' => $this->accessToken
         ];
 
-        if ($postImage) {
-            $params['picture'] = $postImage;
-        }
 
-    
         $response = wp_remote_post($url, ['body' => $params]);
 
         if (is_wp_error($response)) {
