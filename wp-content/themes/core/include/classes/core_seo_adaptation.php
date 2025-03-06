@@ -6,9 +6,10 @@ class Core_seo_adaptation
     protected $site_name = "";
 
     public function __construct()
-    {   
+    {
         // title / desc
-        add_filter('wp_title_rss', array($this, 'remove_date_from_wp_title_rss'));
+        add_filter('wp_title_rss', array($this, 'adapter_content_meta_title'));
+        add_filter('wp_head', array($this, 'add_og_image_alt_tag'));
         add_filter('wpseo_metadesc', array($this, 'adapter_content_meta_description'));
         add_filter('wpseo_og_description', array($this, 'adapter_content_meta_description'));
         add_filter('wpseo_opengraph_desc', array($this, 'adapter_content_meta_description'));
@@ -27,26 +28,33 @@ class Core_seo_adaptation
 
 
         // canonical
-        add_filter( 'wpseo_canonical',  array($this,'custom_rewrite_page_canonical_url'), 11);
-        add_filter( 'wpseo_opengraph_url',  array($this,'custom_rewrite_page_canonical_url'));
+        add_filter('wpseo_canonical',  array($this, 'custom_rewrite_page_canonical_url'), 11);
+        add_filter('wpseo_opengraph_url',  array($this, 'custom_rewrite_page_canonical_url'));
 
         // images
-        add_filter( 'wpseo_opengraph_image',  array($this,'custom_wpseo_image_url'), 11);
-        add_filter( 'wpseo_twitter_image',  array($this,'custom_yoast_twitter_image') );
+        add_filter('wpseo_opengraph_image',  array($this, 'custom_wpseo_image_url'), 11);
+        add_filter('wpseo_twitter_image',  array($this, 'custom_yoast_twitter_image'));
 
-        add_filter('wpseo_locale', array($this,'custom_wpseo_locale'));
-        add_filter('wpseo_opengraph_type', array($this,'custom_wpseo_opengraph_type'));
-        add_filter('wpseo_twitter_metatags', array($this,'custom_wpseo_twitter_metatags'));
+        add_filter('wpseo_locale', array($this, 'custom_wpseo_locale'));
+        add_filter('wpseo_opengraph_type', array($this, 'custom_wpseo_opengraph_type'));
+        add_filter('wpseo_twitter_metatags', array($this, 'custom_wpseo_twitter_metatags'));
 
         // reindex
-        add_action( 'save_post', [$this,'reindex_og_and_canonical_on_publish'], 10, 3 );
-        
+        add_action('save_post', [$this, 'reindex_og_and_canonical_on_publish'], 10, 3);
+
         // preload
-        add_action('wp_head', [$this,'add_preload_thumbnail_single']);
+        add_action('wp_head', [$this, 'add_preload_thumbnail_single']);
+    }
+
+
+    function add_og_image_alt_tag(){
+        $image_alt = $this->adapter_content_meta_title("");
+        echo '<meta property="og:image:alt" content="' . esc_attr($image_alt) . '" />' . "\n";
 
     }
 
-    function add_preload_thumbnail_single() {
+    function add_preload_thumbnail_single()
+    {
         if (is_single()) {
             global $post;
             if (has_post_thumbnail($post->ID)) {
@@ -59,70 +67,75 @@ class Core_seo_adaptation
         }
     }
 
-    function reindex_og_and_canonical_on_publish( $post_id, $post, $update ) {
+    function reindex_og_and_canonical_on_publish($post_id, $post, $update)
+    {
         // Check if it's a valid post and not an autosave or revision
-        if ( defined('DOING_AUTOSAVE') && DOING_AUTOSAVE ) {
+        if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) {
             return;
         }
-    
+
         // If the post is being updated, only proceed if it is published
-        if ( $update && get_post_status( $post_id ) !== 'publish' ) {
+        if ($update && get_post_status($post_id) !== 'publish') {
             return;
         }
-    
+
         // Ensure Yoast SEO is installed and the required class is available
-        if ( class_exists( 'WPSEO_Frontend' ) ) {
+        if (class_exists('WPSEO_Frontend')) {
             // Get the post permalink
-            $post_url = get_permalink( $post_id );
-    
+            $post_url = get_permalink($post_id);
+
             // Apply the filters for canonical and OpenGraph URLs
             // Force Yoast SEO to update these URLs
-            add_filter( 'wpseo_canonical', function() use ( $post_url ) {
+            add_filter('wpseo_canonical', function () use ($post_url) {
                 return $post_url;
             });
-            
-            add_filter( 'wpseo_opengraph_url', function() use ( $post_url ) {
+
+            add_filter('wpseo_opengraph_url', function () use ($post_url) {
                 return $post_url;
             });
-            
+
             // Optional: Clear cache or update metadata if required
             // This ensures Yoast SEO recalculates any associated meta tags
-            wpseo_replace_vars( '', '', $post_id ); // Clear and update Yoast metadata
+            wpseo_replace_vars('', '', $post_id); // Clear and update Yoast metadata
         }
     }
-    function custom_wpseo_locale($locale) {
+    function custom_wpseo_locale($locale)
+    {
         return 'ar_AR';
     }
-    
-    function custom_wpseo_opengraph_type($type) {
+
+    function custom_wpseo_opengraph_type($type)
+    {
 
         if (is_search() || is_category() || is_tag() || is_archive() || is_singular('post')) {
             return 'article';
         }
-    
+
         if (is_singular('jobs')) {
             return 'profile';
         }
-    
+
         return 'website';
     }
-    
-    function custom_wpseo_twitter_metatags($twitter_metatags) {
+
+    function custom_wpseo_twitter_metatags($twitter_metatags)
+    {
         if (isset($twitter_metatags['twitter:label1'])) {
             $twitter_metatags['twitter:label1'] = 'وقت القراءة المتوقع'; // Arabic for "Est. reading time"
         }
         return $twitter_metatags;
     }
 
-    function custom_yoast_twitter_image( $twitter_image ) {
-    
+    function custom_yoast_twitter_image($twitter_image)
+    {
+
         if (is_single()) {
             global $post;
-            $post_thumb = get_the_post_thumbnail_url(  $post->ID );
+            $post_thumb = get_the_post_thumbnail_url($post->ID);
             if (!empty($post_thumb)) {
                 $twitter_image = $post_thumb;
-            }   
-        }elseif (is_category()) {
+            }
+        } elseif (is_category()) {
             $current_category = get_queried_object();
             $cat_thumb_id = get_term_meta($current_category->term_id, 'thumbnail_id', true);
             $cat_thumb_url = wp_get_attachment_url($cat_thumb_id);
@@ -130,13 +143,14 @@ class Core_seo_adaptation
                 $twitter_image = $cat_thumb_url;
             }
         }
-        
+
         return $twitter_image;
     }
-    
 
-    function custom_wpseo_image_url($image_url) {
-    
+
+    function custom_wpseo_image_url($image_url)
+    {
+
         if (is_category()) {
             $current_category = get_queried_object();
             $cat_thumb_id = get_term_meta($current_category->term_id, 'thumbnail_id', true);
@@ -149,14 +163,15 @@ class Core_seo_adaptation
         return $image_url;
     }
 
-    function custom_rewrite_page_canonical_url($canonical) {
+    function custom_rewrite_page_canonical_url($canonical)
+    {
         global $wp;
         $canonical = home_url($wp->request);
 
         $page = get_query_var('paged');
         if (!empty($page) && $page > 1) {
-            $canonical = rtrim($canonical,"/");
-            $canonical .= '/page/'. $page."/";
+            $canonical = rtrim($canonical, "/");
+            $canonical .= '/page/' . $page . "/";
         }
 
         $canonical = urldecode($canonical);
@@ -167,10 +182,10 @@ class Core_seo_adaptation
     {
         $pattern = '/<a.*?>.*?<\/a>/';
         preg_match_all($pattern, $content, $tags_a);
-        if(!empty($tags_a[0])){
+        if (!empty($tags_a[0])) {
             foreach ($tags_a[0] as $tag_a) {
                 $new_tag_a = seo_link($tag_a);
-                if($new_tag_a != $tag_a){
+                if ($new_tag_a != $tag_a) {
                     $content = str_replace($tag_a, $new_tag_a, $content);
                 }
             }
@@ -179,9 +194,12 @@ class Core_seo_adaptation
     }
 
 
-    function remove_date_from_wp_title_rss($title)
+    function adapter_content_meta_title($title)
     {
-        $title = bloginfo('name');
+        $title = get_bloginfo('name');
+        if(empty($title)){
+            $title = $this->site_name;
+        }
         if (is_category()) {
             $current_category = get_queried_object();
             if ($current_category instanceof WP_Term) {
@@ -219,8 +237,8 @@ class Core_seo_adaptation
                 $description = $desc;
             } elseif (is_category()) {
                 $description = strip_tags(category_description());
-            }elseif(is_wp_home()){
-               $description = $this->default_description;
+            } elseif (is_wp_home()) {
+                $description = $this->default_description;
             }
             if (empty($description)) {
                 $description = get_bloginfo('description');
@@ -228,7 +246,6 @@ class Core_seo_adaptation
             if (empty($description)) {
                 $description = $this->default_description;
             }
-
         }
         return $description;
     }
@@ -252,7 +269,7 @@ class Core_seo_adaptation
         } elseif (is_search() || is_author() || is_404()) {
             $tag_to_add = ['noindex', 'nofollow'];
             $tag_to_remove = ['index', 'follow'];
-        } else{
+        } else {
             $tag_to_add = ['noindex', 'nofollow'];
             $tag_to_remove = ['index', 'follow'];
         }
