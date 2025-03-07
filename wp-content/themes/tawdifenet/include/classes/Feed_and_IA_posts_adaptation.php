@@ -32,48 +32,65 @@ class Feed_and_IA_posts
         ]
     );
 
-	public static function get_instance()
-	{
-		if (is_null(self::$instance)) {
-			self::$instance = new self();
-		}
-		return self::$instance;
-	}
-    
+    public static function get_instance()
+    {
+        if (is_null(self::$instance)) {
+            self::$instance = new self();
+        }
+        return self::$instance;
+    }
+
     public function __construct()
     {
-        foreach($this->feeds as $key => $feed) {
-            if($feed["run"] != "on"){
+        $this->init();
+        add_action('wp_ajax_run_job_import_feed', [$this,'ajax_run_job_import_feed']);
+    }
+
+    function ajax_run_job_import_feed(){
+        $options = get_option("start_jobs",[]);
+        if(empty($options) || $options["hespress_economie"] != "1"){
+            $options["hespress_economie"] = "1";
+            update_option("start_jobs",$options);
+            $this->run_rss_import();
+            $options["hespress_economie"] = "0";
+            update_option("start_jobs",$options);
+            $res = array("status" => 200, 'message' => 'Start');
+            wp_send_json($res);
+        }else{
+            $res = array("status" => 200, 'message' => 'waiting');
+            wp_send_json($res);
+        }
+    }
+
+    function init()
+    {
+        foreach ($this->feeds as $key => $feed) {
+            if ($feed["run"] != "on") {
                 continue;
             }
 
             $cat = get_category_by_slug($feed["category_slug"]);
-            if(!empty($cat)){
+            if (!empty($cat)) {
                 $this->feeds[$key]["category_id"] = $cat->term_id;
             }
 
             $author = get_user_by("slug", $feed["author_slug"]);
-            if(!empty($author)){
+            if (!empty($author)) {
                 $this->feeds[$key]["author_id"] = $author->ID;
             }
-        }
-        if(!empty($_GET["run_j"]) && $_GET["run_j"] == "16"){
-            add_action('wp', [$this,'run_rss_import']);
         }
     }
 
 
-    function run_rss_import() {
-        
-        foreach($this->feeds as $feed_data) {
-            if(isset($feed_data["category_id"]) && isset($feed_data["author_id"])){
+    function run_rss_import()
+    {
+
+        foreach ($this->feeds as $feed_data) {
+            if (isset($feed_data["category_id"]) && isset($feed_data["author_id"])) {
                 $importer = new RSSFeedImporter($feed_data);
                 $importer->import();
-            //    sleep(3);           
+                //    sleep(3);           
             }
         }
     }
 }
-
-
-

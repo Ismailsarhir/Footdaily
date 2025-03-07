@@ -14,7 +14,7 @@ require_once PATH_TEMPLATE_CORE . '/include/classes/core_facebook_post_sharer.ph
 global $web_config;
 $web_config_path = get_template_directory() . '/include/web-config.php';
 if (file_exists($web_config_path)) {
-    include_once $web_config_path;
+  include_once $web_config_path;
 }
 $web_config = $web_config ?? [];
 
@@ -25,7 +25,7 @@ $web_config = $web_config ?? [];
 
 # support themes
 global $post_types_supported;
-$post_types_supported = ["post","jobs","news"];
+$post_types_supported = ["post", "jobs", "news"];
 add_theme_support('post-thumbnails');
 register_nav_menu('primary-header-menu', __('Header Menu'));
 register_nav_menu('primary-footer-menu', __('Footer Menu'));
@@ -38,7 +38,17 @@ add_filter('the_content', 'insert_ads_in_post_content');
 ## actions
 add_action('admin_enqueue_scripts', 'core_admin_scripts');
 add_action('admin_enqueue_scripts', 'add_global_ajax_object');
+add_action('admin_menu', 'my_custom_admin_page');
 
+function my_custom_page_content()
+{
+?>
+  <div class="wrap">
+    <h1>Welcome to Custom options</h1>
+    <button onclick="click_btn_run_job()" class="button button-primary">Run Cron</button>
+  </div>
+<?php
+}
 
 
 ## AJAX
@@ -46,49 +56,55 @@ add_action('admin_enqueue_scripts', 'add_global_ajax_object');
 
 ## packs
 
-if(!empty($web_config["use_BO_shareText_and_imagedDownload"])){
-  foreach($post_types_supported as $post_type_supported){
-    add_filter("manage_edit-".$post_type_supported."_sortable_columns",  'make_columns_share_text');
-    add_filter("manage_".$post_type_supported."_posts_columns", 'make_columns_share_text');
-    add_action("manage_".$post_type_supported."_posts_custom_column",'populate_columns_share_text', 10, 2);
+if (!empty($web_config["use_BO_shareText_and_imagedDownload"])) {
+  foreach ($post_types_supported as $post_type_supported) {
+    add_filter("manage_edit-" . $post_type_supported . "_sortable_columns",  'make_columns_share_text');
+    add_filter("manage_" . $post_type_supported . "_posts_columns", 'make_columns_share_text');
+    add_action("manage_" . $post_type_supported . "_posts_custom_column", 'populate_columns_share_text', 10, 2);
   }
-  add_action( 'wp_ajax_get_data_share_post', 'ajax_share_text_post' );
+  add_action('wp_ajax_get_data_share_post', 'ajax_share_text_post');
 }
 
 
 ## callbacks
 
-function populate_columns_share_text($column, $post_id) {
+function populate_columns_share_text($column, $post_id)
+{
   if ($column === "share_text") {
     $btn_share_text = "<input type='button' class='button' onclick='click_btn_share_text($post_id)' value='Share text'>";
     echo $btn_share_text;
 
-    $thumbnail_url = get_the_post_thumbnail_url($post_id,"full");
+    $thumbnail_url = get_the_post_thumbnail_url($post_id, "full");
     if (!empty($thumbnail_url)) {
-        $thumbnail_url = esc_url($thumbnail_url);
-        $btn_thumb = "<input style='margin-top:5px' type='button' class='button' onclick='click_btn_download_thumb_post(\"{$thumbnail_url}\", {$post_id})' value='Download Image'>";
-        echo $btn_thumb;
+      $thumbnail_url = esc_url($thumbnail_url);
+      $btn_thumb = "<input style='margin-top:5px' type='button' class='button' onclick='click_btn_download_thumb_post(\"{$thumbnail_url}\", {$post_id})' value='Download Image'>";
+      echo $btn_thumb;
     }
   }
 }
 
 
-function make_columns_share_text($columns) {
+function make_columns_share_text($columns)
+{
   $columns["share_text"] = "Share text";
   return $columns;
 }
 
-function core_admin_scripts(){
+function core_admin_scripts()
+{
   $screen = get_current_screen();
   global $web_config;
-  if (!empty($screen->base) && $screen->base == 'edit') {
-    if($web_config["use_BO_shareText_and_imagedDownload"]){
+  if (!empty($screen->base)) {
+    if ($screen->base == 'edit' && $web_config["use_BO_shareText_and_imagedDownload"]) {
       wp_enqueue_script('core_bo_shareText_and_imagedDownload', PATH_URI_TEMPLATE_CORE . '/assets/javascripts/admin/bo_shareText_and_imagedDownload.js', array('jquery'), CACHE_VERSION_CDN, true);
+    } elseif ($screen->base == "toplevel_page_site-options") {
+      wp_enqueue_script('core_bo_site_options', PATH_URI_TEMPLATE_CORE . '/assets/javascripts/admin/core_bo_site_options.js', array('jquery'), CACHE_VERSION_CDN, true);
     }
   }
 }
 
-function add_global_ajax_object() {
+function add_global_ajax_object()
+{
   $script = "var custom_ajax = { ajax_url: '" . admin_url('admin-ajax.php') . "' };";
   wp_add_inline_script('jquery', $script, 'before');
 }
@@ -134,13 +150,27 @@ function insert_ads_in_post_content($content)
   return $content;
 }
 
-function ajax_share_text_post(){
-  if($_POST["post_id"]){
+function ajax_share_text_post()
+{
+  if ($_POST["post_id"]) {
     $data = get_data_share_post($_POST["post_id"]);
-    if($data["status"] == 200){
+    if ($data["status"] == 200) {
       wp_send_json($data);
-    }else{
+    } else {
       wp_send_json_error($data);
     }
   }
+}
+
+function my_custom_admin_page()
+{
+  add_menu_page(
+    'Site options',    // Page Title
+    'Site options',       // Menu Title
+    'manage_options',    // Capability
+    'site-options',    // Menu Slug
+    'my_custom_page_content', // Callback Function
+    'dashicons-admin-generic', // Icon
+    60
+  );
 }
