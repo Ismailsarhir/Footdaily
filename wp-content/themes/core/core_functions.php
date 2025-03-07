@@ -1,4 +1,23 @@
 <?php
+
+
+## defined
+
+if (!defined('DEFAULT_CACHE_VERSION_CDN')) {
+  define('DEFAULT_CACHE_VERSION_CDN', 200);
+}
+
+if (!defined('TEMPLATE_DIRECTORY_URI')) {
+  define('TEMPLATE_DIRECTORY_URI', get_template_directory_uri());
+}
+
+
+if (!defined('CACHE_VERSION_CDN')) {
+  define('CACHE_VERSION_CDN', get_cache_version_cdn());
+}
+
+
+
 ## includes
 
 require_once PATH_TEMPLATE_CORE . '/include/functions/WP_Utilis.php';
@@ -39,16 +58,9 @@ add_filter('the_content', 'insert_ads_in_post_content');
 add_action('admin_enqueue_scripts', 'core_admin_scripts');
 add_action('admin_enqueue_scripts', 'add_global_ajax_object');
 add_action('admin_menu', 'my_custom_admin_page');
+add_action( 'save_post', 'purge_pages_after_save_post', 10, 2 );
+add_action('admin_init', 'social_media_fields');
 
-function my_custom_page_content()
-{
-?>
-  <div class="wrap">
-    <h1>Welcome to Custom options</h1>
-    <button onclick="click_btn_run_job()" class="button button-primary">Run Cron</button>
-  </div>
-<?php
-}
 
 
 ## AJAX
@@ -169,8 +181,105 @@ function my_custom_admin_page()
     'Site options',       // Menu Title
     'manage_options',    // Capability
     'site-options',    // Menu Slug
-    'my_custom_page_content', // Callback Function
+    'custom_options_page_content', // Callback Function
     'dashicons-admin-generic', // Icon
     60
   );
+}
+
+function custom_options_page_content()
+{
+?>
+  <div class="wrap">
+    <h1>Welcome to Custom options</h1>
+    <button onclick="click_btn_run_job()" class="button button-primary">Run Cron</button>
+  </div>
+<?php
+}
+
+
+function purge_pages_after_save_post( $post_id, $post ) {
+  if(!IS_PROD){
+    return;
+  }
+  $now = time() ;
+  $post_time = strtotime($post->post_date);
+  if( in_array($post->post_status, ['publish','future']) &&  $now - $post_time < 60*60*24*7 ){
+    $post_types = ["post","page"];
+    if(in_array($post->post_type, $post_types)){
+      $home_url = home_url('/');
+      $post_url = get_permalink($post);
+      
+      purge_url($post_url);
+      purge_url($home_url);
+      purge_url($home_url . 'feed');
+      purge_url($home_url . 'sitemap_index.xml');
+      
+      # TODO
+      //purge_url($home_url . 'sitemap-news.xml');
+      //purge_url($home_url . 'sitemap.xml');
+      
+      $count_posts = wp_count_posts();
+      $published_posts = $count_posts->publish;
+      $total_pages = ceil($published_posts / 1000);
+      
+      $post_url = ($total_pages == 1) ? $home_url . 'post-sitemap.xml' : $home_url . 'post-sitemap'.$total_pages.'.xml';
+      
+      $categories = get_the_category();
+      foreach($categories as $category){
+        $link = get_category_link($category) ;
+        purge_url($link);
+        if($category->category_parent){
+          $link = get_category_link($category->category_parent);
+          purge_url($link);
+          # TODO
+        }
+      }
+    }
+  }
+}
+
+
+function social_media_fields()
+{
+  add_settings_section(
+    'social_media_fields', // Section ID 
+    'Social media fields', // Section Title
+    null, // Callback
+    'general' // What Page?  This makes the section show up on the General Settings Page
+  );
+
+  add_settings_field( // Option
+    'facebook', // Option ID
+    'Facebook', // Label
+    'social_media_textbox_callback', // !important - This is where the args go!
+    'general', // Page it will be displayed (General Settings)
+    'social_media_fields', // Name of our section
+    array( // The $args
+      'facebook' // Should match Option ID
+    )
+  );
+
+  add_settings_field('instagram', 'Instagram', 'social_media_textbox_callback', 'general', 'social_media_fields', array('instagram'));
+
+  add_settings_field('twitter', 'Twitter', 'social_media_textbox_callback', 'general', 'social_media_fields', array('twitter'));
+
+  add_settings_field('Linkedin', 'linkedin', 'social_media_textbox_callback', 'general', 'social_media_fields', array('linkedin'));
+
+  add_settings_field('whatsapp', 'whatsapp', 'social_media_textbox_callback', 'general', 'social_media_fields', array('whatsapp'));
+  
+  add_settings_field('paypal', 'paypal', 'social_media_textbox_callback', 'general', 'social_media_fields', array('paypal'));
+  
+  add_settings_field('telegram', 'telegram', 'social_media_textbox_callback', 'general', 'social_media_fields', array('telegram'));
+  
+  add_settings_field('youtube', 'youtube', 'social_media_textbox_callback', 'general', 'social_media_fields', array('youtube'));
+
+  register_setting('general', 'facebook', 'esc_attr');
+  register_setting('general', 'paypal', 'esc_attr');
+  register_setting('general', 'telegram', 'esc_attr');
+  register_setting('general', 'youtube', 'esc_attr');
+  register_setting('general', 'instagram', 'esc_attr');
+  register_setting('general', 'linkedin', 'esc_attr');
+  register_setting('general', 'twitter', 'esc_attr');
+  register_setting('general', 'whatsapp', 'esc_attr');
 }

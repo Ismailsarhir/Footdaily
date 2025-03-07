@@ -63,6 +63,9 @@ function clear_text_for_mata($text)
  */
 function purge_url($url)
 {
+    if(!IS_PROD){
+        return;
+    }
     if (defined('PURGE_BY_CRON')) {
         $option_data = ["url" => $url];
         $option_suffix = md5(json_encode($option_data));
