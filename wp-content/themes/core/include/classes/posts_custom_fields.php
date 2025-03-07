@@ -137,6 +137,9 @@ class Posts_custom_fields
         }
 
         foreach ($this->post_custom_fields as $field) {
+            if(empty($field['key'])){
+                continue;
+            }
             $key = $field['key'] . '_nonce';
             // Check if our nonce is set.
             if (!isset($_POST[$key])) {

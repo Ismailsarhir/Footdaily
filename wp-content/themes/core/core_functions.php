@@ -24,6 +24,8 @@ $web_config = $web_config ?? [];
 
 
 # support themes
+global $post_types_supported;
+$post_types_supported = ["post","jobs","news"];
 add_theme_support('post-thumbnails');
 register_nav_menu('primary-header-menu', __('Header Menu'));
 register_nav_menu('primary-footer-menu', __('Footer Menu'));
@@ -31,22 +33,25 @@ register_nav_menu('primary-footer-menu', __('Footer Menu'));
 
 ## filters
 add_filter('the_content', 'insert_ads_in_post_content');
-if(!empty($web_config["use_BO_shareText_and_imagedDownload"])){
-  add_filter("manage_edit-post_sortable_columns",  'make_columns_share_text');
-  add_filter("manage_post_posts_columns", 'make_columns_share_text');
-}
 
 
 ## actions
 add_action('admin_enqueue_scripts', 'core_admin_scripts');
 add_action('admin_enqueue_scripts', 'add_global_ajax_object');
-if(!empty($web_config["use_BO_shareText_and_imagedDownload"])){
-  add_action("manage_post_posts_custom_column",'populate_columns_share_text', 10, 2);
-}
+
 
 
 ## AJAX
+
+
+## packs
+
 if(!empty($web_config["use_BO_shareText_and_imagedDownload"])){
+  foreach($post_types_supported as $post_type_supported){
+    add_filter("manage_edit-".$post_type_supported."_sortable_columns",  'make_columns_share_text');
+    add_filter("manage_".$post_type_supported."_posts_columns", 'make_columns_share_text');
+    add_action("manage_".$post_type_supported."_posts_custom_column",'populate_columns_share_text', 10, 2);
+  }
   add_action( 'wp_ajax_get_data_share_post', 'ajax_share_text_post' );
 }
 

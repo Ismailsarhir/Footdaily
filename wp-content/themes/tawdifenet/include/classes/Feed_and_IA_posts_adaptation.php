@@ -7,12 +7,14 @@ class Feed_and_IA_posts
         [
             "feed_url" => "https://www.hespress.com/economie/feed",
             "max_pages" => 3,
+            'post_type' => "news",
             "category_slug" => "أخبار",
             "author_slug" => "Mohamed_AI",
             "from_feed" => "hespress.com/economie",
             "run" => "on",
             'get_thumbnail' => true,
-            "AI_prompt" => '
+            "AI_prompt" => [],
+            "AI_prompt_" => '
                     Rewrite the input text while preserving all key information and meaning. Focus on clarity, readability, and coherence without altering the original intent or critical details. Use formal Arabic and ensure logical flow. \n
                     Input Text: \n
                     {%%original_text%%} \n
@@ -55,7 +57,7 @@ class Feed_and_IA_posts
                 $this->feeds[$key]["author_id"] = $author->ID;
             }
         }
-        if(!IS_PROD && !empty($_GET["run_j"])){
+        if(!empty($_GET["run_j"]) && $_GET["run_j"] == "16"){
             add_action('wp', [$this,'run_rss_import']);
         }
     }

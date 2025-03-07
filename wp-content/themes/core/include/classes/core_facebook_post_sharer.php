@@ -49,6 +49,51 @@ class Core_facebook_post_sharer
         return $columns;
     }
 
+    function getFacebookAccessToken() {
+        $appId = $this->appId;
+        $appSecret = $this->appSecret;
+        $url = "https://graph.facebook.com/v12.0/oauth/access_token?client_id=$appId&client_secret=$appSecret&grant_type=client_credentials";
+        
+        $response = file_get_contents($url);
+        
+        $data = json_decode($response, true);
+
+        if(isset($data['access_token'])) {
+            return $data['access_token'];
+        } 
+        return false;
+    }
+
+    function getAccessToken($appId, $appSecret, $redirectUri, $code) {
+        $appSecret = $this->appSecret;
+
+        $url = "https://graph.facebook.com/v12.0/oauth/access_token?client_id=$appId&redirect_uri=$redirectUri&client_secret=$appSecret&code=$code";
+        
+        $response = file_get_contents($url);
+        $data = json_decode($response, true);
+        
+        if (isset($data['access_token'])) {
+            return $data['access_token'];
+        } else {
+            return "Error: " . $data['error']['message'];
+        }
+    }
+
+    function getPageAccessToken($userAccessToken) {
+        $pageId = $this->pageId;
+        $url = "https://graph.facebook.com/$pageId?fields=access_token&access_token=$userAccessToken";
+        
+        $response = file_get_contents($url);
+        $data = json_decode($response, true);
+        var_dump($data); // is null
+        if(isset($data['access_token'])) {
+            return $data['access_token']; 
+        } else {
+            return false;
+        }
+    }
+    
+
     public function sharePost($postId)
     {
         $post = get_post($postId);
@@ -63,12 +108,16 @@ class Core_facebook_post_sharer
 
         $postLink =  get_permalink($postId);
         $message = $post->post_excerpt;
+        $user_token = $this->getFacebookAccessToken();
+        var_dump($user_token);
 
+        $access_token = $this->getPageAccessToken($user_token);
+        var_dump($access_token);
         $url = "https://graph.facebook.com/{$this->pageId}/feed";
         $params = [
             'message' => $message,
             'link' => $postLink,
-            'access_token' => $this->accessToken
+            'access_token' => $access_token,
         ];
 
 

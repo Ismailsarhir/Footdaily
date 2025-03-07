@@ -8,6 +8,7 @@ class RSSFeedImporter {
     private $from_feed;
     private $AI_prompt = true;
     private $get_thumbnail;
+    private $post_type;
     private $ollama;
     
     public function __construct($feed_data) {
@@ -18,6 +19,8 @@ class RSSFeedImporter {
         $this->from_feed = $feed_data["from_feed"];
         $this->AI_prompt = $feed_data["AI_prompt"] ?? false;
         $this->get_thumbnail = $feed_data["get_thumbnail"] ?? false;
+        $this->post_type = $feed_data["post_type"] ?? "post";
+        
         if(!empty($this->AI_prompt)){
             $this->ollama = new OllamaRewriter($this->AI_prompt);
         }
@@ -34,8 +37,11 @@ class RSSFeedImporter {
             }
 
             foreach ($rss->channel->item as $item) {
-                $this->import_article($item);
-                die;
+                $status = $this->import_article($item);
+                if(!$status){
+                    break(2);
+                }
+                sleep(2);
             }
         }
     }
@@ -56,19 +62,20 @@ class RSSFeedImporter {
     }
 
     private function import_article($item) {
+        global $post_types_supported;
         $post_link = (string) $item->link;
 
         // Check if post already exists using feed_old_post_url
         $existing_post = get_posts([
-            'meta_key'   => 'feed_old_post_url',
+            'meta_key'   => 'feed_post_old_url',
             'meta_value' => $post_link,
-            'post_type'  => 'post',
+            'post_type'  => $post_types_supported,
             'post_status'=> 'any',
             'numberposts'=> 1
         ]);
 
         if (!empty($existing_post)) {
-            return; // Skip if post exists
+            return false;
         }
 
         $post_title = (string) $item->title;
@@ -101,6 +108,7 @@ class RSSFeedImporter {
 
         // Create new post as draft
         $new_post = array(
+            'post_type'  => $this->post_type,
             'post_excerpt'  => $post_description,
             'post_title'    => $post_title,
             'post_content'  => $post_content,
@@ -114,7 +122,7 @@ class RSSFeedImporter {
         if ($post_id) {
             // Add meta fields
             update_post_meta($post_id, 'from_feed', $this->from_feed);
-            update_post_meta($post_id, 'feed_old_post_url', $post_link);
+            update_post_meta($post_id, 'feed_post_old_url', $post_link);
             // Set featured image if available
             if($this->get_thumbnail){
                 if (isset($item->children('media', true)->content)) {
@@ -128,6 +136,7 @@ class RSSFeedImporter {
             $log_message = 'Feed: '. $this->from_feed. ', Title: '. $post_title. ', Post ID: '. $post_id. ', Image URL: '. $image_url . "\n";
             echo $log_message;
         }
+        return true;
     }
 
     private function set_post_thumbnail_from_url($post_id, $image_url, $post_title) {
@@ -176,7 +185,6 @@ class RSSFeedImporter {
         wp_update_attachment_metadata($attach_id, $attach_data);
     
         set_post_thumbnail($post_id, $attach_id);
-    
         return true;
     }
 }

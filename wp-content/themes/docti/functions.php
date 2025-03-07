@@ -302,51 +302,6 @@ function add_page_breadcrumbs()
 }
 
 
-
-function get_breadcrumb()
-{
-  $breadcrumb = array();
-  $breadcrumb_items = array();
-  $home_url = home_url();
-  if (!empty($home_url)) {
-    $breadcrumb_items[] = array(
-      "الرئيسية",
-      $home_url
-    );
-  }
-
-  $breadcrumb[] = '<li class="" itemprop="itemListElement" itemscope itemtype="http://schema.org/ListItem">
-  <a href="' . home_url() . '" itemprop="item"><span itemprop="name">الرئيسية</span></a>
-  <meta itemprop="position" content="CNT_COUNT" /></li>';
-
-  $current_post_id = get_the_ID();
-  $current_post_permalink = get_permalink($current_post_id);
-  $page_url = rawurldecode($current_post_permalink);
-  $link_current_page = str_replace(get_site_url() . '/', '', $page_url);
-  $link_current_page = explode('/', $link_current_page);
-  for ($i = 0; $i < count($link_current_page) - 1; $i++) {
-    $link_part = $link_current_page[$i];
-    $cat_object = get_category_by_slug($link_part);
-    if (is_object($cat_object)) {
-      $cat_id = $cat_object->term_id;
-      $breadcrumb[] = '<li class="' . (($cat_object->parent == 0) ? "parent" : "") . '" itemprop="itemListElement" itemscope itemtype="http://schema.org/ListItem">
-      <a href="' . get_category_link($cat_id) . '" itemprop="item"><span itemprop="name">' . get_cat_name($cat_id) . '</span></a>
-      <meta itemprop="position" content="CNT_COUNT" /></li>';
-    }
-  }
-
-  if(is_category() && count($breadcrumb) == 1){
-    $current_category = get_queried_object();
-    $breadcrumb[] = "<li><span>" .$current_category->name. "</span></li>";
-  }
-  
-  echo '<div id="breadcrumbs" class="breadcrumbs" ><ul class="breadcrumbs-list list-inline" >' . implode('<span class="separator">></span>', $breadcrumb) . '</ul></div>';
-}
-
-
-
-
-
 function add_in_same_category_block()
 {
   if(!is_page()){

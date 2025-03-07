@@ -21,6 +21,8 @@ require_once('include/classes/google_tag_manager.php');
 
 require_once('include/classes/jobs.php');
 
+require_once('include/classes/news.php');
+
 require_once('include/classes/Feed_and_IA_posts_adaptation.php');
 
 require_once('include/classes/facebook_post_sharer.php');
@@ -31,6 +33,7 @@ $categories_custom_fields = Categories_custom_fields::get_instance();
 $seo_adaptation = Seo_adaptation::get_instance();
 $google_tag_manager = Google_tag_manager::get_instance();
 $jobs = Jobs::get_instance();
+$news = News::get_instance();
 $feed_and_IA_posts = Feed_and_IA_posts::get_instance();
 $facebook_post_sharer = Facebook_post_sharer::get_instance();
 
@@ -73,7 +76,8 @@ add_filter('post_thumbnail_html', 'custom_get_post_thumbnail', 10, 5);
 add_filter('show_widget_wraper', 'remove_widget_text_wrapper', 3, 10);
 add_filter('template_include', 'redirect_page_to_single_template');
 
-add_config_auto_thumbnail_to_post();
+add_config_auto_thumbnail_to_post("post");
+add_config_auto_thumbnail_to_post("news");
 
 
 function enqueue_theme_styles()
@@ -154,7 +158,7 @@ function add_home_categories_sections()
     foreach ($categories as $categorie) {
       $index++;
       $args = array(
-        'post_type' => ['post','jobs'],
+        'post_type' => ['post','jobs','news'],
         'posts_per_page'   => 4,
         'category'         => $categorie->term_id,
         'orderby'          => 'date',
@@ -321,48 +325,6 @@ function add_page_breadcrumbs()
 }
 
 
-function get_breadcrumb()
-{
-  $breadcrumb = array();
-  $breadcrumb_items = array();
-  $home_url = home_url();
-  if (!empty($home_url)) {
-    $breadcrumb_items[] = array(
-      "الرئيسية",
-      $home_url
-    );
-  }
-
-  $breadcrumb[] = '<li class="" itemprop="itemListElement" itemscope itemtype="http://schema.org/ListItem">
-  <a href="' . home_url() . '" itemprop="item"><span itemprop="name">الرئيسية</span></a>
-  <meta itemprop="position" content="CNT_COUNT" /></li>';
-
-  $current_post_id = get_the_ID();
-  $current_post_permalink = get_permalink($current_post_id);
-  $page_url = rawurldecode($current_post_permalink);
-  $link_current_page = str_replace(get_site_url() . '/', '', $page_url);
-  $link_current_page = explode('/', $link_current_page);
-  for ($i = 0; $i < count($link_current_page) - 1; $i++) {
-    $link_part = $link_current_page[$i];
-    $cat_object = get_category_by_slug($link_part);
-    if (is_object($cat_object)) {
-      $cat_id = $cat_object->term_id;
-      $breadcrumb[] = '<li class="' . (($cat_object->parent == 0) ? "parent" : "") . '" itemprop="itemListElement" itemscope itemtype="http://schema.org/ListItem">
-      <a href="' . get_category_link($cat_id) . '" itemprop="item"><span itemprop="name">' . get_cat_name($cat_id) . '</span></a>
-      <meta itemprop="position" content="CNT_COUNT" /></li>';
-    }
-  }
-
-  if(is_category() && count($breadcrumb) == 1){
-    $current_category = get_queried_object();
-    $breadcrumb[] = "<li><span>" .$current_category->name. "</span></li>";
-  }
-  
-  echo '<div id="breadcrumbs" class="breadcrumbs" ><ul class="breadcrumbs-list list-inline" >' . implode('<span class="separator">></span>', $breadcrumb) . '</ul></div>';
-}
-
-
-
 function add_in_same_category_block()
 {
   if(!is_page()){
@@ -513,7 +475,7 @@ function purge_pages_after_save_post( $post_id, $post ) {
 
 function pre_get_posts_in_pages($query){
   if (!is_admin() && is_wp_home() && $query->is_main_query()) {
-    $query->set('post_type',["post","jobs"]);
+    $query->set('post_type',["post","jobs",'news']);
     $posts_per_page = core_wp_is_mobile() ? 4 : 3;
     $query->set('posts_per_page', $posts_per_page);
     $query->set('orderby', 'post_date');
@@ -554,7 +516,7 @@ function include_jobs_in_categories_and_search($query) {
 
       // Include 'jobs' post type in search and category archives
       if ($query->is_search || $query->is_category()) {
-          $query->set('post_type', array('post', 'jobs')); // Add 'jobs' to post types
+          $query->set('post_type', array('post', 'jobs','news'));
       }
   }
 }
@@ -624,7 +586,7 @@ function image_valide_taxonomy_meta_boxes() {
   new RW_Taxonomy_Meta($meta_section);
 }
 
-function add_config_auto_thumbnail_to_post(){
+function add_config_auto_thumbnail_to_post($type){
   $config_thumbnail = [
       "disable_auto_thumbnail" => array(
         'label' => 'Disable Auto thumbnail',
@@ -643,7 +605,7 @@ function add_config_auto_thumbnail_to_post(){
         'placeholder' => 'Title',
     ),
   ];
-  $auto_thumbnail = new Posts_custom_fields($config_thumbnail,"post","Thumbnail");
+  $auto_thumbnail = new Posts_custom_fields($config_thumbnail,$type,"Thumbnail");
   $auto_thumbnail->run();
 }
 
