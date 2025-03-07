@@ -58,8 +58,6 @@ function sidebar_most_popular_shortcode($atts)
     ), $atts);
 
     $args = array(
-        'orderby'        => 'meta_value',
-        'meta_key'       => 'post_views_count',
         'order'          => 'DESC',
         'posts_per_page' => $atts['nb']
     );

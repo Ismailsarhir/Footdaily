@@ -102,9 +102,7 @@ function sidebar_most_popular_shortcode($atts)
     ), $atts);
 
     $args = array(
-        'post_type' => ['post','jobs'],
-        'orderby'        => 'meta_value',
-        'meta_key'       => 'post_views_count',
+        'post_type' => ['post','jobs','news'],
         'order'          => 'DESC',
         'posts_per_page' => $atts['nb']
     );

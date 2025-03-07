@@ -40,7 +40,7 @@ if (!empty($current_cat)) :
                     <?php
                     $paged = get_query_var('paged') != null ? get_query_var('paged') : 0;
                     $args = array(
-                        'post_type' => ['post','jobs'],
+                        'post_type' => ['post','jobs','news'],
                         'post__not_in' => $posts_exclude,
                         'offset' => $paged,
                         'posts_per_page' => get_option('posts_per_page'),
