@@ -116,8 +116,12 @@ function add_home_categories_sections()
     $html .= '<div class="page-content home-categories-sections col-xs-12 col-sm-12 col-md-8 col-lg-8 pull-right">';
     foreach ($categories as $categorie) {
       $index++;
+      $posts_per_page = 4;
+      if(!core_wp_is_mobile() && $index % 2 != 0){
+        $posts_per_page = 6;
+      }
       $args = array(
-        'posts_per_page'   => 4,
+        'posts_per_page'   => $posts_per_page,
         'category'         => $categorie->term_id,
         'orderby'          => 'date',
         'order'            => 'DESC',
