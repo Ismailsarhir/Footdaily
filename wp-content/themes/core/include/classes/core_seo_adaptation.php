@@ -175,6 +175,7 @@ class Core_seo_adaptation
         }
 
         $canonical = urldecode($canonical);
+        $canonical = rtrim($canonical,"/")."/";
         return $canonical;
     }
 
@@ -308,12 +309,12 @@ class Core_seo_adaptation
                 $base_url = get_pagenum_link(1);
                 // meta previous
                 if ($paged >= 2) {
-                    $link = $base_url . 'page/' . ((int)$paged - 1);
+                    $link = $base_url . 'page/' . ((int)$paged - 1)."/";
                     echo '<link rel="prev"  href="' . $link . '" />';
                 }
                 // meta next
                 if ($max_page >=  ((int)$paged + 1)) {
-                    $link = $paged == 2 ? $base_url :  $base_url . 'page/' . ((int)$paged + 1);
+                    $link = $paged == 2 ? $base_url :  $base_url . 'page/' . ((int)$paged + 1)."/";
                     echo '<link rel="next"  href="' . $link . '" />';
                 }
             }
