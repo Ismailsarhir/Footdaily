@@ -49,7 +49,7 @@ class Core_facebook_post_sharer
         return $columns;
     }
 
-    function getFacebookAccessToken() {
+    function getAppAccessToken() {
         $appId = $this->appId;
         $appSecret = $this->appSecret;
         $url = "https://graph.facebook.com/v12.0/oauth/access_token?client_id=$appId&client_secret=$appSecret&grant_type=client_credentials";
@@ -64,33 +64,40 @@ class Core_facebook_post_sharer
         return false;
     }
 
-    function getAccessToken($appId, $appSecret, $redirectUri, $code) {
-        $appSecret = $this->appSecret;
 
-        $url = "https://graph.facebook.com/v12.0/oauth/access_token?client_id=$appId&redirect_uri=$redirectUri&client_secret=$appSecret&code=$code";
-        
-        $response = file_get_contents($url);
-        $data = json_decode($response, true);
-        
-        if (isset($data['access_token'])) {
-            return $data['access_token'];
-        } else {
-            return "Error: " . $data['error']['message'];
-        }
-    }
-
-    function getPageAccessToken($userAccessToken) {
+    
+    function getFacebookPageAccessToken() {
         $pageId = $this->pageId;
-        $url = "https://graph.facebook.com/$pageId?fields=access_token&access_token=$userAccessToken";
-        
+        $accessToken = $this->accessToken;
+        $url = "https://graph.facebook.com/v22.0/{$pageId}?fields=access_token&access_token=$accessToken";
+    
         $response = file_get_contents($url);
         $data = json_decode($response, true);
-        var_dump($data); // is null
+    
         if(isset($data['access_token'])) {
-            return $data['access_token']; 
-        } else {
-            return false;
+            return $data['access_token'];
+        } 
+        return false;
+    }
+    
+    function getUserPages($userId, $userAccessToken) {
+        $url = "https://graph.facebook.com/v22.0/{$userId}/accounts?access_token={$userAccessToken}";
+    
+        $ch = curl_init();
+        curl_setopt($ch, CURLOPT_URL, $url);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false); // Disable SSL verification (optional)
+        curl_setopt($ch, CURLOPT_HTTPGET, true); // Explicitly set GET request
+    
+        $response = curl_exec($ch);
+    
+        if (curl_errno($ch)) {
+            echo "cURL Error: " . curl_error($ch);
         }
+    
+        curl_close($ch);
+    
+        return json_decode($response, true);
     }
     
 
@@ -108,11 +115,13 @@ class Core_facebook_post_sharer
 
         $postLink =  get_permalink($postId);
         $message = $post->post_excerpt;
-        $user_token = $this->getFacebookAccessToken();
-        var_dump($user_token);
+        
+        $app_token = $this->getAppAccessToken();
+        $data = $this->getUserPages(1883893665749753,$app_token);
+        var_dump($data);
+        die;
+   //     $access_token = $this->getFacebookPageAccessToken();
 
-        $access_token = $this->getPageAccessToken($user_token);
-        var_dump($access_token);
         $url = "https://graph.facebook.com/{$this->pageId}/feed";
         $params = [
             'message' => $message,

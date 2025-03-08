@@ -52,3 +52,4 @@ wp-content/themes/tawdifenet/vendor
 wp-content/plugins/wp-robots-txt/
 
 dockers/ollama/*
+scripts/lock/*
