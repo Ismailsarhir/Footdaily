@@ -168,11 +168,8 @@ class Core_seo_adaptation
         global $wp;
         $canonical = home_url($wp->request);
 
-        $page = get_query_var('paged');
-        if (!empty($page) && $page > 1) {
-            $canonical = rtrim($canonical, "/");
-            $canonical .= '/page/' . $page . "/";
-        }
+        $canonical = rtrim($canonical, "/");
+        $canonical = $canonical."/";
 
         $canonical = urldecode($canonical);
         return $canonical;
