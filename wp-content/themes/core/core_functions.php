@@ -225,7 +225,7 @@ function purge_pages_after_save_post( $post_id, $post ) {
       $total_pages = ceil($published_posts / 1000);
       
       foreach($post_types_supported as $post_type_supported){
-        $sitemap_url = ($total_pages == 1) ? $home_url . $post_type_supported.'-sitemap.xml' : $home_url . $post_type_supported.'-sitemap'.$total_pages.'.xml';
+        $sitemap_url = $home_url . $post_type_supported.'-sitemap.xml';
         purge_url($sitemap_url);
       }
 
