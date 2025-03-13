@@ -52,7 +52,7 @@ register_nav_menu('primary-footer-menu', __('Footer Menu'));
 
 ## filters
 add_filter('the_content', 'insert_ads_in_post_content');
-
+add_filter('xmlsf_news_post_types', 'custom_news_sitemap_post_types');
 
 ## actions
 add_action('admin_enqueue_scripts', 'core_admin_scripts');
@@ -199,6 +199,7 @@ function custom_options_page_content()
 
 
 function purge_pages_after_save_post( $post_id, $post ) {
+  global $post_types_supported;
   if(!IS_PROD){
     return;
   }
@@ -216,15 +217,18 @@ function purge_pages_after_save_post( $post_id, $post ) {
       purge_url($home_url . 'sitemap_index.xml');
       
       # TODO
-      //purge_url($home_url . 'sitemap-news.xml');
+      purge_url($home_url . 'sitemap-news.xml');
       //purge_url($home_url . 'sitemap.xml');
       
       $count_posts = wp_count_posts();
       $published_posts = $count_posts->publish;
       $total_pages = ceil($published_posts / 1000);
       
-      $post_url = ($total_pages == 1) ? $home_url . 'post-sitemap.xml' : $home_url . 'post-sitemap'.$total_pages.'.xml';
-      
+      foreach($post_types_supported as $post_type_supported){
+        $sitemap_url = ($total_pages == 1) ? $home_url . $post_type_supported.'-sitemap.xml' : $home_url . $post_type_supported.'-sitemap'.$total_pages.'.xml';
+        purge_url($sitemap_url);
+      }
+
       $categories = get_the_category();
       foreach($categories as $category){
         $link = get_category_link($category) ;
@@ -282,4 +286,11 @@ function social_media_fields()
   register_setting('general', 'linkedin', 'esc_attr');
   register_setting('general', 'twitter', 'esc_attr');
   register_setting('general', 'whatsapp', 'esc_attr');
+}
+
+
+function custom_news_sitemap_post_types($post_types) {
+  global $post_types_supported;
+  $post_types = $post_types_supported;
+  return $post_types;
 }
