@@ -7,6 +7,7 @@ class Core_seo_adaptation
 
     public function __construct()
     {
+        global $web_config;
         // title / desc
         add_filter('wp_title_rss', array($this, 'adapter_content_meta_title'));
         add_filter('wp_head', array($this, 'add_og_image_alt_tag'));
@@ -44,9 +45,27 @@ class Core_seo_adaptation
 
         // preload
         add_action('wp_head', [$this, 'add_preload_thumbnail_single']);
+
+        // sitemap plugin ""
+        add_filter('xmlsf_news_post_types',[$this,'custom_news_sitemap_post_types']);
+        if(!empty($web_config["content_is_arabic"])){
+            add_filter('xmlsf_news_language', [$this, 'change_news_sitemap_language_to_AR']);
+        }
+
     }
 
 
+    function custom_news_sitemap_post_types($post_types) {
+        global $post_types_supported;
+        $post_types = $post_types_supported;
+        return $post_types;
+    }
+
+    function change_news_sitemap_language_to_AR($language) {
+        $language = 'ar';
+        return $language;
+    }
+    
     function add_og_image_alt_tag(){
         $image_alt = $this->adapter_content_meta_title("");
         echo '<meta property="og:image:alt" content="' . esc_attr($image_alt) . '" />' . "\n";

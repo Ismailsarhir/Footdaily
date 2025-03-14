@@ -52,7 +52,6 @@ register_nav_menu('primary-footer-menu', __('Footer Menu'));
 
 ## filters
 add_filter('the_content', 'insert_ads_in_post_content');
-add_filter('xmlsf_news_post_types', 'custom_news_sitemap_post_types');
 
 ## actions
 add_action('admin_enqueue_scripts', 'core_admin_scripts');
@@ -286,11 +285,4 @@ function social_media_fields()
   register_setting('general', 'linkedin', 'esc_attr');
   register_setting('general', 'twitter', 'esc_attr');
   register_setting('general', 'whatsapp', 'esc_attr');
-}
-
-
-function custom_news_sitemap_post_types($post_types) {
-  global $post_types_supported;
-  $post_types = $post_types_supported;
-  return $post_types;
 }
