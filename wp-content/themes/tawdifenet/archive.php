@@ -21,7 +21,7 @@ if (is_category()) {
         <?php if (!empty($current_cat)) { ?>
             <div class="col-lg-12 category-name">
                 <span class="h-line"></span>
-                <?php echo $current_cat->name; ?>
+                <h1 class="archive_title_h1"><?php echo $current_cat->name; ?></h1>
                 <span class="h-line"></span>
             </div>
         <?php } ?>
