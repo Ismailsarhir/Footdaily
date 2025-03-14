@@ -15,6 +15,8 @@ class Seo_adaptation extends Core_seo_adaptation
     public function __construct()
     {
         $this->site_name = "sport";
+        $this->domain_name = "sport.online";
+        
         $this->default_description = "تابع آخر الأخبار الرياضية، التحليلات الحصرية، ونتائج المباريات لحظة بلحظة. اكتشف تقارير مفصلة عن البطولات العالمية، وأخبار الأندية واللاعبين، وكل ما يخص عالم الرياضة في مكان واحد";
         parent::__construct();
     }

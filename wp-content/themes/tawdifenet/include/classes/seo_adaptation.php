@@ -15,7 +15,35 @@ class Seo_adaptation extends Core_seo_adaptation
     public function __construct()
     {
         $this->site_name = "tawdifenet";
+        $this->domain_name = "tawdife.net";
         $this->default_description = "توفر منصة توظيف نت أفضل الفرص في المغرب للباحثين عن عمل وللطلبة الراغبين في الالتحاق بالمدارس والمعاهد. اكتشف وظائف جديدة، وفرص تعليمية، وكل ما تحتاجه لتحقيق أهدافك المهنية والتعليمية في مكان واحد";
+        $this->classification = array(
+            'arabic' => array(
+                "قطاع حكومي", 
+                "قطاع خاص", 
+                "وظائف دولية", 
+                "الوظائف عن بُعد", 
+                "أخبار", 
+                "توجيه", 
+            ),
+            'english' => array(
+                "Government Sector", 
+                "Private Sector", 
+                "International Jobs", 
+                "Remote Jobs", 
+                "News", 
+                "Guidance", 
+            ),
+            'french' => array(
+                "Secteur public", 
+                "Secteur privé", 
+                "Emplois internationaux", 
+                "Emplois à distance", 
+                "Actualités", 
+                "Orientation", 
+                "ANAPEC"
+            )
+        );
         parent::__construct();
         #TODO
         //add_action('wp_head', 'custom_job_posting_schema');

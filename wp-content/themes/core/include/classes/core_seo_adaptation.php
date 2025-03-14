@@ -4,10 +4,18 @@ class Core_seo_adaptation
 {
     protected $default_description = "";
     protected $site_name = "";
-
+    protected $domain_name = "";
+    protected $classification = [];
+    public $home_url = "";
+    public $p404_url = "";
+    public $license_url = "";
+    public $current_category = null;
     public function __construct()
     {
         global $web_config;
+        $this->home_url = home_url("/");
+        $this->license_url = get_privacy_policy_url();
+        
         // title / desc
         add_filter('wp_title_rss', array($this, 'adapter_content_meta_title'));
         add_filter('wp_head', array($this, 'add_og_image_alt_tag'));
@@ -52,8 +60,110 @@ class Core_seo_adaptation
             add_filter('xmlsf_news_language', [$this, 'change_news_sitemap_language_to_AR']);
         }
 
+        // more metas
+        add_action('wp_head', [$this, 'add_more_metas']);
+
+
+        add_action('wp_after_insert_post',  [$this,'save_keywords_in_meta',10,2]);
+
+
+
     }
 
+    function save_keywords_in_meta($post_id,$post) {
+        if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) return;
+
+        global $post_types_supported;
+        if (!in_array($post->post_type,$post_types_supported)) {
+            return;
+        }
+        
+        $this->generate_keywords_meta($post);
+    }
+
+    function generate_keywords_meta($post){
+        $keywords = $this->get_keywords_for_article($post);
+        
+        if(!empty($keywords)){
+            update_post_meta($post->ID, '_keywords_meta', $keywords);
+        }
+        return $keywords;
+    }
+
+    function add_more_metas(){
+        global $web_config;
+        if(!empty($web_config["content_is_arabic"])){
+            echo '<meta http-equiv="content-language" content="ar" />';
+        }
+        echo "<meta content='blogger' name='generator'/>";
+        echo "<meta content='text/html; charset=UTF-8' http-equiv='Content-Type'/>";
+        echo "<meta content='{$this->home_url}' name='twitter:domain'/>";
+        echo "<link href='{$this->license_url}' rel='license'/>";
+        echo '<meta http-equiv="x-dns-prefetch-control" content="off" />';
+        echo '<meta http-equiv="Cache-Control" content="max-age=31536000, must-revalidate" />';
+        echo '<meta http-equiv="refresh" content="120" />';
+        echo '<meta name="loading" content="lazy" />';
+        echo "<meta name='copyright' content='© 2025 {$this->domain_name}' />";
+        echo '<meta name="rating" content="safe for kids" />';
+        echo '<link rel="dns-prefetch" href="//fonts.googleapis.com">';
+        echo '<meta http-equiv="X-Frame-Options" content="DENY">';
+        echo '<meta http-equiv="X-XSS-Protection" content="1; mode=block">';
+        echo '<meta name="HandheldFriendly" content="true" />';
+        echo '<meta name="mobile-web-app-capable" content="yes" />';
+        echo '<meta name="apple-mobile-web-app-capable" content="yes" />';
+        echo "<meta name='publisher' content='{$this->domain_name}' />";
+        // echo "<meta http-equiv='refresh' content='0; url={$this->p404_url}'>"; #TODO
+        if(!empty($this->classification)){
+            foreach($this->classification as $classification){
+                if(empty($classification)){
+                    continue;
+                }
+                $classification = implode(", ", $classification);
+                echo "<meta name='classification' content='$classification' />";
+            }
+        }
+
+
+        if(is_single()){
+            global $post;
+            $keywords = $this->get_keywords_post($post);
+            if(!empty($keywords)){
+               echo "<meta name='keywords' content='{$keywords}' />";
+            }
+            echo "<meta content='article' property='og:type'/>";
+            echo "<meta content='{$post->post_title}' name='twitter:title'/>";
+
+        }elseif(is_category()){
+            $current_category = $this->get_current_category();
+            if(!empty($current_category)){
+                echo "<meta content='{$current_category->name}' name='twitter:title'/>";
+                echo '<meta name="author" content="Sanaa" />';
+
+            }
+        }
+    }
+
+    function get_keywords_post($post){
+        $keywords = get_post_meta($post->ID, '_keywords_meta', true);
+        if(empty($keywords)){
+            $keywords = $this->generate_keywords_meta($post);
+        }
+        return $keywords;
+
+    }
+
+    function get_keywords_for_article($post) {
+        $keywords_string = "";
+        $tags = get_the_tags($post);
+        if (!empty($tags)) {
+            $keywords = [];
+            foreach ($tags as $tag) {
+                $keywords[] = $tag->name;
+            }
+            $keywords_string = implode(", ", $keywords);
+        }
+        return $keywords_string;
+    }
 
     function custom_news_sitemap_post_types($post_types) {
         global $post_types_supported;
@@ -145,6 +255,14 @@ class Core_seo_adaptation
         return $twitter_metatags;
     }
 
+    public function get_current_category(){
+        if($this->current_category !== null){
+            return $this->current_category;
+        }
+        $this->current_category = get_queried_object();
+        return $this->current_category;
+    }
+
     function custom_yoast_twitter_image($twitter_image)
     {
 
@@ -155,11 +273,13 @@ class Core_seo_adaptation
                 $twitter_image = $post_thumb;
             }
         } elseif (is_category()) {
-            $current_category = get_queried_object();
-            $cat_thumb_id = get_term_meta($current_category->term_id, 'thumbnail_id', true);
-            $cat_thumb_url = wp_get_attachment_url($cat_thumb_id);
-            if (!empty($cat_thumb_url)) {
-                $twitter_image = $cat_thumb_url;
+            $current_category = $this->get_current_category();
+            if(!empty($current_category)){
+                $cat_thumb_id = get_term_meta($current_category->term_id, 'thumbnail_id', true);
+                $cat_thumb_url = wp_get_attachment_url($cat_thumb_id);
+                if (!empty($cat_thumb_url)) {
+                    $twitter_image = $cat_thumb_url;
+                }
             }
         }
 
@@ -171,11 +291,13 @@ class Core_seo_adaptation
     {
 
         if (is_category()) {
-            $current_category = get_queried_object();
-            $cat_thumb_id = get_term_meta($current_category->term_id, 'thumbnail_id', true);
-            $cat_thumb_url = wp_get_attachment_url($cat_thumb_id);
-            if (!empty($cat_thumb_url)) {
-                $image_url = $cat_thumb_url;
+            $current_category = $this->get_current_category();
+            if(!empty($current_category)){
+                $cat_thumb_id = get_term_meta($current_category->term_id, 'thumbnail_id', true);
+                $cat_thumb_url = wp_get_attachment_url($cat_thumb_id);
+                if (!empty($cat_thumb_url)) {
+                    $image_url = $cat_thumb_url;
+                }
             }
         }
 
@@ -218,7 +340,7 @@ class Core_seo_adaptation
             $title = $this->site_name;
         }
         if (is_category()) {
-            $current_category = get_queried_object();
+            $current_category = $this->get_current_category();
             if ($current_category instanceof WP_Term) {
                 $category_name = $current_category->name;
                 if (!empty($category_name)) {
