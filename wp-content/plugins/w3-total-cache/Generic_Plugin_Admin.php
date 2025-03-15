@@ -43,7 +43,9 @@ class Generic_Plugin_Admin {
 	private $w3tc_message = null;
 
 	/**
-	 * Constructor.
+	 * Constructor
+	 *
+	 * @return void
 	 */
 	public function __construct() {
 		$this->_config = Dispatcher::config();
@@ -51,18 +53,31 @@ class Generic_Plugin_Admin {
 
 	/**
 	 * Runs plugin
+	 *
+	 * @return void
 	 */
 	public function run() {
 		$this->is_w3tc_page = Util_Admin::is_w3tc_admin_page();
 
+		add_filter( 'w3tc_save_options', array( $this, 'w3tc_save_options' ) );
+
 		add_action( 'admin_init', array( $this, 'admin_init' ) );
+		add_action( 'admin_init_w3tc_dashboard', array( '\W3TC\Generic_WidgetAccount', 'admin_init_w3tc_dashboard' ) );
+		add_action( 'admin_init_w3tc_dashboard', array( '\W3TC\Generic_WidgetSettings', 'admin_init_w3tc_dashboard' ) );
+		add_action( 'admin_init_w3tc_dashboard', array( '\W3TC\Generic_WidgetPartners', 'admin_init_w3tc_dashboard' ) );
 		add_action( 'admin_init_w3tc_dashboard', array( '\W3TC\Generic_WidgetServices', 'admin_init_w3tc_dashboard' ) );
-		add_action( 'admin_init_w3tc_dashboard', array( '\W3TC\Generic_WidgetCommunity', 'admin_init_w3tc_dashboard' ) );
 		add_action( 'admin_init_w3tc_dashboard', array( '\W3TC\Generic_WidgetBoldGrid', 'admin_init_w3tc_dashboard' ) );
+		add_action( 'admin_init_w3tc_dashboard', array( '\W3TC\Extension_ImageService_Widget', 'admin_init_w3tc_dashboard' ) );
+
+		// Pro widgets.
+		if ( Util_Environment::is_w3tc_pro( $this->_config ) ) {
+			add_action( 'admin_init_w3tc_dashboard', array( '\W3TC\Generic_WidgetStats', 'admin_init_w3tc_dashboard' ) );
+		}
 
 		add_action( 'admin_enqueue_scripts', array( $this, 'admin_enqueue_scripts' ) );
 		add_action( 'admin_print_styles-toplevel_page_w3tc_dashboard', array( '\W3TC\Generic_Page_Dashboard', 'admin_print_styles_w3tc_dashboard' ) );
 		add_action( 'wp_ajax_w3tc_ajax', array( $this, 'wp_ajax_w3tc_ajax' ) );
+		add_action( 'wp_ajax_w3tc_forums_api', array( $this, 'wp_ajax_w3tc_forums_api' ), 10, 1 );
 
 		add_action( 'admin_head', array( $this, 'admin_head' ) );
 		add_action( 'admin_footer', array( $this, 'admin_footer' ) );
@@ -104,6 +119,9 @@ class Generic_Plugin_Admin {
 				delete_option( 'w3tc_message' );
 			}
 		}
+
+		// Run post-update tasks.
+		$this->post_update_tasks();
 	}
 
 	/**
@@ -143,6 +161,42 @@ class Generic_Plugin_Admin {
 	}
 
 	/**
+	 * Save settings handler.
+	 *
+	 * @param array $data Data.
+	 *
+	 * @return array
+	 */
+	public function w3tc_save_options( $data ) {
+		$new_config = $data['new_config'];
+		$old_config = $data['old_config'];
+
+		// Schedule purge if enabled.
+		if ( $new_config->get_boolean( 'allcache.wp_cron' ) ) {
+			$new_wp_cron_time      = $new_config->get_integer( 'allcache.wp_cron_time' );
+			$old_wp_cron_time      = $old_config ? $old_config->get_integer( 'allcache.wp_cron_time' ) : -1;
+			$new_wp_cron_interval  = $new_config->get_string( 'allcache.wp_cron_interval' );
+			$old_wp_cron_interval  = $old_config ? $old_config->get_string( 'allcache.wp_cron_interval' ) : -1;
+			$schedule_needs_update = $new_wp_cron_time !== $old_wp_cron_time || $new_wp_cron_interval !== $old_wp_cron_interval;
+
+			// Clear the scheduled hook if a change in time or interval is detected.
+			if ( wp_next_scheduled( 'w3tc_purge_all_wpcron' ) && $schedule_needs_update ) {
+				wp_clear_scheduled_hook( 'w3tc_purge_all_wpcron' );
+			}
+
+			// Schedule if no existing cron event or settings have changed.
+			if ( ! wp_next_scheduled( 'w3tc_purge_all_wpcron' ) || $schedule_needs_update ) {
+				$scheduled_timestamp_server = Util_Environment::get_cron_schedule_time( $new_wp_cron_time );
+				wp_schedule_event( $scheduled_timestamp_server, $new_wp_cron_interval, 'w3tc_purge_all_wpcron' );
+			}
+		} elseif ( wp_next_scheduled( 'w3tc_purge_all_wpcron' ) ) {
+			wp_clear_scheduled_hook( 'w3tc_purge_all_wpcron' );
+		}
+
+		return $data;
+	}
+
+	/**
 	 * Load action
 	 *
 	 * @throws \Exception Exception.
@@ -171,186 +225,156 @@ class Generic_Plugin_Admin {
 	}
 
 	/**
-	 * Admin init
+	 * Forums API Callback
+	 *
+	 * This function reached out to the W3TC forums API to get the posts with the corresponding cache tag
+	 * on boldgrid.com/support.
 	 *
 	 * @return void
 	 */
+	public function wp_ajax_w3tc_forums_api() {
+		if ( ! wp_verify_nonce( Util_Request::get_string( '_wpnonce' ), 'w3tc' ) ) {
+			wp_nonce_ays( 'w3tc' );
+		}
+
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( 'no permissions', 403 );
+		}
+
+		$tag   = Util_Request::get_string( 'tabId' );
+		$posts = wp_remote_get( W3TC_BOLDGRID_FORUM_API . $tag, array( 'timeout' => 10 ) );
+
+		wp_send_json( $posts );
+	}
+
+	/**
+	 * Admin init (administrators only).
+	 */
 	public function admin_init() {
+		if ( ! \user_can( \get_current_user_id(), 'manage_options' ) ) {
+			return;
+		}
+
 		// Special handling for deactivation link, it's plugins.php file.
 		if ( 'w3tc_deactivate_plugin' === Util_Request::get_string( 'action' ) ) {
 			Util_Activation::deactivate_plugin();
 		}
 
-		// These have been moved here as the admin_print_scripts-{$suffix} hook with translations won't take the user locale setting
-		// into account if it's called too soon, resulting in JS not loading.
-
-		// Translations are needed as the "prefix" used is based on the menu/page title, which is translated (11+ year old WP bug).
+		/**
+		 * These have been moved here as the admin_print_scripts-{$suffix} hook with translations won't take the user locale setting
+		 * into account if it's called too soon, resulting in JS not loading.
+		 *
+		 * Translations are needed as the "prefix" used is based on the menu/page title, which is translated (11+ year old WP bug).
+		 */
 
 		// Support page.
 		add_action(
 			'admin_print_scripts-' . sanitize_title( __( 'Performance', 'w3-total-cache' ) ) . '_page_w3tc_support',
-			array(
-				'\W3TC\Support_Page',
-				'admin_print_scripts_w3tc_support',
-			)
+			array( '\W3TC\Support_Page', 'admin_print_scripts_w3tc_support' )
 		);
 
 		// Minify.
 		add_action(
 			'admin_print_scripts-' . sanitize_title( __( 'Performance', 'w3-total-cache' ) ) . '_page_w3tc_general',
-			array(
-				'\W3TC\Minify_Plugin_Admin',
-				'admin_print_scripts_w3tc_general',
-			)
+			array( '\W3TC\Minify_Plugin_Admin', 'admin_print_scripts_w3tc_general' )
 		);
 
 		// PageCache.
 		add_action(
 			'admin_print_scripts-' . sanitize_title( __( 'Performance', 'w3-total-cache' ) ) . '_page_w3tc_pgcache',
-			array(
-				'\W3TC\PgCache_Page',
-				'admin_print_scripts_w3tc_pgcache',
-			)
+			array( '\W3TC\PgCache_Page', 'admin_print_scripts_w3tc_pgcache' )
 		);
 
 		// Extensions.
 		add_action(
 			'admin_print_scripts-' . sanitize_title( __( 'Performance', 'w3-total-cache' ) ) . '_page_w3tc_extensions',
-			array(
-				'\W3TC\Extension_CloudFlare_Page',
-				'admin_print_scripts_w3tc_extensions',
-			)
+			array( '\W3TC\Extension_CloudFlare_Page', 'admin_print_scripts_performance_page_w3tc_cdn' )
 		);
 
 		// Usage Statistics.
 		add_action(
 			'admin_print_scripts-' . sanitize_title( __( 'Performance', 'w3-total-cache' ) ) . '_page_w3tc_stats',
-			array(
-				'\W3TC\UsageStatistics_Page',
-				'admin_print_scripts_w3tc_stats',
-			)
+			array( '\W3TC\UsageStatistics_Page', 'admin_print_scripts_w3tc_stats' )
 		);
 
-		$c             = Dispatcher::config();
-		$cdn_engine    = $c->get_string( 'cdn.engine' );
-		$cdnfsd_engine = $c->get_string( 'cdnfsd.engine' );
+		$c = Dispatcher::config();
 
 		// CDN.
-		if ( 'google_drive' === $cdn_engine ) {
+		switch ( $c->get_string( 'cdn.engine' ) ) {
+			case 'bunnycdn':
+				$cdn_class = '\W3TC\Cdn_BunnyCdn_Page';
+				break;
+			case 'google_drive':
+				$cdn_class = '\W3TC\Cdn_GoogleDrive_Page';
+				break;
+			case 'highwinds':
+				$cdn_class = '\W3TC\Cdn_Highwinds_Page';
+				break;
+			case 'limelight':
+				$cdn_class = '\W3TC\Cdn_LimeLight_Page';
+				break;
+			case 'rackspace_cdn':
+				$cdn_class = '\W3TC\Cdn_RackSpaceCdn_Page';
+				break;
+			case 'rscf':
+				$cdn_class = '\W3TC\Cdn_RackSpaceCloudFiles_Page';
+				break;
+			case 'stackpath':
+				$cdn_class = '\W3TC\Cdn_StackPath_Page';
+				break;
+			case 'stackpath2':
+				$cdn_class = '\W3TC\Cdn_StackPath2_Page';
+				break;
+			default:
+				break;
+		}
+
+		if ( ! empty( $cdn_class ) ) {
 			add_action(
 				'admin_print_scripts-' . sanitize_title( __( 'Performance', 'w3-total-cache' ) ) . '_page_w3tc_cdn',
-				array(
-					'\W3TC\Cdn_GoogleDrive_Page',
-					'admin_print_scripts_w3tc_cdn',
-				)
-			);
-		} elseif ( 'highwinds' === $cdn_engine ) {
-			add_action(
-				'admin_print_scripts-' . sanitize_title( __( 'Performance', 'w3-total-cache' ) ) . '_page_w3tc_cdn',
-				array(
-					'\W3TC\Cdn_Highwinds_Page',
-					'admin_print_scripts_w3tc_cdn',
-				)
-			);
-		} elseif ( 'limelight' === $cdn_engine ) {
-			add_action(
-				'admin_print_scripts-' . sanitize_title( __( 'Performance', 'w3-total-cache' ) ) . '_page_w3tc_cdn',
-				array(
-					'\W3TC\Cdn_LimeLight_Page',
-					'admin_print_scripts_w3tc_cdn',
-				)
-			);
-		} elseif ( 'rackspace_cdn' === $cdn_engine ) {
-			add_action(
-				'admin_print_scripts-' . sanitize_title( __( 'Performance', 'w3-total-cache' ) ) . '_page_w3tc_cdn',
-				array(
-					'\W3TC\Cdn_RackSpaceCdn_Page',
-					'admin_print_scripts_w3tc_cdn',
-				)
-			);
-		} elseif ( 'rscf' === $cdn_engine ) {
-			add_action(
-				'admin_print_scripts-' . sanitize_title( __( 'Performance', 'w3-total-cache' ) ) . '_page_w3tc_cdn',
-				array(
-					'\W3TC\Cdn_RackSpaceCloudFiles_Page',
-					'admin_print_scripts_w3tc_cdn',
-				)
-			);
-		} elseif ( 'stackpath' === $cdn_engine ) {
-			add_action(
-				'admin_print_scripts-' . sanitize_title( __( 'Performance', 'w3-total-cache' ) ) . '_page_w3tc_cdn',
-				array(
-					'\W3TC\Cdn_StackPath_Page',
-					'admin_print_scripts_w3tc_cdn',
-				)
-			);
-		} elseif ( 'stackpath2' === $cdn_engine ) {
-			add_action(
-				'admin_print_scripts-' . sanitize_title( __( 'Performance', 'w3-total-cache' ) ) . '_page_w3tc_cdn',
-				array(
-					'\W3TC\Cdn_StackPath2_Page',
-					'admin_print_scripts_w3tc_cdn',
-				)
+				array( $cdn_class, 'admin_print_scripts_w3tc_cdn' )
 			);
 		}
 
 		// CDNFSD.
-		if ( 'cloudflare' === $cdnfsd_engine ) {
+		switch ( $c->get_string( 'cdnfsd.engine' ) ) {
+			case 'bunnycdn':
+				$cdnfsd_class = '\W3TC\Cdnfsd_BunnyCdn_Page';
+				break;
+			case 'cloudflare':
+				$cdnfsd_class = '\W3TC\Extension_CloudFlare_Page';
+				break;
+			case 'cloudfront':
+				$cdnfsd_class = '\W3TC\Cdnfsd_CloudFront_Page';
+				break;
+			case 'limelight':
+				$cdnfsd_class = '\W3TC\Cdnfsd_LimeLight_Page';
+				break;
+			case 'stackpath':
+				$cdnfsd_class = '\W3TC\Cdnfsd_StackPath_Page';
+				break;
+			case 'stackpath2':
+				$cdnfsd_class = '\W3TC\Cdnfsd_StackPath2_Page';
+				break;
+			default:
+				break;
+		}
+
+		if ( ! empty( $cdnfsd_class ) ) {
 			add_action(
 				'admin_print_scripts-' . sanitize_title( __( 'Performance', 'w3-total-cache' ) ) . '_page_w3tc_cdn',
-				array(
-					'\W3TC\Extension_CloudFlare_Page',
-					'admin_print_scripts_w3tc_extensions',
-				)
-			);
-		} elseif ( 'cloudfront' === $cdnfsd_engine ) {
-			add_action(
-				'admin_print_scripts-' . sanitize_title( __( 'Performance', 'w3-total-cache' ) ) . '_page_w3tc_cdn',
-				array(
-					'\W3TC\Cdnfsd_CloudFront_Page',
-					'admin_print_scripts_performance_page_w3tc_cdn',
-				)
-			);
-		} elseif ( 'limelight' === $cdnfsd_engine ) {
-			add_action(
-				'admin_print_scripts-' . sanitize_title( __( 'Performance', 'w3-total-cache' ) ) . '_page_w3tc_cdn',
-				array(
-					'\W3TC\Cdnfsd_LimeLight_Page',
-					'admin_print_scripts_performance_page_w3tc_cdn',
-				)
-			);
-		} elseif ( 'stackpath' === $cdnfsd_engine ) {
-			add_action(
-				'admin_print_scripts-' . sanitize_title( __( 'Performance', 'w3-total-cache' ) ) . '_page_w3tc_cdn',
-				array(
-					'\W3TC\Cdnfsd_StackPath_Page',
-					'admin_print_scripts_performance_page_w3tc_cdn',
-				)
-			);
-		} elseif ( 'stackpath2' === $cdnfsd_engine ) {
-			add_action(
-				'admin_print_scripts-' . sanitize_title( __( 'Performance', 'w3-total-cache' ) ) . '_page_w3tc_cdn',
-				array(
-					'\W3TC\Cdnfsd_StackPath2_Page',
-					'admin_print_scripts_performance_page_w3tc_cdn',
-				)
+				array( $cdnfsd_class, 'admin_print_scripts_performance_page_w3tc_cdn' )
 			);
 		}
 
 		// PageSpeed page/widget.
 		add_action(
 			'admin_print_scripts-' . sanitize_title( __( 'Performance', 'w3-total-cache' ) ) . '_page_w3tc_pagespeed',
-			array(
-				'\W3TC\PageSpeed_Page',
-				'admin_print_scripts_w3tc_pagespeed',
-			)
+			array( '\W3TC\PageSpeed_Page', 'admin_print_scripts_w3tc_pagespeed' )
 		);
 		add_action(
 			'admin_print_scripts-toplevel_page_w3tc_dashboard',
-			array(
-				'\W3TC\PageSpeed_Widget',
-				'admin_print_scripts_w3tc_pagespeed_widget',
-			)
+			array( '\W3TC\PageSpeed_Widget', 'admin_print_scripts_w3tc_pagespeed_widget' )
 		);
 
 		$page_val = Util_Request::get_string( 'page' );
@@ -360,9 +384,13 @@ class Generic_Plugin_Admin {
 	}
 
 	/**
-	 * Enqueue admin scripts.
+	 * Enqueue admin scripts (administrators only).
 	 */
 	public function admin_enqueue_scripts() {
+		if ( ! \user_can( \get_current_user_id(), 'manage_options' ) ) {
+			return;
+		}
+
 		wp_register_style( 'w3tc-options', plugins_url( 'pub/css/options.css', W3TC_FILE ), array(), W3TC_VERSION );
 		wp_register_style( 'w3tc-lightbox', plugins_url( 'pub/css/lightbox.css', W3TC_FILE ), array(), W3TC_VERSION );
 		wp_register_style( 'w3tc-bootstrap-css', plugins_url( 'pub/css/bootstrap-buttons.css', W3TC_FILE ), array(), W3TC_VERSION );
@@ -380,12 +408,28 @@ class Generic_Plugin_Admin {
 		wp_localize_script(
 			'w3tc-feature-counter',
 			'W3TCFeatureShowcaseData',
-			array(
-				'unseenCount' => FeatureShowcase_Plugin_Admin::get_unseen_count(),
-			)
+			array( 'unseenCount' => FeatureShowcase_Plugin_Admin::get_unseen_count() )
 		);
 
 		wp_enqueue_script( 'w3tc-feature-counter' );
+
+		// Conditional loading for the exit survey on the plugins page.
+		$current_screen = get_current_screen();
+		if ( isset( $current_screen->id ) && 'plugins' === $current_screen->id ) {
+			wp_enqueue_style( 'w3tc-exit-survey', plugins_url( 'pub/css/exit-survey.css', W3TC_FILE ), array(), W3TC_VERSION, false );
+			wp_register_script( 'w3tc-exit-survey', plugins_url( 'pub/js/exit-survey.js', W3TC_FILE ), array(), W3TC_VERSION, false );
+			wp_localize_script(
+				'w3tc-exit-survey',
+				'w3tcData',
+				array(
+					'nonce' => wp_create_nonce( 'w3tc' ),
+				)
+			);
+			wp_enqueue_script( 'w3tc-exit-survey' );
+
+			wp_enqueue_style( 'w3tc-lightbox' );
+			wp_enqueue_script( 'w3tc-lightbox' );
+		}
 
 		// Messages.
 		if ( ! is_null( $this->w3tc_message ) && isset( $this->w3tc_message['actions'] ) && is_array( $this->w3tc_message['actions'] ) ) {
@@ -402,24 +446,34 @@ class Generic_Plugin_Admin {
 	}
 
 	/**
-	 * Render sticky top navigation bar on all W3TC admin pages.
+	 * Render sticky top navigation bar on all W3TC admin pages (administrators only).
 	 */
 	public function top_nav_bar() {
-		if ( Util_Admin::is_w3tc_admin_page() ) {
+		if ( \user_can( \get_current_user_id(), 'manage_options' ) && Util_Admin::is_w3tc_admin_page() ) {
 			require W3TC_INC_DIR . '/options/common/top_nav_bar.php';
 		}
 	}
 
 	/**
-	 * Define icon styles for the custom post type.
+	 * Define icon styles for the custom post type (administrators only).
 	 *
 	 * @throws \Exception Exception.
 	 */
 	public function admin_head() {
+		if ( ! \user_can( \get_current_user_id(), 'manage_options' ) ) {
+			return;
+		}
+
 		global $wp_version;
 		global $wpdb;
 
+		// Attempt to get the 'page' parameter from the request.
 		$page = Util_Request::get_string( 'page', null );
+
+		// If 'page' is null or an empty string, fallback to current screen ID.
+		if ( empty( $page ) ) {
+			$page = get_current_screen()->id ?? null;
+		}
 
 		if ( ( ! is_multisite() || is_super_admin() ) && false !== strpos( $page, 'w3tc' ) && 'w3tc_setup_guide' !== $page && ! get_site_option( 'w3tc_setupguide_completed' ) ) {
 			$state_master = Dispatcher::config_state_master();
@@ -443,20 +497,7 @@ class Generic_Plugin_Admin {
 			}
 		}
 
-		if ( 'w3tc_dashboard' === $page ) {
-			?>
-			<script type="text/javascript">
-				jQuery( function() {
-					jQuery('#normal-sortables').masonry( {
-						itemSelector: '.postbox'
-					} );
-				} );
-			</script>
-			<?php
-		}
-
-		if ( $this->_config->get_boolean( 'common.track_usage' ) && $this->is_w3tc_page ) {
-
+		if ( $this->_config->get_boolean( 'common.track_usage' ) && ( $this->is_w3tc_page || 'plugins' === $page ) ) {
 			$current_user = wp_get_current_user();
 			$page         = Util_Request::get_string( 'page' );
 			if ( 'w3tc_extensions' === $page ) {
@@ -464,39 +505,73 @@ class Generic_Plugin_Admin {
 			}
 
 			if ( defined( 'W3TC_DEVELOPER' ) && W3TC_DEVELOPER ) {
-				$profile = 'UA-2264433-7';
+				$profile = 'G-Q3CHQJWERM';
 			} else {
-				$profile = 'UA-2264433-8';
+				$profile = 'G-5TFS8M5TTY';
 			}
 
 			$state = Dispatcher::config_state();
 
+			wp_enqueue_script(
+				'w3tc_ga',
+				'https://www.googletagmanager.com/gtag/js?id=' . esc_attr( $profile ),
+				array(),
+				W3TC_VERSION,
+				false
+			);
 			?>
-			<script type="text/javascript">
-				(function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
-				(i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
-				m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
-				})(window,document,'script','https://api.w3-edge.com/v1/analytics','w3tc_ga');
+			<script type="application/javascript">
+				window.dataLayer = window.dataLayer || [];
 
-				if (window.w3tc_ga) {
-					w3tc_ga('create', '<?php echo esc_html( $profile ); ?>', 'auto');
-					w3tc_ga('set', {
-						'dimension1': 'w3-total-cache',
-						'dimension2': '<?php echo esc_html( W3TC_VERSION ); ?>',
-						'dimension3': '<?php echo esc_html( $wp_version ); ?>',
-						'dimension4': 'php<?php echo esc_html( phpversion() ); ?>',
-						'dimension5': '<?php echo esc_attr( isset( $_SERVER['SERVER_SOFTWARE'] ) ? sanitize_text_field( wp_unslash( $_SERVER['SERVER_SOFTWARE'] ) ) : '' ); ?>',
-						'dimension6': 'mysql<?php echo esc_attr( $wpdb->db_version() ); ?>',
-						'dimension7': '<?php echo esc_url( Util_Environment::home_url_host() ); ?>',
-						'dimension9': '<?php echo esc_attr( $state->get_string( 'common.install_version' ) ); ?>',
-						'dimension10': '<?php echo esc_attr( Util_Environment::w3tc_edition( $this->_config ) ); ?>',
-						'dimension11': '<?php echo esc_attr( Util_Widget::list_widgets() ); ?>',
+				function w3tc_ga(){dataLayer.push(arguments);}
 
-						'page': '<?php echo esc_attr( $page ); ?>'
-					});
+				w3tc_ga('js', new Date());
 
-					w3tc_ga('send', 'pageview');
+				w3tc_ga('config', '<?php echo esc_attr( $profile ); ?>', {
+					'user_properties': {
+						'plugin': 'w3-total-cache',
+						'w3tc_version': '<?php echo esc_html( W3TC_VERSION ); ?>',
+						'wp_version': '<?php echo esc_html( $wp_version ); ?>',
+						'php_version': 'php<?php echo esc_html( phpversion() ); ?>',
+						'server_software': '<?php echo esc_attr( isset( $_SERVER['SERVER_SOFTWARE'] ) ? sanitize_text_field( wp_unslash( $_SERVER['SERVER_SOFTWARE'] ) ) : '' ); ?>',
+						'wpdb_version': 'mysql<?php echo esc_attr( $wpdb->db_version() ); ?>',
+						'home_url': '<?php echo esc_url( Util_Environment::home_url_host() ); ?>',
+						'w3tc_install_version': '<?php echo esc_attr( $state->get_string( 'common.install_version' ) ); ?>',
+						'w3tc_edition': '<?php echo esc_attr( Util_Environment::w3tc_edition( $this->_config ) ); ?>',
+						'w3tc_widgets': '<?php echo esc_attr( Util_Widget::list_widgets() ); ?>',
+						'page': '<?php echo esc_attr( $page ); ?>',
+						'w3tc_install_date': '<?php echo esc_attr( get_option( 'w3tc_install_date' ) ); ?>',
+						'w3tc_pro': '<?php echo Util_Environment::is_w3tc_pro( $this->_config ) ? 1 : 0; ?>',
+						'w3tc_has_key': '<?php $this->_config->get_string( 'plugin.license_key' ) ? 1 : 0; ?>',
+						'w3tc_pro_c': '<?php echo defined( 'W3TC_PRO' ) && W3TC_PRO ? 1 : 0; ?>',
+						'w3tc_enterprise_c': '<?php echo defined( 'W3TC_ENTERPRISE' ) && W3TC_ENTERPRISE ? 1 : 0; ?>',
+						'w3tc_plugin_type': '<?php echo esc_attr( $this->_config->get_string( 'plugin.type' ) ); ?>',
+					}
+				});
+
+				function getGACookie() {
+					const match = document.cookie.match(/_ga=([^;]+)/);
+					if (match) {
+						const parts = match[1].split('.');
+						if (parts.length > 2) {
+							return parts[2] + '.' + parts[3];
+						}
+					}
+					console.error('GA cookie not found or not set yet.');
+					return null;
 				}
+
+				const w3tc_ga_cid = getGACookie();
+
+				// Track clicks on W3TC Pro Services tab.
+				document.addEventListener('click', function(event) {
+					if (event.target.getAttribute('data-tab-type')) {
+						w3tc_ga('event', 'click', {
+							'eventCategory': event.target.closest('.postbox-tabs').getAttribute('id'),
+							'eventLabel': event.target.getAttribute('data-tab-type'),
+						});
+					}
+				});
 			</script>
 			<?php
 		}
@@ -523,7 +598,7 @@ class Generic_Plugin_Admin {
 	 * Defines the W3TC footer
 	 */
 	public function admin_footer() {
-		if ( $this->is_w3tc_page ) {
+		if ( \user_can( \get_current_user_id(), 'manage_options' ) && $this->is_w3tc_page ) {
 			require W3TC_INC_DIR . '/options/common/footer.php';
 		}
 	}
@@ -597,20 +672,28 @@ class Generic_Plugin_Admin {
 	}
 
 	/**
-	 * Print styles
+	 * Print styles (administrators only).
 	 *
 	 * @return void
 	 */
 	public function admin_print_styles() {
+		if ( ! \user_can( \get_current_user_id(), 'manage_options' ) ) {
+			return;
+		}
+
 		wp_enqueue_style( 'w3tc-options' );
 		wp_enqueue_style( 'w3tc-bootstrap-css' );
 		wp_enqueue_style( 'w3tc-lightbox' );
 	}
 
 	/**
-	 * Print scripts.
+	 * Print scripts (administrators only).
 	 */
 	public function admin_print_scripts() {
+		if ( ! \user_can( \get_current_user_id(), 'manage_options' ) ) {
+			return;
+		}
+
 		wp_enqueue_script( 'w3tc-metadata' );
 		wp_enqueue_script( 'w3tc-options' );
 		wp_enqueue_script( 'w3tc-lightbox' );
@@ -632,6 +715,8 @@ class Generic_Plugin_Admin {
 						'cdn.flush_manually',
 						Cdn_Util::get_flush_manually_default_override( $this->_config->get_string( 'cdn.engine' ) )
 					),
+					'cdnfsdEnabled'    => $this->_config->get_boolean( 'cdnfsd.enabled' ),
+					'cdnfsdEngine'     => $this->_config->get_string( 'cdnfsd.engine' ),
 					'cfWarning'        => wp_kses(
 						sprintf(
 							// translators: 1: HTML opening a tag to docs.aws.amazon.com for invalidation payments, 2: HTML closing a tag followed by HTML line break tag,
@@ -654,6 +739,10 @@ class Generic_Plugin_Admin {
 							'br' => array(),
 						)
 					),
+					'bunnyCdnWarning'  => esc_html__(
+						'Bunny CDN should only be enabled as either a CDN for objects or full-site delivery, not both at the same time.  The CDN settings have been reverted.',
+						'w3-total-cache'
+					),
 				)
 			);
 		}
@@ -672,6 +761,70 @@ class Generic_Plugin_Admin {
 					true
 				);
 				// No break.
+			case 'w3tc_userexperience':
+				if ( UserExperience_Remove_CssJs_Extension::is_enabled() ) {
+					wp_register_script( 'w3tc_remove_cssjs', plugins_url( 'UserExperience_Remove_CssJs_Page_View.js', W3TC_FILE ), array( 'jquery' ), W3TC_VERSION, true );
+
+					wp_localize_script(
+						'w3tc_remove_cssjs',
+						'W3TCRemoveCssJsData',
+						array(
+							'lang' => array(
+								'singlesPathDescription' => __( 'Enter the path of the CSS/JS file to be managed. If a directory is used, all CSS/JS files within that directory will be managed with this entry.', 'w3-total-cache' ),
+								'singlesExampleTrigger'  => __( 'View Examples', 'w3-total-cache' ),
+								'singlesExampleTriggerClose' => __( 'Hide Examples', 'w3-total-cache' ),
+								'singlesPathExampleDirLabel' => __( 'Target all CSS/JS from a plugin/theme:', 'w3-total-cache' ),
+								'singlesPathExampleDir'  => wp_kses(
+									'https://example.com/wp-content/plugins/example-plugin/<br/>/wp-content/plugins/example-plugin/',
+									array(
+										'br' => array(),
+									)
+								),
+								'singlesPathExampleFileLabel' => __( 'Target a specific CSS/JS file:', 'w3-total-cache' ),
+								'singlesPathExampleFile' => wp_kses(
+									'https://example.com/wp-content/themes/example-theme/example-script.js<br/>/wp-content/themes/example-script.js<br/>example-script.js',
+									array(
+										'br' => array(),
+									)
+								),
+								'singlesNoEntries'       => __( 'No CSS/JS entries added.', 'w3-total-cache' ),
+								'singlesExists'          => __( 'Entry already exists!', 'w3-total-cache' ),
+								'singlesPathLabel'       => __( 'Target CSS/JS:', 'w3-total-cache' ),
+								'singlesDelete'          => __( 'Delete', 'w3-total-cache' ),
+								'singlesBehaviorLabel'   => __( 'Action:', 'w3-total-cache' ),
+								'singlesBehaviorExcludeText' => __( 'Exclude', 'w3-total-cache' ),
+								'singlesBehaviorExcludeText2' => __( '(Remove the script ONLY WHEN a condition below matches)', 'w3-total-cache' ),
+								'singlesBehaviorIncludeText' => __( 'Include', 'w3-total-cache' ),
+								'singlesBehaviorIncludeText2' => __( '(Allow the script ONLY WHEN a condition below matches)', 'w3-total-cache' ),
+								'singlesBehaviorDescription' => __( 'When the above CSS/JS file is found within your markup.', 'w3-total-cache' ),
+								'singlesIncludesLabelExclude' => __( 'Exclude on URL Match:', 'w3-total-cache' ),
+								'singlesIncludesLabelInclude' => __( 'Include on URL Match:', 'w3-total-cache' ),
+								'singlesIncludesDescriptionExclude' => __( 'Specify the conditions for which the target file should be excluded based on matching absolute/relative page URLs. Include one entry per line.', 'w3-total-cache' ),
+								'singlesIncludesDescriptionInclude' => __( 'Specify the conditions for which the target file should be included based on matching absolute/relative page URLs. Include one entry per line.', 'w3-total-cache' ),
+								'singlesIncludesExample' => wp_kses(
+									'https://example.com/example-page/<br/>/example-page/<br/>example-page?arg=example-arg',
+									array(
+										'br' => array(),
+									)
+								),
+								'singlesIncludesContentLabelExclude' => __( 'Exclude on Content Match:', 'w3-total-cache' ),
+								'singlesIncludesContentLabelInclude' => __( 'Include on Content Match:', 'w3-total-cache' ),
+								'singlesIncludesContentDescriptionExclude' => __( 'Specify the conditions for which the target file should be excluded based on matching page content. Include one entry per line.', 'w3-total-cache' ),
+								'singlesIncludesContentDescriptionInclude' => __( 'Specify the conditions for which the target file should be included based on matching page content. Include one entry per line.', 'w3-total-cache' ),
+								'singlesIncludesContentExample' => wp_kses(
+									'&lt;div id="example-id"&gt;<br/>&lt;span class="example-class"&gt;<br/>name="example-name"',
+									array(
+										'br' => array(),
+									)
+								),
+								'singlesEmptyUrl'        => __( 'Empty match pattern!', 'w3-total-cache' ),
+							),
+						)
+					);
+
+					wp_enqueue_script( 'w3tc_remove_cssjs' );
+				}
+				// No break.
 			case 'w3tc_cdn':
 				wp_enqueue_script( 'jquery-ui-sortable' );
 				break;
@@ -687,9 +840,13 @@ class Generic_Plugin_Admin {
 	}
 
 	/**
-	 * Load plugins page JS.
+	 * Load plugins page JS (administrators only).
 	 */
 	public function load_plugins_page_js() {
+		if ( ! \user_can( \get_current_user_id(), 'manage_options' ) ) {
+			return;
+		}
+
 		wp_enqueue_script( 'w3tc-options' );
 	}
 
@@ -698,7 +855,7 @@ class Generic_Plugin_Admin {
 	 */
 	public function print_plugins_page_css() {
 		?>
-		<style type=\"text/css\">
+		<style type="text/css">
 			.w3tc-missing-files ul {
 				margin-left: 20px;
 				list-style-type: disc;
@@ -752,9 +909,7 @@ class Generic_Plugin_Admin {
 	 */
 	public function w3tc_ajax_faq() {
 		$section = Util_Request::get_string( 'section' );
-
-		$entries  = Generic_Faq::parse( $section );
-		$response = array();
+		$entries = Generic_Faq::parse( $section );
 
 		ob_start();
 		include W3TC_DIR . '/Generic_Plugin_Admin_View_Faq.php';
@@ -852,11 +1007,9 @@ class Generic_Plugin_Admin {
 				}
 				$line = preg_replace( '~^\s*\*\s*~', '', htmlspecialchars( $line ) );
 				echo '<li style="width: 50%; margin: 0; float: left; ' . ( 0 === $index % 2 ? 'clear: left;' : '' ) . '">' . esc_html( $line ) . '</li>';
-			} else {
-				if ( $ul ) {
-					echo '</ul><div style="clear: left;"></div>';
-					$ul = false;
-				}
+			} elseif ( $ul ) {
+				echo '</ul><div style="clear: left;"></div>';
+				$ul = false;
 			}
 		}
 
@@ -868,11 +1021,15 @@ class Generic_Plugin_Admin {
 	}
 
 	/**
-	 * Admin notices action
+	 * Admin notices action (administrators only).
 	 *
 	 * @return void
 	 */
 	public function admin_notices() {
+		if ( ! \user_can( \get_current_user_id(), 'manage_options' ) ) {
+			return;
+		}
+
 		$cookie_domain = Util_Admin::get_cookie_domain();
 
 		$error_messages = array(
@@ -1152,6 +1309,66 @@ class Generic_Plugin_Admin {
 					esc_attr( $key ),
 					$error // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 				);
+		}
+	}
+
+	/**
+	 * Run post-update admin tasks.
+	 *
+	 * Post-update admin tasks are run only once per version.
+	 *
+	 * @since 2.8.1
+	 *
+	 * @see Util_Admin::fix_on_event()
+	 *
+	 * @return void
+	 */
+	public function post_update_tasks(): void {
+		// Check if W3TC was updated.
+		$state            = Dispatcher::config_state();
+		$last_run_version = $state->get_string( 'tasks.admin.last_run_version' );
+
+		if ( empty( $last_run_version ) || \version_compare( W3TC_VERSION, $last_run_version, '>' ) ) {
+			$ran_versions  = get_option( 'w3tc_post_update_admin_tasks_ran_versions', array() );
+			$has_completed = false;
+
+			// Check if W3TC was updated to 2.8.1 or higher and not already run.
+			if ( \version_compare( W3TC_VERSION, '2.8.1', '>=' ) && ! in_array( '2.8.1', $ran_versions, true ) ) {
+				// Fix environment.
+				Util_Admin::fix_on_event( $this->_config, 'w3tc_plugin_updated' );
+
+				// Adjust "objectcache.file.gc".
+				if ( $this->_config->get_integer( 'objectcache.file.gc' ) === 3600 ) {
+					$this->_config->set( 'objectcache.file.gc', 600 );
+					$this->_config->save();
+				}
+
+				// Mark the task as ran.
+				$ran_versions[] = '2.8.1';
+				$has_completed  = true;
+			}
+
+			// Check if W3TC was updated to 2.8.6 or higher and not already run.
+			if ( \version_compare( W3TC_VERSION, '2.8.6', '>=' ) && ! in_array( '2.8.6', $ran_versions, true ) ) {
+				// Delete old option.
+				delete_option( 'w3tc_post_update_tasks_ran_versions' );
+
+				// Null old state key.
+				$state->set( 'tasks.last_run_version', null );
+
+				// Mark the task as ran.
+				$ran_versions[] = '2.8.6';
+				$has_completed  = true;
+			}
+
+			// Mark completed tasks as ran.
+			if ( $has_completed ) {
+				update_option( 'w3tc_post_update_admin_tasks_ran_versions', $ran_versions, false );
+			}
+
+			// Mark the task runner as ran for the current version.
+			$state->set( 'tasks.admin.last_run_version', W3TC_VERSION );
+			$state->save();
 		}
 	}
 }
