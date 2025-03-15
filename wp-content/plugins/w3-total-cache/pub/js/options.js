@@ -311,12 +311,66 @@ function w3tc_csp_reference() {
 		height: 460,
 		url: ajaxurl + '?action=w3tc_ajax&_wpnonce=' + w3tc_nonce +
 			'&w3tc_action=browsercache_quick_reference',
+		callback: function(lightbox) {
+			lightbox.resize();
+		}
 	});
 	jQuery('div#overlay,.lightbox-content').on('click', function() {
 		W3tc_Lightbox.close();
 	});
 }
 
+/**
+ * Bunny CDN check.
+ *
+ * Prevent enabling Bunny CDN ("bunnycdn" engine) for both CDN and CDNFSD.
+ *
+ * @since 2.6.0
+ *
+ * @returns null
+ */
+function cdn_bunnycdn_check() {
+	// Prevents JS error for non W3TC pages.
+	if (typeof w3tcData === 'undefined') {
+		return;
+	}
+
+	var $cdn_enabled = jQuery('#cdn__enabled'),
+		$cdn_engine = jQuery('#cdn__engine'),
+		$cdnfsd_enabled = jQuery('#cdnfsd__enabled'),
+		$cdnfsd_engine = jQuery('#cdnfsd__engine'),
+		cdn_enabled = $cdn_enabled.is(':checked'),
+		cdn_engine = $cdn_engine.find(':selected').val(),
+		cdnfsd_enabled = $cdnfsd_enabled.is(':checked'),
+		cdnfsd_engine = $cdnfsd_engine.find(':selected').val(),
+		$cdn_inside = jQuery('#cdn .inside');
+
+	if (cdn_enabled && cdnfsd_enabled && 'bunnycdn' === cdn_engine && cdnfsd_engine === cdn_engine ) {
+		// Reset to what was last saved.
+		$cdn_enabled.prop('checked', w3tcData.cdnEnabled);
+		$cdn_engine.val(w3tcData.cdnEngine).change();
+		$cdnfsd_enabled.prop('checked', w3tcData.cdnfsdEnabled);
+		$cdnfsd_engine.val(w3tcData.cdnfsdEngine).change();
+
+		// Display a warning.
+		jQuery('<div/>', {
+			class: 'notice notice-warning',
+			id: 'w3tc-bunnycdn-warning',
+			text: w3tcData.bunnyCdnWarning
+		}).prependTo($cdn_inside);
+	} else {
+		// Remove the warning.
+		jQuery('#w3tc-bunnycdn-warning').remove();
+	}
+}
+
+/**
+ * Cloudfront CDN check.
+ *
+ * When CDN is enabled as "cf" or "cf2", then display a notice about possible charges.
+ *
+ * @returns null
+ */
 function cdn_cf_check() {
 	// Prevents JS error for non W3TC pages.
 	if (typeof w3tcData === 'undefined') {
@@ -387,47 +441,196 @@ function debounce(func){
 	};
 }
 
+/**
+ * Get the S3 bucket region from the selected location to be used for the hostname.
+ *
+ * The default location (us-east-1) returns an empty string.  All other regions return the region with a trailing dot.
+ *
+ * @since 2.7.4
+ *
+ * @param {string} location Bucket location.
+ * @returns string
+ */
+function get_bucket_region( location ) {
+	let region = '';
+
+	switch ( location ) {
+		case 'us-east-1':
+			break;
+		case 'us-east-1-e':
+			region = 'us-east-1.';
+			break;
+		default:
+			region = location + '.';
+			break;
+	}
+
+	return region;
+}
+
+/**
+ * Event callback for changing CDN Cloudfront (push) S3 bucket location.
+ *
+ * @since 2.7.2
+ *
+ * @see get_bucket_region()
+ */
+function cdn_cf_bucket_location() {
+	const id = jQuery( '#cdn_cf_bucket' ).val();
+
+	jQuery( '#cdn-cf-bucket-hostname' )
+		.text( id + '.s3.' + get_bucket_region( jQuery( '#cdn_cf_bucket_location' ).val() ) + 'amazonaws.com' );
+}
+
+/**
+ * Toggle the disk notice for dbcache.
+ *
+ * @since 2.8.0
+ */
+function toggle_dbcache_notice() {
+	jQuery('.dbcache_disk_notice').toggle(jQuery('#dbcache__engine').val() === 'file' && jQuery('#dbcache__enabled').is(':checked'));
+}
+
+/**
+ * Toggle the disk notice for objectcache.
+ *
+ * @since 2.8.0
+ */
+function toggle_objectcache_notice() {
+	jQuery('.objectcache_disk_notice').toggle(jQuery('#objectcache__engine').val() === 'file' && jQuery('#objectcache__enabled').is(':checked'));
+}
+
+/**
+ * Toggle the disk notice for fragmentcache.
+ *
+ * @since 2.8.0
+ */
+function toggle_fragmentcache_notice() {
+	jQuery('.fragmentcache_disk_notice').toggle(jQuery('#fragmentcache___engine').val() === 'file');
+}
+
+// On document ready.
 jQuery(function() {
-	// general page
+	// Global vars.
+	var $cdn_enabled = jQuery('#cdn__enabled'),
+		$cdn_engine = jQuery('#cdn__engine');
+
+	// Database cache disk usage warning.
+	toggle_dbcache_notice();
+	jQuery('#dbcache__enabled').change(toggle_dbcache_notice);
+	jQuery('#dbcache__engine').change(toggle_dbcache_notice);
+
+	// Object cache disk usage warning.
+	toggle_objectcache_notice();
+	jQuery('#objectcache__enabled').change(toggle_objectcache_notice);
+	jQuery('#objectcache__engine').change(toggle_objectcache_notice);
+
+	// Fragment cache disk usage warning.
+	toggle_fragmentcache_notice();
+	jQuery('#fragmentcache___engine').change(toggle_fragmentcache_notice);
+
+	// General page.
 	jQuery('.w3tc_read_technical_info').on('click', function() {
 		jQuery('.w3tc_technical_info').toggle();
 	});
 
-	jQuery('#plugin_license_key_verify').on('click', function() {
-		jQuery('.w3tc_license_verification').html("Checking...");
+	// General Settings Tab actions.
+	jQuery( document ).on( 'click', '.performance_page_w3tc_general .nav-tab', function(){
+   		const $tab         = jQuery( this ),
+		$nav_tab_wrapper = $tab.closest( ".nav-tab-wrapper" )
+    	tab_type         = $tab.attr( "data-tab-type" ),
+    	$inside          = $tab.closest( ".postbox-tabs" ).find( ".inside" );
 
-		var license_key = jQuery('#plugin_license_key').val();
+		// Highlight the selected tab.
+		$nav_tab_wrapper.find( "a" ).removeClass( "nav-tab-active" );
+		$tab.addClass( "nav-tab-active" );
 
-		if (!license_key) {
-			jQuery('.w3tc_license_verification').html('Please enter an license key and try again.');
+		// If the tab is a link, don't do anything.
+		if ( $tab.is('[href]') ) {
 			return;
 		}
-		var params = {
-			action: 'w3tc_verify_plugin_license_key',
-			license_key: license_key
-		};
 
-		jQuery.get(ajaxurl, params, function(data) {
-			if (w3tc_starts_with(data + '.', 'inactive.expired.')) {
-				jQuery('.w3tc_license_verification').html('The license key has expired. Please renew it.');
-			} else if (w3tc_starts_with(data + '.', 'active.')) {
-				jQuery('.w3tc_license_verification').html('License key is correct.');
-			} else if (w3tc_starts_with(data + '.', 'inactive.by_rooturi.activations_limit_not_reached.')) {
-				jQuery('.w3tc_license_verification').html('License key is correct and can be activated now.');
-			} else if (w3tc_starts_with(data + '.', 'inactive.by_rooturi.')) {
-				jQuery('.w3tc_license_verification').html('License key is correct but already in use on another site. See the FAQ for how to enable Pro version in development mode.');
-			} else {
-				jQuery('.w3tc_license_verification').html('The license key is not valid. Please check it and try again.');
+		// Start off by hiding everything.
+		$inside.children().hide();
+
+
+		if (! tab_type) {
+        	// Show children without a data-tab-type attribute.
+        	$inside.children(':not([data-tab-type])').show(); // Show those without data-tab-type
+    	} else {
+			// Show children with the matching data-tab-type attribute.
+			$inside.children('[data-tab-type="' + tab_type + '"]').show();
+    	}
+	} );
+
+	// Tutorial page forum links via API.
+	jQuery(document).on( 'click', '[data-tab-type="help"]', function() {
+		const $helpTab        = jQuery(this),
+		$inside               = $helpTab.closest('.postbox-tabs').find('.inside');
+		$forumTopicsContainer = $inside.find('.help-forum-topics');
+		isLoaded              = $forumTopicsContainer.attr('data-loaded') === '1';
+		tabId                 = $forumTopicsContainer.attr('data-tab-id');
+
+		// Check if topics are already loaded
+		if (isLoaded) {
+			return;
+		}
+
+		// Fetch topics from the API
+		jQuery.ajax({
+			url: ajaxurl,
+			method: 'POST',
+			data: {
+				action: 'w3tc_forums_api',
+				_wpnonce: w3tc_nonce[0],
+				tabId: tabId
+			},
+			success: function(data) {
+				// Check for timeout
+				if ( data.errors && data.errors.http_request_failed ) {
+					$forumTopicsContainer.html('HTTP Error:', data.errors.http_request_failed);
+				}
+				// Check for empty results
+				else if (Array.isArray(data) && data.length === 0) {
+					$forumTopicsContainer.html('<p>No forum topics found.</p>');
+				} else {
+					// Create a list of topics
+					const $ul       = jQuery('<ul></ul>');
+					const forumData = JSON.parse(data.body);
+					jQuery.each(forumData, function(index, topic) {
+						const $li = jQuery('<li></li>');
+						const $link = jQuery('<a></a>').addClass('w3tc-control-after').attr('href', topic.link).attr('target', '_blank'); // Open in new tab
+
+						// Decode HTML entities in topic.title
+						const decodedTitle = jQuery('<textarea />').html(topic.title).text();
+						$link.text(decodedTitle);
+
+						const $icon = jQuery('<span></span>').addClass('dashicons dashicons-external');
+						$link.append($icon);
+						$li.append($link);
+						$ul.append($li);
+					});
+					$forumTopicsContainer.html($ul);
+				}
+				// Mark topics as loaded to prevent duplicate requests
+				$forumTopicsContainer.attr('data-loaded', '1');
+			},
+			error: function() {
+				$forumTopicsContainer.html('<p>Error loading topics. Please try again later.</p>');
 			}
-		}).fail(function() {
-			jQuery('.w3tc_license_verification').html('Check failed');
 		});
 	});
 
+	// Prevent enabling Bunny CDN for both CDN and CDNFSD.
+	$cdn_enabled.on('click', cdn_bunnycdn_check);
+	$cdn_engine.on('change', cdn_bunnycdn_check);
+	jQuery('#cdnfsd__enabled').on('click', cdn_bunnycdn_check);
+	jQuery('#cdnfsd__engine').on('change', cdn_bunnycdn_check);
+
 	// When CDN is enabled as "cf" or "cf2", then display a notice about possible charges.
 	cdn_cf_check();
-	jQuery('#cdn__enabled').on('click', cdn_cf_check);
-	jQuery('#cdn__engine').on('change', cdn_cf_check);
+	$cdn_enabled.on('click', cdn_cf_check);
+	$cdn_engine.on('change', cdn_cf_check);
 
 	/**
 	 * CDN page.
@@ -435,21 +638,13 @@ jQuery(function() {
 	 */
 	jQuery('[name="cdn__flush_manually"]').on('click', cdn_cf_check);
 
-	// pagecache page
+	// Pagecache page.
 	w3tc_input_enable('#pgcache_reject_roles input[type=checkbox]', jQuery('#pgcache__reject__logged_roles:checked').length);
 	jQuery('#pgcache__reject__logged_roles').on('click', function() {
 		w3tc_input_enable('#pgcache_reject_roles input[type=checkbox]', jQuery('#pgcache__reject__logged_roles:checked').length);
 	});
 
-	if (jQuery('#pgcache__cache__nginx_handle_xml').is('*'))
-		jQuery('#pgcache__cache__nginx_handle_xml').attr('checked', jQuery('#pgcache__cache__feed').is(':checked'));
-
-	jQuery('#pgcache__cache__feed').on('change', function() {
-		if (jQuery('#pgcache__cache__nginx_handle_xml').is('*'))
-			jQuery('#pgcache__cache__nginx_handle_xml').attr('checked', this.checked);
-	});
-
-	// browsercache page
+	// Browsercache page.
 	w3tc_toggle2('browsercache_last_modified', ['browsercache__cssjs__last_modified', 'browsercache__html__last_modified',
 		'browsercache__other__last_modified'
 	]);
@@ -477,7 +672,7 @@ jQuery(function() {
 
 	w3tc_security_headers();
 
-	// minify page
+	// Minify page.
 	w3tc_input_enable('.html_enabled', jQuery('#minify__html__enable:checked').length);
 	w3tc_input_enable('.js_enabled', jQuery('#minify__js__enable:checked').length);
 	w3tc_input_enable('.css_enabled', jQuery('#minify__css__enable:checked').length);
@@ -663,7 +858,7 @@ jQuery(function() {
 		return true;
 	});
 
-	// CDN
+	// CDN.
 	jQuery('.w3tc-tab').on('click', function() {
 		jQuery('.w3tc-tab-content').hide();
 		jQuery(this.rel).show();
@@ -804,6 +999,19 @@ jQuery(function() {
 					'config[user]': jQuery('#cdn_azure_user').val(),
 					'config[key]': jQuery('#cdn_azure_key').val(),
 					'config[container]': jQuery('#cdn_azure_container').val()
+				});
+
+				if (cnames.length) {
+					params['config[cname][]'] = cnames;
+				}
+				break;
+
+			case 'azuremi':
+				jQuery.extend(params, {
+					engine: 'azuremi',
+					'config[user]': jQuery('#cdn_azuremi_user').val(),
+					'config[client_id]': jQuery('#cdn_azuremi_clientid').val(),
+					'config[container]': jQuery('#cdn_azuremi_container').val()
 				});
 
 				if (cnames.length) {
@@ -1002,6 +1210,19 @@ jQuery(function() {
 					params['config[cname][]'] = cnames;
 				}
 				break;
+
+			case 'azuremi':
+				jQuery.extend(params, {
+					engine: 'azuremi',
+					'config[user]': jQuery('#cdn_azuremi_user').val(),
+					'config[clientid]': jQuery('#cdn_azuremi_clientid').val(),
+					'config[container]': jQuery('#cdn_azuremi_container').val()
+				});
+
+				if (cnames.length) {
+					params['config[cname][]'] = cnames;
+				}
+				break;
 		}
 
 		var status = jQuery('#cdn_create_container_status');
@@ -1037,7 +1258,7 @@ jQuery(function() {
 		status.html('Testing...');
 		jQuery.post('admin.php?page=w3tc_dashboard', {
 				w3tc_test_memcached: 1,
-				servers: jQuery('#memcached_servers').val(),
+				servers: jQuery('#memcached_servers').val().replace(/(\r\n|\r|\n)/g,','),
 				binary_protocol: jQuery('[id$=__memcached__binary_protocol]').is(':checked'),
 				username: jQuery('#memcached_username').val(),
 				password: jQuery('#memcached_password').val(),
@@ -1060,7 +1281,7 @@ jQuery(function() {
 		status.html('Testing...');
 		jQuery.post('admin.php?page=w3tc_dashboard', {
 				w3tc_test_redis: 1,
-				servers: jQuery('#redis_servers').val(),
+				servers: jQuery('#redis_servers').val().replace(/(\r\n|\r|\n)/g,','),
 				verify_tls_certificates: jQuery('[id$=__redis__verify_tls_certificates]').is(':checked'),
 				dbid: jQuery('#redis_dbid').val(),
 				password: jQuery('#redis_password').val(),
@@ -1126,7 +1347,7 @@ jQuery(function() {
 		}, 'json');
 	});
 
-	// CDN cnames
+	// CDN cnames.
 	jQuery('body').on('click', '#cdn_cname_add', function() {
 		jQuery('#cdn_cnames').append('<li><input type="text" name="cdn_cnames[]" value="" size="60" /> <input class="button cdn_cname_delete" type="button" value="Delete" /> <span></span></li>');
 		w3tc_cdn_cnames_assign();
@@ -1164,7 +1385,7 @@ jQuery(function() {
 		return ret;
 	});
 
-	// add sortable
+	// Add sortable.
 	if (jQuery.ui && jQuery.ui.sortable) {
 		jQuery('#js_files,#css_files').sortable({
 			axis: 'y',
@@ -1199,7 +1420,7 @@ jQuery(function() {
 		});
 	}
 
-	// show hide rules
+	// Show hide rules.
 	jQuery('.w3tc-show-rules').on('click', function() {
 		var btn = jQuery(this),
 			rules = btn.parent().find('.w3tc-rules');
@@ -1214,7 +1435,7 @@ jQuery(function() {
 	});
 
 
-	// show hide missing files
+	// Show hide missing files.
 	jQuery('.w3tc-show-required-changes').on('click', function() {
 		var btn = jQuery(this),
 			rules = jQuery('.w3tc-required-changes');
@@ -1228,7 +1449,7 @@ jQuery(function() {
 		}
 	});
 
-	// show hide missing files
+	// Show hide missing files.
 	jQuery('.w3tc-show-ftp-form').on('click', function() {
 		var btn = jQuery(this),
 			rules = jQuery('.w3tc-ftp-form');
@@ -1242,7 +1463,7 @@ jQuery(function() {
 		}
 	});
 
-	// show hide missing files
+	// Show hide missing files.
 	jQuery('.w3tc-show-technical-info').on('click', function() {
 		var btn = jQuery(this),
 			info = jQuery('.w3tc-technical-info');
@@ -1256,18 +1477,58 @@ jQuery(function() {
 		}
 	});
 
-	// add ignore class to the ftp form elements
+	// Add ignore class to the ftp form elements.
 	jQuery('#ftp_upload_form').find('input').each(function() {
 		jQuery(this).addClass('w3tc-ignore-change');
 	});
 
-	// toggle hiddent content
+	// Toggle hidden content.
 	jQuery('.w3tc_link_more').on('click', function() {
 		var target_class = jQuery(this).metadata().for_class;
 		jQuery('.' + target_class).slideToggle();
 	});
 
-	// check for unsaved changes
+	// Test score block hover toggle.
+	jQuery('.w3tc-test-container-intro').click(
+		function() {
+       		var $testContainer = jQuery(this).next('.w3tc-test-container'),
+			    $score = jQuery(this).find('.w3tc-test-score');
+
+			if ($score.css("visibility") === "hidden") {
+				$score.css("visibility", "visible").fadeTo(300, 1); // Fade in score element
+			} else {
+				$score.fadeTo(300, 0, function() { // Fade out score element
+					jQuery(this).css("visibility", "hidden");
+				});
+			}
+
+			jQuery(this).find('.dashicons').toggleClass('dashicons-arrow-down-alt2 dashicons-arrow-up-alt2');
+
+			if ($testContainer.is(':visible')) {
+				$testContainer.stop(true, true).animate({
+					height: 'toggle',
+					opacity: 'toggle',
+					marginTop: 'toggle',
+					marginBottom: 'toggle',
+					paddingTop: 'toggle',
+					paddingBottom: 'toggle'
+				}, 300);
+			} else {
+				$testContainer.stop(true, true).css({
+					display: 'flex',
+					opacity: 0,
+					marginTop: 0,
+					marginBottom: 0
+				}).animate({
+					opacity: 1,
+					marginTop: '15px',
+					marginBottom: '15px'
+				}, 300);
+			}
+    	}
+	);
+
+	// Check for unsaved changes.
 	jQuery('#w3tc input,#w3tc select,#w3tc textarea').on('change', function() {
 		var ignore = false;
 		jQuery(this).parents().addBack().each(function() {
@@ -1284,7 +1545,6 @@ jQuery(function() {
 
 	jQuery('body').on('click', '.w3tc-button-save', w3tc_beforeupload_unbind);
 
-
 	jQuery('.contextual-help-tabs ul li a').on('click', function() {
 		var id = jQuery(this).attr('aria-controls');
 		var i = jQuery('#' + id + ' .w3tchelp_content');
@@ -1295,6 +1555,62 @@ jQuery(function() {
 		var i = jQuery('.w3tchelp_content').first();
 		w3tc_load_faq_section(i);
 	});
+
+	// wp cron settings.
+	jQuery(document).on(
+		'change',
+		'#allcache__wp_cron',
+		function() {
+			let $enabled = jQuery(this).prop('checked');
+
+			jQuery('#allcache__wp_cron_time').prop('disabled', ! $enabled);
+        	jQuery('#allcache__wp_cron_interval').prop('disabled', ! $enabled);
+		}
+	);
+
+	jQuery(document).on(
+		'change',
+		'#pgcache__wp_cron',
+		function() {
+			let $enabled = jQuery(this).prop('checked');
+
+			jQuery('#pgcache__wp_cron_time').prop('disabled', ! $enabled);
+        	jQuery('#pgcache__wp_cron_interval').prop('disabled', ! $enabled);
+		}
+	);
+
+	jQuery(document).on(
+		'change',
+		'#dbcache__wp_cron',
+		function() {
+			let $enabled = jQuery(this).prop('checked');
+
+			jQuery('#dbcache__wp_cron_time').prop('disabled', ! $enabled);
+        	jQuery('#dbcache__wp_cron_interval').prop('disabled', ! $enabled);
+		}
+	);
+
+	jQuery(document).on(
+		'change',
+		'#minify__wp_cron',
+		function() {
+			let $enabled = jQuery(this).prop('checked');
+
+			jQuery('#minify__wp_cron_time').prop('disabled', ! $enabled);
+        	jQuery('#minify__wp_cron_interval').prop('disabled', ! $enabled);
+		}
+	);
+
+	jQuery(document).on(
+		'change',
+		'#objectcache__wp_cron',
+		function() {
+			let $enabled = jQuery(this).prop('checked');
+
+			jQuery('#objectcache__wp_cron_time').prop('disabled', ! $enabled);
+        	jQuery('#objectcache__wp_cron_interval').prop('disabled', ! $enabled);
+		}
+	);
 
 	var w3tchelp_loaded = {};
 
@@ -1321,7 +1637,7 @@ jQuery(function() {
 		});
 	}
 
-	// extensions page
+	// Extensions page.
 	jQuery('.w3tc_extensions_manage_input_checkall').on('click', function(v) {
 		var c = jQuery(this).is(':checked');
 
@@ -1332,7 +1648,7 @@ jQuery(function() {
 		});
 	});
 
-	// gopro block
+	// Go Pro block.
 	jQuery('.w3tc-gopro-more').on('click', function(e) {
 		e.preventDefault();
 		if (!jQuery(this).data('expanded')) {
@@ -1346,18 +1662,35 @@ jQuery(function() {
 		}
 
 		if (window.w3tc_ga) {
-			w3tc_ga('send', 'event', 'anchor', 'click',
-				jQuery(this).data('href'));
+			w3tc_ga(
+				'event',
+				'anchor',
+				{
+					eventCategory: 'click',
+					eventLabel: jQuery(this).data('href')
+				}
+			);
 		}
 	});
 
-	// Bootstrap dropdown toggle
+	// Bootstrap dropdown toggle.
 	jQuery('.dropdown-toggle').on('click', function() {
 		jQuery('.dropdown-toggle').not(this).next().hide();
 		jQuery(this).next().toggle();
 	});
 
-	// Bootstrap dropdown hide on click away
+	// Footer subscribe hide response.
+	jQuery('#mc-embedded-subscribe').on('click', function(e) {
+		// Hide response after 20 seconds.
+		setTimeout(
+			function(){
+				jQuery('#w3tc-footer .response').hide();
+			},
+			20000
+		);
+	});
+
+	// Bootstrap dropdown hide on click away.
 	jQuery(document).mouseup(function(e) {
 		var dropdowns = jQuery('.dropdown-toggle');
 		if (!dropdowns.is(e.target) && dropdowns.has(e.target).length === 0) {
@@ -1365,153 +1698,212 @@ jQuery(function() {
 		}
 	});
 
-	// Options menu achor links
+	// Options menu anchor links.
 	jQuery('#w3tc-top-nav-bar a').on('click', function(e) {
 		if (window.w3tc_ga) {
 			w3tc_ga(
-				'send',
-				'event', {
+				'event',
+				'link',
+				{
 					eventCategory: 'w3tc_topnav_bar',
-					eventAction: 'link',
-					eventLabel: jQuery(this).text(),
-					eventValue: 0,
-					transport: 'beacon'
+					eventLabel: jQuery(this).text()
 				}
 			);
 		}
 	});
 
-	// Options menu achor links
+	// Options menu anchor links.
 	jQuery('#w3tc-options-menu a').on('click', function(e) {
 		if (window.w3tc_ga) {
 			w3tc_ga(
-				'send',
-				'event', {
+				'event',
+				'anchor',
+				{
 					eventCategory: 'w3tc_options_menu',
-					eventAction: 'anchor',
-					eventLabel: jQuery(this).text(),
-					eventValue: 0,
-					transport: 'beacon'
+					eventLabel: jQuery(this).text()
 				}
 			);
 		}
 	});
 
-	// Form control bar buttons
+	// Form control bar buttons.
 	jQuery('.w3tc_form_bar input').on('click', function(e) {
 		if (window.w3tc_ga) {
 			w3tc_ga(
-				'send',
-				'event', {
+				'event',
+				'button',
+				{
 					eventCategory: 'w3tc_form_bar',
-					eventAction: 'button',
-					eventLabel: jQuery(this).text(),
-					eventValue: 0,
-					transport: 'beacon'
+					eventLabel: jQuery(this).text()
 				}
 			);
 		}
 	});
 
-	// Footer links
+	// Footer links.
 	jQuery('#w3tc-footer a').on('click', function(e) {
 		if (window.w3tc_ga) {
 			w3tc_ga(
-				'send',
-				'event', {
+				'event',
+				'link',
+				{
 					eventCategory: 'w3tc_footer',
-					eventAction: 'link',
-					eventLabel: jQuery(this).text(),
-					eventValue: 0,
-					transport: 'beacon'
+					eventLabel: jQuery(this).text()
 				}
 			);
 		}
 	});
 
-	// General settings advanced options links
+	// General settings advanced options links.
 	jQuery('.advanced-settings a').on('click', function(e) {
 		if (window.w3tc_ga) {
 			w3tc_ga(
-				'send',
-				'event', {
+				'event',
+				'link',
+				{
 					eventCategory: 'w3tc_general_advanced_tab',
-					eventAction: 'link',
-					eventLabel: jQuery(this).attr('gatitle'),
-					eventValue: 0,
-					transport: 'beacon'
+					eventLabel: jQuery(this).attr('gatitle')
 				}
 			);
 		}
 	});
 
-	// Extra links
+	// Extra links.
 	jQuery('.extra-link a').on('click', function(e) {
 		if (window.w3tc_ga) {
 			w3tc_ga(
-				'send',
-				'event', {
+				'event',
+				'link',
+				{
 					eventCategory: 'w3tc_general_extra_link_tab',
-					eventAction: 'link',
-					eventLabel: jQuery(this).attr('gatitle'),
-					eventValue: 0,
-					transport: 'beacon'
+					eventLabel: jQuery(this).attr('gatitle')
 				}
 			);
 		}
 	});
 
-	// google analytics events
+	// Analytics events.
 	if (typeof w3tc_ga != 'undefined') {
 		jQuery('.w3tc_error').each(function() {
 			var id = jQuery(this).attr('id');
 			var text = jQuery(this).text();
-			if (id && window.w3tc_ga)
-				w3tc_ga('send', 'event', 'w3tc_error', id, text);
+			if (id && window.w3tc_ga) {
+				w3tc_ga(
+					'event',
+					'w3tc_error',
+					{
+						eventCategory: id,
+						eventLabel: text
+					}
+				);
+			}
 		});
 		jQuery('.w3tc_note').each(function() {
 			var id = jQuery(this).attr('id');
 			var text = jQuery(this).text();
-			if (id && window.w3tc_ga)
-				w3tc_ga('send', 'event', 'w3tc_note', id, text);
+			if (id && window.w3tc_ga) {
+				w3tc_ga(
+					'event',
+					'w3tc_note',
+					{
+						eventCategory: id,
+						eventLabel: text
+					}
+				);
+			}
 		});
 
 		jQuery('body').on('click', 'a', function() {
 			var url = jQuery(this).attr('href');
-			if (url && window.w3tc_ga)
-				w3tc_ga('send', 'event', 'anchor', 'click', url, { useBeacon: true });
+			if (url && window.w3tc_ga) {
+				w3tc_ga(
+					'event',
+					'anchor',
+					{
+						eventCategory: 'click',
+						eventLabel: url
+					}
+				);
+			}
 		});
 
 		jQuery('body').on('click', 'input[type="button"]', function() {
 			var name = jQuery(this).attr('name');
-			if (name && window.w3tc_ga)
-				w3tc_ga('send', 'event', 'button', 'click', name, { useBeacon: true });
+			if (name && window.w3tc_ga) {
+				w3tc_ga(
+					'event',
+					'button',
+					{
+						eventCategory: 'click',
+						eventLabel: name
+					}
+				);
+			}
 		});
+
 		jQuery('body').on('click', 'input[type="submit"]', function() {
 			var name = jQuery(this).attr('name');
 			var id = jQuery(this).attr('id');
 			if (!id)
 				id = name;
 
-			if (name && window.w3tc_ga)
-				w3tc_ga('send', 'event', 'button', id, name, { useBeacon: true });
+			if (name && window.w3tc_ga) {
+				w3tc_ga(
+					'event',
+					'button',
+					{
+						eventCategory: id,
+						eventLabel: name
+					}
+				);
+			}
 		});
 
 		jQuery('body').on('click', 'input[type="checkbox"]', function() {
 			var name = jQuery(this).attr('name');
 			var action = jQuery(this).is(':checked') ? 'check' : 'uncheck';
 
-			if (name && window.w3tc_ga)
-				w3tc_ga('send', 'event', 'checkbox', action, name);
+			if (name && window.w3tc_ga) {
+				w3tc_ga(
+					'event',
+					'checkbox',
+					{
+						eventCategory: action,
+						eventLabel: name
+					}
+				);
+			}
 		});
 
 		jQuery('body').on('change', 'select', function() {
 			var name = jQuery(this).attr('name');
 			var value = jQuery(this).val();
 
-			if (name && value && window.w3tc_ga)
-				w3tc_ga('send', 'event', 'select', value, name);
+			if (name && value && window.w3tc_ga) {
+				w3tc_ga(
+					'event',
+					'select',
+					{
+						eventCategory: value,
+						eventLabel: name
+					}
+				);
+			}
 		});
+
+		// Log if the admin notice containing the renew license button is present.
+		if (jQuery('.button-renew-plugin').length > 0) {
+			if (window.w3tc_ga) {
+				w3tc_ga(
+					'event',
+					'w3tc_error',
+					{
+						eventCategory: 'w3tc_renew_notice',
+						eventLabel: 'Renew Now'
+					}
+				);
+			}
+		}
 	}
 
 	jQuery("a").on('click', function(event) {
@@ -1531,36 +1923,50 @@ jQuery(function() {
 	});
 
 	var hash = window.location.hash;
-	if (hash !== "") {
-		// Start at top of page rather than instantly loading at the anchor point
-		window.scrollTo(0, 0);
-		var wpadminbar_height = (jQuery(window).width() > 600 && jQuery('#wpadminbar').length) ? jQuery('#wpadminbar').outerHeight() : 0,
-			nav_bar_height = (jQuery('#w3tc-top-nav-bar').length) ? jQuery('#w3tc-top-nav-bar').outerHeight() : 0,
-			options_menu_height = (jQuery('#w3tc > #w3tc-options-menu').length) ? jQuery('#w3tc > #w3tc-options-menu').outerHeight() : 0,
-			form_bar_height = (jQuery('.w3tc_form_bar').length) ? jQuery('.w3tc_form_bar').outerHeight() : 0;
-		// Scroll to taget after .5 seconds
-		setTimeout(
-			function() {
-				jQuery('html, body').animate({
-						scrollTop: jQuery(hash.replace(/\./g, '\\.')).offset().top - wpadminbar_height - nav_bar_height - options_menu_height - form_bar_height
-					},
-					600
-				);
-			},
-			500
-		);
+	if (hash) {
+		var $element = jQuery('#' + hash.substring(1));
+        if ($element.length) {
+			// Start at top of page rather than instantly loading at the anchor point.
+			window.scrollTo(0, 0);
+			var wpadminbar_height = (jQuery(window).width() > 600 && jQuery('#wpadminbar').length) ? jQuery('#wpadminbar').outerHeight() : 0,
+				nav_bar_height = (jQuery('#w3tc-top-nav-bar').length) ? jQuery('#w3tc-top-nav-bar').outerHeight() : 0,
+				options_menu_height = (jQuery('#w3tc > #w3tc-options-menu').length) ? jQuery('#w3tc > #w3tc-options-menu').outerHeight() : 0,
+				form_bar_height = (jQuery('.w3tc_form_bar').length) ? jQuery('.w3tc_form_bar').outerHeight() : 0;
+			// Scroll to taget after .5 seconds.
+			setTimeout(
+				function() {
+					jQuery('html, body').animate({
+							scrollTop: $element.offset().top - wpadminbar_height - nav_bar_height - options_menu_height - form_bar_height
+						},
+						600
+					);
+				},
+				500
+			);
+		}
 	}
 
 	jQuery(window).resize(
 		debounce(
 			function() {
-				console.log('resize');
 				set_sticky_bar_positions();
 				set_footer_position();
 			}
 		)
 	);
 
+	// Target notices without the 'inline' class.
+    jQuery('.notice:not(.inline), .updated:not(.inline), .update-nag:not(.inline), .error:not(.inline), .info:not(.inline), .warning:not(.inline)').each(function() {
+        // Prevent the notice from being moved.
+        jQuery(this).addClass('inline');
+    });
+
+	// Update the CDN Cloudfront (push) S3 bucket location hostname.
+	jQuery( 'body' ).on( 'change', '#cdn_cf_bucket_location', cdn_cf_bucket_location );
+	jQuery( 'body' ).on( 'keyup', '#cdn_cf_bucket', cdn_cf_bucket_location );
+
+	// Run functions after the page is loaded.
+	cdn_cf_bucket_location();
 	set_sticky_bar_positions();
 	set_footer_position();
 });

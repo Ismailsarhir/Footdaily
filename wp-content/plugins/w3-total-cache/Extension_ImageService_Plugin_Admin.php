@@ -53,12 +53,34 @@ class Extension_ImageService_Plugin_Admin {
 	private $api;
 
 	/**
+	 * Was the WP Cron error notice already printed?
+	 *
+	 * @since  2.8.0
+	 * @static
+	 * @access private
+	 *
+	 * @var bool
+	 */
+	private static $wpcron_notice_printed = false;
+
+	/**
 	 * Constructor.
 	 *
 	 * @since 2.2.0
 	 */
 	public function __construct() {
 		$this->config = Dispatcher::config();
+	}
+
+	/**
+	 * Get config.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @return Config
+	 */
+	public function get_config(): Config {
+		return $this->config;
 	}
 
 	/**
@@ -99,7 +121,7 @@ class Extension_ImageService_Plugin_Admin {
 		$library_url  = esc_url( Util_Ui::admin_url( 'upload.php?mode=list' ) );
 
 		$extensions['imageservice'] = array(
-			'name'             => 'Image Service',
+			'name'             => 'WebP Converter',
 			'author'           => 'BoldGrid',
 			'description'      => esc_html( $description ),
 			'author_uri'       => 'https://www.boldgrid.com/',
@@ -114,7 +136,7 @@ class Extension_ImageService_Plugin_Admin {
 			'notice'           => sprintf(
 				// translators: 1: HTML anchor open tag, 2: HTML anchor close tag, 3: HTML anchor open tag, 4: HTML anchor open tag.
 				__(
-					'Total Cache Image Service has been activated. Now, you can %1$sadjust the settings%2$s or go to the %3$sMedia Library%2$s to convert images to WebP.  %4$sLearn more%2$s.',
+					'Total Cache WebP Converter has been activated. Now, you can %1$sadjust the settings%2$s or go to the %3$sMedia Library%2$s to convert images to WebP.  %4$sLearn more%2$s.',
 					'w3-total-cache'
 				),
 				'<a class="edit" href="' . $settings_url . '">',
@@ -257,6 +279,11 @@ class Extension_ImageService_Plugin_Admin {
 
 		// Add admin menu items.
 		add_action( 'admin_menu', array( $o, 'admin_menu' ) );
+
+		// If auto-convert is enabled, then check WP Cron.
+		if ( ! empty( $o->get_config()->get_array( 'imageservice' )['auto'] ) && 'enabled' === $o->get_config()->get_array( 'imageservice' )['auto'] ) {
+			add_action( 'pre-upload-ui', array( $o, 'check_wpcron' ) );
+		}
 	}
 
 	/**
@@ -436,7 +463,6 @@ class Extension_ImageService_Plugin_Admin {
 	public function settings_page() {
 		$c      = $this->config;
 		$counts = $this->get_counts();
-		$usage  = get_transient( 'w3tc_imageservice_usage' );
 
 		// Delete transient for displaying activation notice.
 		delete_transient( 'w3tc_activation_imageservice' );
@@ -469,28 +495,37 @@ class Extension_ImageService_Plugin_Admin {
 			<?php
 		}
 
-		// If usage is not stored, then retrieve it from the API.
-		if ( empty( $usage ) ) {
-			$usage = Extension_ImageService_Plugin::get_api()->get_usage();
-		}
+		// Get Image Service usage from the API.
+		$usage = Extension_ImageService_Plugin::get_api()->get_usage();
 
 		// Ensure that the monthly limit is represented correctly.
 		$usage['limit_monthly'] = $usage['limit_monthly'] ? $usage['limit_monthly'] : __( 'Unlimited', 'w3-total-cache' );
 
+		// Display a notice if WP Cron is not working as expected.
+		$this->check_wpcron();
+
+		// Load the page view.
 		require W3TC_DIR . '/Extension_ImageService_Page_View.php';
 	}
 
 	/**
-	 * Add admin menu items.
+	 * Add admin menu items (administrators only).
 	 *
 	 * @since 2.2.0
+	 *
+	 * @return void
 	 */
-	public function admin_menu() {
+	public function admin_menu(): void {
+		// Check if the current user is a contributor or higher.
+		if ( ! \user_can( \get_current_user_id(), 'manage_options' ) ) {
+			return;
+		}
+
 		// Add settings submenu to Media top-level menu.
 		add_submenu_page(
 			'upload.php',
-			esc_html__( 'Total Cache Image Service', 'w3-total-cache' ),
-			esc_html__( 'Total Cache Image Service', 'w3-total-cache' ),
+			esc_html__( 'Total Cache WebP Converter', 'w3-total-cache' ),
+			esc_html__( 'Total Cache WebP Converter', 'w3-total-cache' ),
 			'edit_posts',
 			'w3tc_extension_page_imageservice',
 			array( $this, 'settings_page' )
@@ -498,7 +533,7 @@ class Extension_ImageService_Plugin_Admin {
 	}
 
 	/**
-	 * Enqueue scripts and styles for admin pages.
+	 * Enqueue scripts and styles for admin pages (author or higher).
 	 *
 	 * Runs on the "admin_enqueue_scripts" action.
 	 *
@@ -508,22 +543,25 @@ class Extension_ImageService_Plugin_Admin {
 	 * @see Licensing_Core::get_tos_choice()
 	 */
 	public function admin_enqueue_scripts() {
+		if ( ! \user_can( \get_current_user_id(), 'upload_files' ) ) {
+			return;
+		}
+
 		// Enqueue JavaScript for the Media Library (upload) and extension settings admin pages.
 		$page_val         = Util_Request::get_string( 'page' );
-		$is_settings_page = ! empty( $page_val ) && 'w3tc_extension_page_imageservice' === $page_val;
+		$is_settings_page = ! empty( $page_val ) && 'w3tc_extension_page_imageservice' === $page_val && \user_can( \get_current_user_id(), 'manage_options' ); // Administrators only.
 		$is_media_page    = 'upload' === get_current_screen()->id;
 
 		if ( $is_settings_page ) {
 			wp_enqueue_style( 'w3tc-options' );
 			wp_enqueue_style( 'w3tc-bootstrap-css' );
 			wp_enqueue_script( 'w3tc-options' );
-		}
-
-		if ( $is_settings_page || $is_media_page ) {
 			wp_localize_script( 'w3tc-lightbox', 'w3tc_nonce', array( wp_create_nonce( 'w3tc' ) ) );
 			wp_enqueue_script( 'w3tc-lightbox' );
 			wp_enqueue_style( 'w3tc-lightbox' );
+		}
 
+		if ( $is_settings_page || $is_media_page ) {
 			wp_register_script(
 				'w3tc-imageservice',
 				esc_url( plugin_dir_url( __FILE__ ) . 'Extension_ImageService_Plugin_Admin.js' ),
@@ -574,7 +612,7 @@ class Extension_ImageService_Plugin_Admin {
 					),
 					'tos_choice'  => Licensing_Core::get_tos_choice(),
 					'track_usage' => $this->config->get_boolean( 'common.track_usage' ),
-					'ga_profile'  => ( defined( 'W3TC_DEVELOPER' ) && W3TC_DEVELOPER ) ? 'UA-2264433-7' : 'UA-2264433-8',
+					'ga_profile'  => ( defined( 'W3TC_DEVELOPER' ) && W3TC_DEVELOPER ) ? 'G-Q3CHQJWERM' : 'G-5TFS8M5TTY',
 					'settings'    => $this->config->get_array( 'imageservice' ),
 					'settingsUrl' => esc_url( Util_Ui::admin_url( 'upload.php?page=w3tc_extension_page_imageservice' ) ),
 				)
@@ -607,7 +645,7 @@ class Extension_ImageService_Plugin_Admin {
 		// Delete transient for displaying activation notice.
 		delete_transient( 'w3tc_activation_imageservice' );
 
-		$posts_columns['imageservice'] = '<span class="w3tc-convert"></span> ' . esc_html__( 'Image Service', 'w3-total-cache' );
+		$posts_columns['imageservice'] = '<span class="w3tc-convert"></span> ' . esc_html__( 'WebP Converter', 'w3-total-cache' );
 
 		return $posts_columns;
 	}
@@ -832,6 +870,9 @@ class Extension_ImageService_Plugin_Admin {
 	 *
 	 * @since 2.2.0
 	 *
+	 * @see Util_Environment::is_wpcron_working()
+	 * @see self::check_wpcron()
+	 *
 	 * @uses $_GET['w3tc_imageservice_submitted']  Number of submittions.
 	 * @uses $_GET['w3tc_imageservice_successful'] Number of successful submissions.
 	 * @uses $_GET['w3tc_imageservice_skipped']    Number of skipped submissions.
@@ -840,6 +881,8 @@ class Extension_ImageService_Plugin_Admin {
 	 */
 	public function display_notices() {
 		$submitted = Util_Request::get_integer( 'w3tc_imageservice_submitted' );
+		$is_auto   = ! empty( $this->config->get_array( 'imageservice' )['auto'] ) && 'enabled' === $this->config->get_array( 'imageservice' )['auto'];
+
 		if ( ! empty( $submitted ) ) {
 			$successful_val = Util_Request::get_integer( 'w3tc_imageservice_successful' );
 			$successful     = ! empty( $successful_val ) ? $successful_val : 0;
@@ -857,7 +900,7 @@ class Extension_ImageService_Plugin_Admin {
 			<script>history.pushState( null, '', location.href.split( '?' )[0] );</script>
 
 			<div class="updated notice notice-success is-dismissible">
-				<p>Total Cache Image Service</p>
+				<p>Total Cache WebP Converter</p>
 				<p>
 			<?php
 
@@ -902,7 +945,7 @@ class Extension_ImageService_Plugin_Admin {
 			?>
 			<script>history.pushState( null, '', location.href.split( '?' )[0] );</script>
 
-			<div class="updated notice notice-success is-dismissible"><p>Total Cache Image Service</p>
+			<div class="updated notice notice-success is-dismissible"><p>Total Cache WebP Converter</p>
 				<p><?php esc_html_e( 'All selected optimizations have been reverted.', 'w3-total-cache' ); ?></p>
 			</div>
 			<?php
@@ -914,7 +957,7 @@ class Extension_ImageService_Plugin_Admin {
 			// If not in list mode, then print a notice to switch to it.
 			if ( 'list' !== $mode ) {
 				?>
-				<div class="notice notice-warning is-dismissible"><p>Total Cache Image Service -
+				<div class="notice notice-warning is-dismissible"><p>Total Cache WebP Converter -
 				<?php
 						printf(
 							// translators: 1: HTML anchor open tag, 2: HTML anchor close tag.
@@ -926,7 +969,11 @@ class Extension_ImageService_Plugin_Admin {
 					</p>
 				</div>
 				<?php
+			} else {
+				$this->check_wpcron();
 			}
+		} elseif ( $is_auto && 'media' === get_current_screen()->id ) {
+			$this->check_wpcron();
 		}
 	}
 
@@ -1377,6 +1424,41 @@ class Extension_ImageService_Plugin_Admin {
 	public function ajax_get_usage() {
 		check_ajax_referer( 'w3tc_imageservice_submit' );
 
-		wp_send_json_success( Extension_ImageService_Plugin::get_api()->get_usage() );
+		wp_send_json_success( Extension_ImageService_Plugin::get_api()->get_usage( true ) );
+	}
+
+	/**
+	 * Check if WP Cron is working as expected and print an error notice if not.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @see Util_Environment::is_wpcron_working()
+	 *
+	 * @return bool
+	 */
+	public function check_wpcron(): bool {
+		if ( ! self::$wpcron_notice_printed && ! Util_Environment::is_wpcron_working() ) {
+			?>
+			<div class="notice notice-error is-dismissible">
+				<p>
+					<?php
+					printf(
+						// translators: 1: HTML anchor open tag, 2: HTML anchor close tag.
+						esc_html__( 'WP Cron is not working as expected, which is required for %1$s WebP conversions.  %2$sLearn more%3$s.', 'w3-total-cache' ),
+						'W3 Total Cache',
+						'<a target="_blank" href="' . esc_url( 'https://www.boldgrid.com/support/enable-wp-cron/?utm_source=w3tc&utm_medium=wp_cron&utm_campaign=imageservice' ) . '">',
+						'</a>'
+					);
+					?>
+				</p>
+			</div>
+			<?php
+
+			self::$wpcron_notice_printed = true;
+
+			return false;
+		} else {
+			return true;
+		}
 	}
 }
