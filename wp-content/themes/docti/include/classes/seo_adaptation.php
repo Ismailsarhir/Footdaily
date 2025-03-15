@@ -16,7 +16,8 @@ class Seo_adaptation extends Core_seo_adaptation
     {
         $this->site_name = "Docti";
         $this->domain_name = "docti.online";
-        
+        $this->author = "Amine";
+
         $this->default_description = "تقدم لك أحدث النصائح والمعلومات في مجالات الصحة والجمال والعناية بالجسم. اكتشف نصائح طبية، طرق العناية الذاتية، وأحدث الاتجاهات لتحسين حياتك الصحية والجمالية في مكان واحد Docti منصة";
         $this->classification = array(
             'arabic' => array(

@@ -17,6 +17,7 @@ class Seo_adaptation extends Core_seo_adaptation
         $this->site_name = "tawdifenet";
         $this->domain_name = "tawdife.net";
         $this->default_description = "توفر منصة توظيف نت أفضل الفرص في المغرب للباحثين عن عمل وللطلبة الراغبين في الالتحاق بالمدارس والمعاهد. اكتشف وظائف جديدة، وفرص تعليمية، وكل ما تحتاجه لتحقيق أهدافك المهنية والتعليمية في مكان واحد";
+        $this->author = "Sanaa";
         $this->classification = array(
             'arabic' => array(
                 "قطاع حكومي", 

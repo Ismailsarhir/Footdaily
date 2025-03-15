@@ -58,8 +58,9 @@ add_filter('template_nav_menu', 'change_template_nav_menu');
 add_filter('excerpt_length', 'custom_excerpt_length', 999);
 add_filter('the_excerpt', 'edit_the_post_excerpt', 999);
 add_filter('post_thumbnail_html', 'custom_get_post_thumbnail', 10, 5);
-add_filter('show_widget_wraper', 'remove_widget_text_wrapper', 3, 10);
+add_filter('show_widget_wraper', 'remove_widget_text_wrapper', 10,3);
 add_filter('template_include', 'redirect_page_to_single_template');
+add_filter('filter_share_text', 'filter_share_text_socail_media',10,4);
 
 add_config_auto_thumbnail_to_post("post");
 add_config_auto_thumbnail_to_post("news");
@@ -529,4 +530,9 @@ function generate_dynamic_thumbnail($post_id, $post) {
     // Instantiate and generate the thumbnail
     $thumbnail_generator = new Dynamic_thumbnail_generator($post, $params);
     $thumbnail_generator->generate();
+}
+
+function filter_share_text_socail_media($text,$post_excerpt,$text_shorturl,$permalink){
+  $text = $post_excerpt . "\n التفاصيل في اول تعليق \n" . $text_shorturl . " : " . $permalink . "\n";
+  return $text;
 }

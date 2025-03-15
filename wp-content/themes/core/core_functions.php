@@ -82,6 +82,9 @@ if (!empty($web_config["use_BO_shareText_and_imagedDownload"])) {
 
 function populate_columns_share_text($column, $post_id)
 {
+  if(get_post_status($post_id) != "publish"){
+    return;
+  }
   if ($column === "share_text") {
     $btn_share_text = "<input type='button' class='button' onclick='click_btn_share_text($post_id)' value='Share text'>";
     echo $btn_share_text;

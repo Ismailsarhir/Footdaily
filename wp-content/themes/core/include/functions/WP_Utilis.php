@@ -197,6 +197,7 @@ function get_data_share_post($post_id,$force_no_shorturl = false)
     }
 
     $text = $post_excerpt . "\n" . $text_shorturl . " : " . $permalink . "\n";
+    $text = apply_filters("filter_share_text",$text,$post_excerpt,$text_shorturl,$permalink);
     return  array("status" => 200, 'message' => $text, "shorturl" => $permalink , "is_shorturl" => $is_shorturl);
 }
 
