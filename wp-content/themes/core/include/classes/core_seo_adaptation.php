@@ -16,31 +16,31 @@ class Core_seo_adaptation
         $this->home_url = home_url("/");
         $this->license_url = get_privacy_policy_url();
         
-        // title / desc
+        ### title / desc
         add_filter('wp_title_rss', array($this, 'adapter_content_meta_title'));
         add_filter('wp_head', array($this, 'add_og_image_alt_tag'));
         add_filter('wpseo_metadesc', array($this, 'adapter_content_meta_description'));
         add_filter('wpseo_og_description', array($this, 'adapter_content_meta_description'));
         add_filter('wpseo_opengraph_desc', array($this, 'adapter_content_meta_description'));
 
-        // meta robots
+        ### meta robots
         add_filter('wpseo_robots', array($this, 'custom_meta_robots_for_all_pages'));
 
-        // next and previous
+        ### next and previous
         add_filter("wpseo_disable_adjacent_rel_links", "__return_false");
         add_filter('wpseo_next_rel_link', '__return_false');
         add_filter('wpseo_prev_rel_link', '__return_false');
         add_filter('wp_head', array($this, 'link_next_prev_for_all_pages'));
 
-        // add rol nofollow all links for articles
+        ### add rol nofollow all links for articles
         add_filter('the_content', array($this, 'add_rol_nofollow_all_link_in_content'));
 
 
-        // canonical
+        ### canonical
         add_filter('wpseo_canonical',  array($this, 'custom_rewrite_page_canonical_url'), 11);
         add_filter('wpseo_opengraph_url',  array($this, 'custom_rewrite_page_canonical_url'));
 
-        // images
+        ### images
         add_filter('wpseo_opengraph_image',  array($this, 'custom_wpseo_image_url'), 11);
         add_filter('wpseo_twitter_image',  array($this, 'custom_yoast_twitter_image'));
 
@@ -48,23 +48,24 @@ class Core_seo_adaptation
         add_filter('wpseo_opengraph_type', array($this, 'custom_wpseo_opengraph_type'));
         add_filter('wpseo_twitter_metatags', array($this, 'custom_wpseo_twitter_metatags'));
 
-        // reindex
-        add_action('save_post', [$this, 'reindex_og_and_canonical_on_publish'], 10, 3);
-
-        // preload
+        ### preload
         add_action('wp_head', [$this, 'add_preload_thumbnail_single']);
 
-        // sitemap plugin ""
+        ### sitemap plugin 
         add_filter('xmlsf_news_post_types',[$this,'custom_news_sitemap_post_types']);
         if(!empty($web_config["content_is_arabic"])){
             add_filter('xmlsf_news_language', [$this, 'change_news_sitemap_language_to_AR']);
         }
 
-        // more metas
+        ### more metas
         add_action('wp_head', [$this, 'add_more_metas']);
 
-
+        ### performance
+        // save meats seo 
         add_action('wp_after_insert_post',  [$this,'save_keywords_in_meta',10,2]);
+        // reindex
+        add_action('save_post', [$this, 'reindex_og_and_canonical_on_publish'], 10, 3);
+
 
 
 
