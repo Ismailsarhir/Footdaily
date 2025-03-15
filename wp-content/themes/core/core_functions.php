@@ -43,8 +43,9 @@ $web_config = $web_config ?? [];
 
 
 # support themes
-global $post_types_supported;
+global $post_types_supported,$taxonomy_supported;
 $post_types_supported = ["post", "jobs", "news"];
+$taxonomy_supported = ["category","post_tag"];
 add_theme_support('post-thumbnails');
 register_nav_menu('primary-header-menu', __('Header Menu'));
 register_nav_menu('primary-footer-menu', __('Footer Menu'));
