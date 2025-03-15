@@ -102,7 +102,7 @@ class Core_seo_adaptation
         echo "<link href='{$this->license_url}' rel='license'/>";
         echo '<meta http-equiv="x-dns-prefetch-control" content="off" />';
         echo '<meta http-equiv="Cache-Control" content="max-age=31536000, must-revalidate" />';
-        echo '<meta http-equiv="refresh" content="120" />';
+        echo '<meta http-equiv="refresh" content="300" />';
         echo '<meta name="loading" content="lazy" />';
         echo "<meta name='copyright' content='© 2025 {$this->domain_name}' />";
         echo '<meta name="rating" content="safe for kids" />';
@@ -178,7 +178,7 @@ class Core_seo_adaptation
     }
     
     function add_og_image_alt_tag(){
-        $image_alt = $this->adapter_content_meta_title("");
+        $image_alt = $this->adapter_content_meta_title();
         echo '<meta property="og:image:alt" content="' . esc_attr($image_alt) . '" />' . "\n";
 
     }
@@ -334,7 +334,7 @@ class Core_seo_adaptation
     }
 
 
-    function adapter_content_meta_title($title)
+    function adapter_content_meta_title($title = "")
     {
         $title = get_bloginfo('name');
         if(empty($title)){
