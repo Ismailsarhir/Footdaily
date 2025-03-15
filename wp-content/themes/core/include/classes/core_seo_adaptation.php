@@ -6,6 +6,8 @@ class Core_seo_adaptation
     protected $site_name = "";
     protected $domain_name = "";
     protected $classification = [];
+    protected $author = "";
+    
     public $home_url = "";
     public $p404_url = "";
     public $license_url = "";
@@ -113,6 +115,9 @@ class Core_seo_adaptation
         echo '<meta name="mobile-web-app-capable" content="yes" />';
         echo '<meta name="apple-mobile-web-app-capable" content="yes" />';
         echo "<meta name='publisher' content='{$this->domain_name}' />";
+        if(!empty($this->author)){
+            echo "<meta name='author' content='{$this->author}' />";
+        }
         // echo "<meta http-equiv='refresh' content='0; url={$this->p404_url}'>"; #TODO
         if(!empty($this->classification)){
             foreach($this->classification as $classification){
@@ -138,8 +143,6 @@ class Core_seo_adaptation
             $current_category = $this->get_current_category();
             if(!empty($current_category)){
                 echo "<meta content='{$current_category->name}' name='twitter:title'/>";
-                echo '<meta name="author" content="Sanaa" />';
-
             }
         }
     }
