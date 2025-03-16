@@ -233,37 +233,70 @@ function get_breadcrumb($hp_text = "الرئيسية")
   <a href="' . home_url() . '" itemprop="item"><span itemprop="name">'.$hp_text.'</span></a>
   <meta itemprop="position" content="CNT_COUNT" /></li>';
 
-  $current_post_id = get_the_ID();
-  $current_post_permalink = get_permalink($current_post_id);
-  $page_url = rawurldecode($current_post_permalink);
-  $link_current_page = str_replace(get_site_url() . '/', '', $page_url);
-  $link_current_page = explode('/', $link_current_page);
+  $primary_category_id = false;
+  if(is_single()){
+        global $post;
+        $post_id = $post->ID;
+        // Get the post categories
+        $primary_category_id = get_post_meta($post_id, '_yoast_wpseo_primary_category', true);
 
+        // If no primary category is set, fall back to the first category
+        if (!$primary_category_id) {
+            $categories = get_the_category($post_id);
+            if (!empty($categories)) {
+                $primary_category_id = $categories[0]->term_id;
+            }
+        }
+    }elseif(is_category()){
+        $primary_category_id = get_the_ID();
 
-  if(!empty($link_current_page)){
-    if(!empty($web_config["content_is_arabic"])){
-        $link_current_page = array_reverse($link_current_page);
     }
-    for ($i = 0; $i < count($link_current_page) - 1; $i++) {
-        $link_part = $link_current_page[$i];
-        if(empty($link_part)){
-            continue;
-        }
-        $cat_object = get_category_by_slug($link_part);
-        if (is_object($cat_object)) {
-          $cat_id = $cat_object->term_id;
-          $breadcrumb[] = '<li class="' . (($cat_object->parent == 0) ? "parent" : "") . '" itemprop="itemListElement" itemscope itemtype="http://schema.org/ListItem">
-          <a href="' . get_category_link($cat_id) . '" itemprop="item"><span itemprop="name">' . get_cat_name($cat_id) . '</span></a>
-          <meta itemprop="position" content="CNT_COUNT" /></li>';
-        }
-      }
-    
-  }
 
-  if(is_category() && count($breadcrumb) == 1){
-    $current_category = get_queried_object();
-    $breadcrumb[] = "<li><span>" .$current_category->name. "</span></li>";
-  }
-  
+    if(!empty($primary_category_id)){
+        global $wp_query;
+        $cat_object = is_category() ? $wp_query->queried_object : get_category($primary_category_id);
+        if(!empty($cat_object)){
+            if($cat_object->parent != 0){
+                $breadcrumb[] = '<li class="parent"  itemprop="itemListElement" itemscope itemtype="http://schema.org/ListItem">
+                <a href="' . get_category_link($cat_object->parent) . '" itemprop="item"><span itemprop="name">' . get_cat_name($cat_object->parent) . '</span></a>
+                <meta itemprop="position" content="CNT_COUNT" /></li>';
+            }
+            $breadcrumb[] = '<li class="' . (($cat_object->parent == 0) ? "parent" : "") . '" itemprop="itemListElement" itemscope itemtype="http://schema.org/ListItem">
+            <a href="' . get_category_link($cat_object) . '" itemprop="item"><span itemprop="name">' . $cat_object->name . '</span></a>
+            <meta itemprop="position" content="CNT_COUNT" /></li>';
+        }
+    }else{
+        $current_post_id = get_the_ID();
+        $current_post_permalink = get_permalink($current_post_id);
+        $page_url = rawurldecode($current_post_permalink);
+        $link_current_page = str_replace(get_site_url() . '/', '', $page_url);
+        $link_current_page = explode('/', $link_current_page);
+      
+        if(!empty($link_current_page)){
+          if(!empty($web_config["content_is_arabic"])){
+              $link_current_page = array_reverse($link_current_page);
+          }
+          for ($i = 0; $i < count($link_current_page) - 1; $i++) {
+              $link_part = $link_current_page[$i];
+              if(empty($link_part)){
+                  continue;
+              }
+              $cat_object = get_category_by_slug($link_part);
+              if (is_object($cat_object)) {
+                if($cat_object->parent != 0){
+                    $breadcrumb[] = '<li class="parent"  itemprop="itemListElement" itemscope itemtype="http://schema.org/ListItem">
+                    <a href="' . get_category_link($cat_object->parent) . '" itemprop="item"><span itemprop="name">' . get_cat_name($cat_object->parent) . '</span></a>
+                    <meta itemprop="position" content="CNT_COUNT" /></li>';
+                }
+                $cat_id = $cat_object->term_id;
+                $breadcrumb[] = '<li class="' . (($cat_object->parent == 0) ? "parent" : "") . '" itemprop="itemListElement" itemscope itemtype="http://schema.org/ListItem">
+                <a href="' . get_category_link($cat_id) . '" itemprop="item"><span itemprop="name">' . $cat_object->name . '</span></a>
+                <meta itemprop="position" content="CNT_COUNT" /></li>';
+              }
+            }
+        }
+    }
+        
+
   echo '<div id="breadcrumbs" class="breadcrumbs" ><ul class="breadcrumbs-list list-inline" >' . implode('<span class="separator">></span>', $breadcrumb) . '</ul></div>';
 }
