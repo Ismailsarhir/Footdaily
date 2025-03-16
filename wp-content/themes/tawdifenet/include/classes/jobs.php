@@ -3,6 +3,7 @@
 class Jobs
 {
 	private static $instance;
+    public $job_post_data = [];
     public $job_custom_fields = array(
         "job_type" => array(
             'label' => 'نوع الوظيفة',
@@ -249,19 +250,22 @@ class Jobs
     }
 
     function get_job_post_data($post_id) {
+        if(!empty($this->job_post_data)){
+            return $this->job_post_data;
+        }
         $job_type = get_post_meta($post_id, "job_type", true);
-        $job_data = array(
+        $this->job_post_data = array(
             "job_type" => $job_type,
         );
         $labels = $this->get_front_labels($job_type);
     
         foreach ($this->job_custom_fields as $field) {
             if (!empty($field['key']) && isset($labels[$field['key']])) {
-                $job_data[$field['key']] = get_post_meta($post_id, $field['key'], true);
+                $this->job_post_data[$field['key']] = get_post_meta($post_id, $field['key'], true);
             }
         }
     
-        return $job_data;
+        return $this->job_post_data;
     }
 
     function show_info_job($metas){
@@ -315,6 +319,31 @@ class Jobs
         }
         $html .= "</ul>";
         return $html;
+    }
+
+    function get_estimated_salary($key){
+        $salaryMap = [
+            'MT3' => 6000,  // مساعد تقني من الدرجة الثالثة
+            'MT2' => 7000,  // مساعد تقني من الدرجة الثانية
+            'T4' => 8000,    // تقني من الدرجة الرابعة
+            'T3' => 9000,    // تقني من الدرجة الثالثة
+            'T2' => 10000,   // تقني من الدرجة الثانية
+            'T1' => 11000,   // تقني من الدرجة الأولى
+            'M3' => 12000,   // متصرف من الدرجة الثالثة
+            'M2' => 13000,   // متصرف من الدرجة الثانية
+            'M1' => 14000,   // متصرف من الدرجة الأولى
+            'IE1' => 15000,  // مهندس دولة من الدرجة الأولى
+            'IA' => 16000,   // مهندس معماري
+            'D1' => 17000,   // طبيب من الدرجة الأولى
+            'D2' => 16000,   // طبيب من الدرجة الثانية
+            'P2' => 9000,    // أستاذ التعليم الابتدائي من الدرجة الثانية
+            'S1' => 10000,   // أستاذ التعليم الثانوي التأهيلي من الدرجة الأولى
+            'A3' => 6000,    // مساعد إداري من الدرجة الثالثة
+            'A2' => 7000,    // مساعد إداري من الدرجة الثانية
+            'N1' => 8000,    // ممرض من الدرجة الأولى
+            'TS1' => 8500,   // تقني صحة من الدرجة الأولى
+        ];
+        return !empty($salaryMap[$key]) ? $salaryMap[$key] : false;
     }
 
 }
