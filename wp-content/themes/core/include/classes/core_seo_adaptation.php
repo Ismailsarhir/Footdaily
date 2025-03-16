@@ -65,16 +65,33 @@ class Core_seo_adaptation
         ### performance
         // save meats seo 
         add_action('wp_after_insert_post',  [$this,'save_keywords_in_meta',10,2]);
+        add_action('wp_after_insert_post',  [$this,'purge_ldjson_after_save_job',10,2]);
+        
         // reindex
         add_action('save_post', [$this, 'reindex_og_and_canonical_on_publish'], 10, 3);
 
-
-
+        ### LD+JSON
+        add_filter('wpseo_json_ld_output', [$this,'remove_web_page_ldJson_for_jobs'], 10, 1);
+        add_action('wp_head',  [$this,'add_custom_job_json_ld']);
 
     }
 
+    function purge_ldjson_after_save_job($post_id,$post){
+        if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE || $post->post_status != "publish" || $post->post_type != "jobs") 
+            return;
+        update_post_meta($post->ID,"ld_json_job","");
+
+    }
+
+    function remove_web_page_ldJson_for_jobs($return){
+        if(is_singular("jobs")){
+            $return = [];
+        }
+        return $return;
+    }
+
     function save_keywords_in_meta($post_id,$post) {
-        if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) return;
+        if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE || $post->post_status != "publish") return;
 
         global $post_types_supported;
         if (!in_array($post->post_type,$post_types_supported)) {
@@ -132,9 +149,11 @@ class Core_seo_adaptation
 
         if(is_single()){
             global $post;
-            $keywords = $this->get_keywords_post($post);
-            if(!empty($keywords)){
-               echo "<meta name='keywords' content='{$keywords}' />";
+            if ($post->post_status == "publish"){
+                $keywords = $this->get_keywords_post($post);
+                if(!empty($keywords)){
+                   echo "<meta name='keywords' content='{$keywords}' />";
+                }
             }
             echo "<meta content='article' property='og:type'/>";
             echo "<meta content='{$post->post_title}' name='twitter:title'/>";
@@ -460,6 +479,114 @@ class Core_seo_adaptation
                     echo '<link rel="next"  href="' . $link . '" />';
                 }
             }
+        }
+    }
+
+    function generate_job_json_ld($post){
+        global $object_jobs;
+        $cache_data = $object_jobs->get_job_post_data($post->ID);
+        // Get post deails
+        $post_id = $post->ID;
+        $post_title = $post->post_title;
+        $post_url = get_permalink();
+        $post_date_published = get_the_date('c');
+        $site_name = get_bloginfo('name');
+        $site_url = get_bloginfo('url');
+
+        // Get meta values
+        $metas_key = ["job_type","estimated_salary","job_level","job_end_date","job_start_date"];
+        foreach($metas_key as $meta_key){
+            if(isset($cache_data[$meta_key])){
+                $$meta_key = $cache_data[$meta_key];
+            }else{
+                $$meta_key = get_post_meta($post_id, $meta_key, true);
+            }
+            if($meta_key == "job_level"){
+                $job_level_key = $$meta_key;
+                $$meta_key = !empty($object_jobs->job_custom_fields["job_level"]["options"][$$meta_key]) ? $object_jobs->job_custom_fields["job_level"]["options"][$$meta_key] : false;
+            }
+        }
+
+        // Build JSON-LD schema
+        $json_ld = array(
+            "@context" => "https://schema.org",
+            "@type" => "JobPosting",
+            "title" => $post_title,
+            "url" => $post_url,
+            "datePosted" => $post_date_published,
+            "description" => $post->post_excerpt,
+            "hiringOrganization" => array(
+                "@type" => "Organization",
+                "name" => $site_name,
+                "sameAs" => $site_url,
+            ),
+            "jobLocation" => array(
+                "@type" => "Place",
+                "address" => array(
+                    "@type" => "PostalAddress",
+                    "addressCountry" => "Morocco" // Set country to Morocco
+                )
+            ),
+            "mainEntityOfPage" => array(
+                "@type" => "WebPage",
+                "@id" => $post_url // Add mainEntityOfPage
+            )
+        );
+
+        // Add meta fields only if they are not empty
+        if (!empty($job_type)) {
+            $json_ld["employmentType"] = $job_type;
+        }
+
+        if (!empty($job_level)) {
+            $json_ld["relevantOccupation"] = array(
+                "@type" => "Occupation",
+                "name" => $job_level,
+                "occupationLocation" => array( // Add occupationLocation
+                    "@type" => "City",
+                    "name" => "Morocco" // Set location to Morocco
+                )
+            );
+        }
+
+        if(!empty($job_level_key) || !empty($estimated_salary)){
+            $estimated_salary = !empty($estimated_salary) ? $estimated_salary : $object_jobs->get_estimated_salary($job_level_key);
+            if(!empty($estimated_salary)){
+                $json_ld["estimatedSalary"] = array( // Add estimatedSalary directly under JobPosting
+                    "@type" => "MonetaryAmount",
+                    "currency" => "MAD", // Moroccan Dirham
+                    "value" => array(
+                        "@type" => "QuantitativeValue",
+                        "value" => $estimated_salary, // Use estimatedSalary meta
+                        "unitText" => "MONTH" // Adjust unit (YEAR, MONTH, HOUR, etc.)
+                    )
+                );
+            }
+        }
+
+        if (!empty($job_end_date)) {
+            $json_ld["validThrough"] = $job_end_date;
+        }
+        if (!empty($job_start_date)) {
+            $json_ld["jobStartDate"] = $job_start_date;
+        }
+
+        // Output the JSON-LD
+        return '<script type="application/ld+json">' . json_encode($json_ld, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) . '</script>';
+    }
+
+    function add_custom_job_json_ld() {
+        if (is_singular('jobs')) {
+            global $post;
+            if ($post->post_status != "publish") 
+                return;
+
+            $ld_json = get_post_meta($post->ID,"ld_json_job",true);
+            if(empty($ld_json)){
+                $ld_json = $this->generate_job_json_ld($post);
+                update_post_meta($post->ID,"ld_json_job",$ld_json);
+            }
+            echo $ld_json;
         }
     }
 }

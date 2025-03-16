@@ -4,7 +4,7 @@ define('PATH_TEMPLATE_CORE' , get_theme_root() . '/core');
 define('PATH_URI_TEMPLATE_CORE', get_theme_root_uri() . '/core');
 
 
-global $tawdifnet_widgets,$categories_custom_fields,$seo_adaptation;
+global $tawdifnet_widgets,$categories_custom_fields,$seo_adaptation,$object_jobs,$object_news;
 
 require_once PATH_TEMPLATE_CORE . '/core_functions.php';
 require_once PATH_TEMPLATE_CORE . '/include/classes/feed_posts_importer.php';
@@ -32,8 +32,8 @@ $tawdifnet_widgets = Tawdifnet_widgets::get_instance();
 $categories_custom_fields = Categories_custom_fields::get_instance();
 $seo_adaptation = Seo_adaptation::get_instance();
 $google_tag_manager = Google_tag_manager::get_instance();
-$jobs = Jobs::get_instance();
-$news = News::get_instance();
+$object_jobs = Jobs::get_instance();
+$object_news = News::get_instance();
 $feed_and_IA_posts = Feed_and_IA_posts::get_instance();
 $facebook_post_sharer = Facebook_post_sharer::get_instance();
 
