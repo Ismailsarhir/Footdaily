@@ -74,6 +74,31 @@ class Core_seo_adaptation
         add_filter('wpseo_json_ld_output', [$this,'remove_web_page_ldJson_for_jobs'], 10, 1);
         add_action('wp_head',  [$this,'add_custom_job_json_ld']);
 
+        ### correct arabic permalinks   
+        if(!empty($web_config["content_is_arabic"])){
+            add_action( 'admin_init', [$this,'increase_post_name_column_length']);
+
+        }     
+
+    }
+
+    function increase_post_name_column_length() {
+        
+        if(get_option("correct_post_name_column_length")){
+            return;
+        }
+        global $wpdb;
+    
+        // Check if the column already exists with the required length
+        $column_length = $wpdb->get_row( "SHOW COLUMNS FROM {$wpdb->posts} LIKE 'post_name'" );
+        
+        if ( isset( $column_length->Type ) && strpos( $column_length->Type, 'varchar(500)' ) === false ) {
+            // Alter the table to modify the column length
+            $wpdb->query(
+                "ALTER TABLE {$wpdb->posts} MODIFY post_name VARCHAR(500);"
+            );
+        }
+        update_option("correct_post_name_column_length",1);
     }
 
     function purge_ldjson_after_save_job($post_id,$post){
