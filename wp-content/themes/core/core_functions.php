@@ -44,7 +44,7 @@ $web_config = $web_config ?? [];
 
 # support themes
 global $post_types_supported,$taxonomy_supported;
-$post_types_supported = ["post", "jobs", "news"];
+$post_types_supported = ["post", "jobs", "news","tutorial"];
 $taxonomy_supported = ["category","post_tag"];
 add_theme_support('post-thumbnails');
 register_nav_menu('primary-header-menu', __('Header Menu'));
@@ -222,26 +222,37 @@ function purge_pages_after_save_post( $post_id, $post ) {
       # TODO
       purge_url($home_url . 'sitemap-news.xml');
       //purge_url($home_url . 'sitemap.xml');
+            
+ 
+      $sitemap_url = $home_url . $post->post_type.'-sitemap.xml';
+      purge_url($sitemap_url);
       
-      $count_posts = wp_count_posts();
-      $published_posts = $count_posts->publish;
-      $total_pages = ceil($published_posts / 1000);
-      
-      foreach($post_types_supported as $post_type_supported){
-        $sitemap_url = $home_url . $post_type_supported.'-sitemap.xml';
-        purge_url($sitemap_url);
-      }
 
+      // cats
       $categories = get_the_category();
       foreach($categories as $category){
         $link = get_category_link($category) ;
         purge_url($link);
         if($category->category_parent){
-          $link = get_category_link($category->category_parent);
+          $link = get_category_link($category->parent);
           purge_url($link);
           # TODO
         }
       }
+
+      // 
+      $tutorial_categories = get_the_terms($post,"tutorial_category");
+      foreach($tutorial_categories as $term){
+        $link = get_term_link($term,"tutorial_category") ;
+        purge_url($link);
+        if($term->category_parent){
+          $link = get_term_link($term->parent);
+          purge_url($link);
+          # TODO
+        }
+      }
+
+
     }
   }
 }
