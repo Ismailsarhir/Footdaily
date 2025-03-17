@@ -290,9 +290,13 @@ function get_breadcrumb($hp_text = "الرئيسية")
 
     if(!empty($cat_object)){
         if($cat_object->parent != 0){
-            $breadcrumb[] = '<li class="parent"  itemprop="itemListElement" itemscope itemtype="http://schema.org/ListItem">
-            <a href="' . get_category_link($cat_object->parent) . '" itemprop="item"><span itemprop="name">' . get_cat_name($cat_object->parent) . '</span></a>
-            <meta itemprop="position" content="CNT_COUNT" /></li>';
+            $parent_parent = get_term($cat_object->parent,$cat_object->taxonomy);
+            if(!empty($parent_parent)){
+                $breadcrumb[] = '<li class="parent"  itemprop="itemListElement" itemscope itemtype="http://schema.org/ListItem">
+                <a href="' . get_term_link($cat_object->parent,$cat_object->taxonomy) . '" itemprop="item"><span itemprop="name">' . $parent_parent->name . '</span></a>
+                <meta itemprop="position" content="CNT_COUNT" /></li>';
+            }
+
         }
         $breadcrumb[] = '<li class="' . (($cat_object->parent == 0) ? "parent" : "") . '" itemprop="itemListElement" itemscope itemtype="http://schema.org/ListItem">
         <a href="' . get_category_link($cat_object) . '" itemprop="item"><span itemprop="name">' . $cat_object->name . '</span></a>
