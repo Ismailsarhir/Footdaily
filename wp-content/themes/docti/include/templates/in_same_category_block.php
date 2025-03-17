@@ -1,6 +1,7 @@
 <?php
+global $post;
 $post_id = get_the_ID();
-$data = get_related_posts_by_post_id($post_id);
+$data = get_related_posts_by_post_id($post);
 extract($data);
 
 ?>

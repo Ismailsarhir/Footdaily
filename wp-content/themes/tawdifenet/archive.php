@@ -3,14 +3,16 @@
 global  $wp_query, $posts_exclude;
 get_header();
 $posts = $wp_query->posts;
-
-if (is_category()) {
+$current_cat = false;
+$childs_terms = [];
+if (is_tax() || is_category()) {
     $current_cat = $wp_query->queried_object;
     $args = array(
-        'parent' => $current_cat->term_id
+        'parent' => $current_cat->term_id,
+        'taxonomy'   => $current_cat->taxonomy
     );
     $args["number"] = core_wp_is_mobile() ? 2 : 4;
-    $childs_categories = get_categories($args);
+    $childs_terms = get_terms($args);
 }
 
 ?>
@@ -25,14 +27,14 @@ if (is_category()) {
                 <span class="h-line"></span>
             </div>
         <?php } ?>
-        <?php if (!empty($childs_categories)) : ?>
+        <?php if (!empty($childs_terms)) : ?>
             <div class="col-lg-12 category-childs">
                 <ul class="childs-list list-inline">
                     <?php
                     $output = "";
-                    foreach ($childs_categories as $childs) {
+                    foreach ($childs_terms as $child) {
                         $output .= '
-                                    <li class="child-list-item"><a href="' . get_category_link($childs->term_id) . '" >' . $childs->cat_name . '</a></li>
+                                    <li class="child-list-item"><a href="' . get_term_link($child->term_id,$child->taxonomy) . '" >' . $child->name . '</a></li>
                                 ';
                     }
                     echo $output;

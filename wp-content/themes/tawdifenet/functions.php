@@ -4,7 +4,7 @@ define('PATH_TEMPLATE_CORE' , get_theme_root() . '/core');
 define('PATH_URI_TEMPLATE_CORE', get_theme_root_uri() . '/core');
 
 
-global $tawdifnet_widgets,$categories_custom_fields,$seo_adaptation,$object_jobs,$object_news;
+global $tawdifnet_widgets,$categories_custom_fields,$seo_adaptation,$object_jobs,$object_news,$object_schole,$object_tutorial;
 
 require_once PATH_TEMPLATE_CORE . '/core_functions.php';
 require_once PATH_TEMPLATE_CORE . '/include/classes/feed_posts_importer.php';
@@ -23,6 +23,10 @@ require_once('include/classes/jobs.php');
 
 require_once('include/classes/news.php');
 
+// require_once('include/classes/schole.php');
+
+require_once('include/classes/tutorial.php');
+
 require_once('include/classes/Feed_and_IA_posts_adaptation.php');
 
 require_once('include/classes/facebook_post_sharer.php');
@@ -36,7 +40,8 @@ $object_jobs = Jobs::get_instance();
 $object_news = News::get_instance();
 $feed_and_IA_posts = Feed_and_IA_posts::get_instance();
 $facebook_post_sharer = Facebook_post_sharer::get_instance();
-
+// $object_schole = Schole::get_instance();
+$object_tutorial = Tutorial::get_instance();
 
 
 add_action('wp_enqueue_scripts', 'enqueue_theme_styles');
@@ -62,6 +67,7 @@ add_filter('show_widget_wraper', 'remove_widget_text_wrapper', 10,3);
 add_filter('template_include', 'redirect_page_to_single_template');
 add_filter('filter_share_text', 'filter_share_text_socail_media',10,4);
 
+add_config_auto_thumbnail_to_post("tutorial");
 add_config_auto_thumbnail_to_post("post");
 add_config_auto_thumbnail_to_post("news");
 

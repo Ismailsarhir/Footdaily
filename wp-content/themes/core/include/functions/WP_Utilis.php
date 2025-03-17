@@ -117,34 +117,60 @@ function seo_link($tag_a, $force_blank = false)
     return $tag_a;
 }
 
-function get_related_posts_by_post_id($post_id)
+function get_related_posts_by_post_id($post)
 {
     $bloc_title = "مقالات مشابهة";
-    $post_categories = wp_get_post_categories($post_id, ["fields" => "all"]);
-    $post_categories_ids = [];
-    $post_parent_categories_ids = [];
+    $post_terms = $post->post_type == "tutorial" ? wp_get_post_terms($post->ID, "tutorial_category",["fields" => "all"]) : wp_get_post_categories($post->ID, ["fields" => "all"]);
+    $post_terms_ids = [];
+    $post_parent_terms_ids = [];
 
-    if (!empty($post_categories)) {
-        foreach ($post_categories as $category) {
-            $post_categories_ids[] = $category->term_id;
-            if (!empty($category->parent)) {
-                $post_parent_categories_ids[] = $category->parent;
+    // term ids
+    if (!empty($post_terms)) {
+        foreach ($post_terms as $post_term) {
+            $post_terms_ids[] = $post_term->term_id;
+            if (!empty($post_term->parent)) {
+                $post_parent_terms_ids[] = $post_term->parent;
             }
         }
     }
 
     $args = [
-        'post_type' => ['post', 'jobs'],
         'post_status'    => ['publish'],
         'posts_per_page' => core_wp_is_mobile() ? 4 : 6,
-        'category'       => $post_categories_ids,
-        'post__not_in'   => [$post_id],
+        'post__not_in'   => [$post->ID],
     ];
+
+    // post type
+    if($post->post_type == "jobs" || $post->post_type == "post"){
+        $args["post_type"] = ["jobs" ,"post"];
+    }else{
+        $args["post_type"] = [$post->post_type];
+    }
+
+    // taxonomy
+    if($post->post_type == "tutorial"){
+        $args["tax_query"] = array(
+            array(
+                'taxonomy' => 'tutorial_category',
+                'field'    => 'id',
+                'terms'    => $post_terms_ids,
+                'operator' => 'IN',
+            )
+        );
+
+    }else{
+        $args["category"] = $post_terms_ids;
+    }
+
 
     $posts = get_posts($args);
 
-    if (empty($posts) && !empty($post_parent_categories_ids)) {
-        $args['category'] = $post_parent_categories_ids;
+    if (empty($posts) && !empty($post_parent_terms_ids)) {
+        if($post->post_type == "tutorial"){
+            $args['tax_query'][0]["terms"] = $post_parent_terms_ids;
+        }else{
+            $args['category'] = $post_parent_terms_ids;
+        }
         $posts = get_posts($args);
     }
 
@@ -233,68 +259,44 @@ function get_breadcrumb($hp_text = "الرئيسية")
   <a href="' . home_url() . '" itemprop="item"><span itemprop="name">'.$hp_text.'</span></a>
   <meta itemprop="position" content="CNT_COUNT" /></li>';
 
-  $primary_category_id = false;
-  if(is_single()){
+  $cat_object = false;
+  if(is_single() || is_page()){
         global $post;
         $post_id = $post->ID;
         // Get the post categories
-        $primary_category_id = get_post_meta($post_id, '_yoast_wpseo_primary_category', true);
-
-        // If no primary category is set, fall back to the first category
-        if (!$primary_category_id) {
-            $categories = get_the_category($post_id);
-            if (!empty($categories)) {
-                $primary_category_id = $categories[0]->term_id;
+        if($post->post_type == "tutorial"){
+            $tutorial_categories = get_the_terms($post,"tutorial_category");
+            if (!empty($tutorial_categories)) {
+                $cat_object = $tutorial_categories[0];
+            }
+        }else{
+            $primary_category_id = get_post_meta($post_id, '_yoast_wpseo_primary_category', true);
+            $cat_object = !empty($primary_category_id) ? get_category($primary_category_id) : false;
+            
+            // If no primary category is set, fall back to the first category
+            if (!$cat_object) {
+                $categories = get_the_category($post_id);
+                if (!empty($categories)) {
+                    $cat_object = $categories[0];
+                }
             }
         }
-    }elseif(is_category()){
-        $primary_category_id = get_the_ID();
+
+    }elseif(is_tax() || is_category()){
+        global $wp_query;
+        $cat_object = $wp_query->queried_object;
 
     }
 
-    if(!empty($primary_category_id)){
-        global $wp_query;
-        $cat_object = is_category() ? $wp_query->queried_object : get_category($primary_category_id);
-        if(!empty($cat_object)){
-            if($cat_object->parent != 0){
-                $breadcrumb[] = '<li class="parent"  itemprop="itemListElement" itemscope itemtype="http://schema.org/ListItem">
-                <a href="' . get_category_link($cat_object->parent) . '" itemprop="item"><span itemprop="name">' . get_cat_name($cat_object->parent) . '</span></a>
-                <meta itemprop="position" content="CNT_COUNT" /></li>';
-            }
-            $breadcrumb[] = '<li class="' . (($cat_object->parent == 0) ? "parent" : "") . '" itemprop="itemListElement" itemscope itemtype="http://schema.org/ListItem">
-            <a href="' . get_category_link($cat_object) . '" itemprop="item"><span itemprop="name">' . $cat_object->name . '</span></a>
+    if(!empty($cat_object)){
+        if($cat_object->parent != 0){
+            $breadcrumb[] = '<li class="parent"  itemprop="itemListElement" itemscope itemtype="http://schema.org/ListItem">
+            <a href="' . get_category_link($cat_object->parent) . '" itemprop="item"><span itemprop="name">' . get_cat_name($cat_object->parent) . '</span></a>
             <meta itemprop="position" content="CNT_COUNT" /></li>';
         }
-    }else{
-        $current_post_id = get_the_ID();
-        $current_post_permalink = get_permalink($current_post_id);
-        $page_url = rawurldecode($current_post_permalink);
-        $link_current_page = str_replace(get_site_url() . '/', '', $page_url);
-        $link_current_page = explode('/', $link_current_page);
-      
-        if(!empty($link_current_page)){
-          if(!empty($web_config["content_is_arabic"])){
-              $link_current_page = array_reverse($link_current_page);
-          }
-          for ($i = 0; $i < count($link_current_page) - 1; $i++) {
-              $link_part = $link_current_page[$i];
-              if(empty($link_part)){
-                  continue;
-              }
-              $cat_object = get_category_by_slug($link_part);
-              if (is_object($cat_object)) {
-                if($cat_object->parent != 0){
-                    $breadcrumb[] = '<li class="parent"  itemprop="itemListElement" itemscope itemtype="http://schema.org/ListItem">
-                    <a href="' . get_category_link($cat_object->parent) . '" itemprop="item"><span itemprop="name">' . get_cat_name($cat_object->parent) . '</span></a>
-                    <meta itemprop="position" content="CNT_COUNT" /></li>';
-                }
-                $cat_id = $cat_object->term_id;
-                $breadcrumb[] = '<li class="' . (($cat_object->parent == 0) ? "parent" : "") . '" itemprop="itemListElement" itemscope itemtype="http://schema.org/ListItem">
-                <a href="' . get_category_link($cat_id) . '" itemprop="item"><span itemprop="name">' . $cat_object->name . '</span></a>
-                <meta itemprop="position" content="CNT_COUNT" /></li>';
-              }
-            }
-        }
+        $breadcrumb[] = '<li class="' . (($cat_object->parent == 0) ? "parent" : "") . '" itemprop="itemListElement" itemscope itemtype="http://schema.org/ListItem">
+        <a href="' . get_category_link($cat_object) . '" itemprop="item"><span itemprop="name">' . $cat_object->name . '</span></a>
+        <meta itemprop="position" content="CNT_COUNT" /></li>';
     }
         
 
