@@ -407,7 +407,7 @@
     "minify.redis.timeout": 0,
     "minify.redis.retry_interval": 0,
     "minify.redis.read_timeout": 0,
-    "minify.rewrite": true,
+    "minify.rewrite": false,
     "minify.options": [],
     "minify.symlinks": [],
     "minify.lifetime": 86400,
@@ -659,7 +659,7 @@
     "varnish.debug": false,
     "varnish.servers": [],
     "browsercache.configuration_overloaded": false,
-    "browsercache.enabled": true,
+    "browsercache.enabled": false,
     "browsercache.rewrite": false,
     "browsercache.no404wp": false,
     "browsercache.no404wp.exceptions": [
@@ -1070,9 +1070,9 @@
     "user-experience-defer-scripts": {
         "timeout": 5000
     },
-    "page": "w3tc_minify",
+    "page": "w3tc_general",
     "_wpnonce": "1580766e7a",
-    "_wp_http_referer": "\/wp-admin\/admin.php?page=w3tc_minify&w3tc_message=67d594916226f",
+    "_wp_http_referer": "\/wp-admin\/admin.php?page=w3tc_general",
     "w3tc_save_options": "Save Settings",
     "opcache.engine": "OPcache",
     "opcache.validate_timestamps": "1",
