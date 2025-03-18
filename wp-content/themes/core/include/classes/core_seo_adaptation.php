@@ -84,7 +84,6 @@ class Core_seo_adaptation
 
     }
 
-<<<<<<< HEAD
     function add_rol_nofollow_all_link_to_menu_items($items){
         if(is_string($items)){
             $items = explode("</a>",$items);
@@ -96,12 +95,10 @@ class Core_seo_adaptation
             $items = implode("</a>",$items);
         }
         return $items;
-<<<<<<< HEAD
-=======
-=======
+
 
     }
->>>>>>> e8aa3c8739a000750036ca7f4a6a0b18a1d94f26
+
     function generate_news_json_ld($post){    
         global $web_config;
         $thumb_url = get_the_post_thumbnail_url($post->ID, 'full');
@@ -188,10 +185,7 @@ class Core_seo_adaptation
             );
             echo '<script type="application/ld+json">' . json_encode($json_ld, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) . '</script>';
         }
-<<<<<<< HEAD
->>>>>>> 9da9df615d447a49f677f8316ff85b6a92a9646f
-=======
->>>>>>> e8aa3c8739a000750036ca7f4a6a0b18a1d94f26
+
     }
 
     function increase_post_name_column_length() {
