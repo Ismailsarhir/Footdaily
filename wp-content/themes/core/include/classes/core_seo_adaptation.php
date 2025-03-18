@@ -36,6 +36,7 @@ class Core_seo_adaptation
 
         ### add rol nofollow all links for articles
         add_filter('the_content', array($this, 'add_rol_nofollow_all_link_in_content'));
+        add_filter('wp_nav_menu_items', array($this, 'add_rol_nofollow_all_link_to_menu_items'));
 
 
         ### canonical
@@ -80,6 +81,19 @@ class Core_seo_adaptation
 
         }     
 
+    }
+
+    function add_rol_nofollow_all_link_to_menu_items($items){
+        if(is_string($items)){
+            $items = explode("</a>",$items);
+            foreach($items as $key => $item){
+                if(strpos($item,DOMAIN_NAME) === false){
+                    $items[$key] = str_replace("<a","<a target='_blank' ",$item);
+                }
+            }
+            $items = implode("</a>",$items);
+        }
+        return $items;
     }
 
     function increase_post_name_column_length() {
