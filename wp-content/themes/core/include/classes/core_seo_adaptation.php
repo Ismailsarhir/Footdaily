@@ -526,13 +526,13 @@ class Core_seo_adaptation
         // Get post deails
         $post_id = $post->ID;
         $post_title = $post->post_title;
-        $post_url = get_permalink();
+        $post_url = get_permalink($post);
         $post_date_published = get_the_date('c');
         $site_name = get_bloginfo('name');
         $site_url = get_bloginfo('url');
-
+        $is_telecommute_or_international  = has_category(["الوظائف-عن-بُعد","وظائف-دولية"],$post);
         // Get meta values
-        $metas_key = ["job_type","estimated_salary","job_level","job_end_date","job_start_date"];
+        $metas_key = ["estimated_salary","job_level","job_end_date","job_start_date"];
         foreach($metas_key as $meta_key){
             if(isset($cache_data[$meta_key])){
                 $$meta_key = $cache_data[$meta_key];
@@ -558,23 +558,37 @@ class Core_seo_adaptation
                 "name" => $site_name,
                 "sameAs" => $site_url,
             ),
-            "jobLocation" => array(
-                "@type" => "Place",
-                "address" => array(
-                    "@type" => "PostalAddress",
-                    "addressCountry" => "Morocco" // Set country to Morocco
-                )
-            ),
             "mainEntityOfPage" => array(
                 "@type" => "WebPage",
                 "@id" => $post_url // Add mainEntityOfPage
             )
         );
 
-        // Add meta fields only if they are not empty
-        if (!empty($job_type)) {
-            $json_ld["employmentType"] = $job_type;
+        if($is_telecommute_or_international){
+            $estimated_salary = 12000;
+            $json_ld["jobLocation"] = array(
+                "@type" => "Place",
+                "name" => "Remote"
+            );
+            $json_ld["jobLocationType"] = "TELECOMMUTE";
+        }else{
+            $json_ld["jobLocation"] = array(
+                "@type" => "Place",
+                "address" => array(
+                    "streetAddress" => "Avenue Mohammed V",
+                    "addressRegion" => "Rabat-Salé-Kénitra",
+                    "@type" => "PostalAddress",
+                    "addressCountry" => "Morocco", // Set country to Morocco
+                    "postalCode" => "10000",
+                    "addressLocality" => "Rabat",
+                )
+            );
         }
+
+        // Add meta fields only if they are not empty
+        $json_ld["employmentType"] = "FULL_TIME";
+        
+        
 
         if (!empty($job_level)) {
             $json_ld["relevantOccupation"] = array(
@@ -587,24 +601,24 @@ class Core_seo_adaptation
             );
         }
 
-        if(!empty($job_level_key) || !empty($estimated_salary)){
-            $estimated_salary = !empty($estimated_salary) ? $estimated_salary : $object_jobs->get_estimated_salary($job_level_key);
-            if(!empty($estimated_salary)){
-                $json_ld["estimatedSalary"] = array( // Add estimatedSalary directly under JobPosting
-                    "@type" => "MonetaryAmount",
-                    "currency" => "MAD", // Moroccan Dirham
-                    "value" => array(
-                        "@type" => "QuantitativeValue",
-                        "value" => $estimated_salary, // Use estimatedSalary meta
-                        "unitText" => "MONTH" // Adjust unit (YEAR, MONTH, HOUR, etc.)
-                    )
-                );
-            }
+        $job_level_key = !empty($job_level_key) ? $job_level_key : "DEFAULT";
+        $estimated_salary = !empty($estimated_salary) ? $estimated_salary : $object_jobs->get_estimated_salary($job_level_key);
+        if(!empty($estimated_salary)){
+            $json_ld["estimatedSalary"] = array( // Add estimatedSalary directly under JobPosting
+                "@type" => "MonetaryAmount",
+                "currency" => "MAD", // Moroccan Dirham
+                "value" => array(
+                    "@type" => "QuantitativeValue",
+                    "value" => $estimated_salary, // Use estimatedSalary meta
+                    "unitText" => "MONTH" // Adjust unit (YEAR, MONTH, HOUR, etc.)
+                )
+            );
         }
+        
 
-        if (!empty($job_end_date)) {
-            $json_ld["validThrough"] = $job_end_date;
-        }
+        
+        $json_ld["validThrough"] = !empty($job_end_date) ? $job_end_date : $post->post_date;
+        
         if (!empty($job_start_date)) {
             $json_ld["jobStartDate"] = $job_start_date;
         }
