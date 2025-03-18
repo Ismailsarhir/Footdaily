@@ -321,7 +321,7 @@ class Jobs
         return $html;
     }
 
-    function get_estimated_salary($key){
+    public function get_estimated_salary($key){
         $salaryMap = [
             'MT3' => 6000,  // مساعد تقني من الدرجة الثالثة
             'MT2' => 7000,  // مساعد تقني من الدرجة الثانية
@@ -343,7 +343,7 @@ class Jobs
             'N1' => 8000,    // ممرض من الدرجة الأولى
             'TS1' => 8500,   // تقني صحة من الدرجة الأولى
         ];
-        return !empty($salaryMap[$key]) ? $salaryMap[$key] : false;
+        return !empty($salaryMap[$key]) ? $salaryMap[$key] : 7000;
     }
 
 }
