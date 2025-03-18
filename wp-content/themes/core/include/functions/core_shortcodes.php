@@ -48,9 +48,9 @@ function read_also_shortcode($atts)
 
                 $output .= '<div class="post-thumbnail col-sm-3 col-md-3 col-lg-3" >';
                 $thumbnail_url = get_the_post_thumbnail_url(get_the_ID(), 'thumbnail_365_200', NULL);
-                $post_thumbnail = $post_thumbnail ? $post_thumbnail : $placeholder_src;
-                if (!empty($thumbnail_url)) {
-                    $output .= '<img src="' . $thumbnail_url . '" alt="' . get_the_title() . '">';
+                $post_thumbnail = $thumbnail_url ? $thumbnail_url : $placeholder_src;
+                if (!empty($post_thumbnail)) {
+                    $output .= '<img src="' . $post_thumbnail . '" alt="' . get_the_title() . '">';
                 }
                 $output .= "</div>";
 

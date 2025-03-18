@@ -74,7 +74,8 @@ class Core_seo_adaptation
         ### LD+JSON
         add_filter('wpseo_json_ld_output', [$this,'remove_web_page_ldJson_for_jobs'], 10, 1);
         add_action('wp_head',  [$this,'add_custom_job_json_ld']);
-
+        add_action('wp_head', [$this,'add_news_article_json_ld']);
+        add_action('wp_footer',  [$this,'generate_breadcrumb_json_ld']);
         ### correct arabic permalinks   
         if(!empty($web_config["content_is_arabic"])){
             add_action( 'admin_init', [$this,'increase_post_name_column_length']);
@@ -94,6 +95,94 @@ class Core_seo_adaptation
             $items = implode("</a>",$items);
         }
         return $items;
+
+    }
+    function generate_news_json_ld($post){    
+        global $web_config;
+        $thumb_url = get_the_post_thumbnail_url($post->ID, 'full');
+        $width = 800;
+        $height = 600;
+        if(!$thumb_url){
+            if( !core_wp_is_mobile() ){
+                $thumb_url =  TEMPLATE_DIRECTORY_URI . "/assets/images/placeholder.png";
+                $width = 788;
+                $height = 500;
+            }else{
+                $thumb_url =  TEMPLATE_DIRECTORY_URI . "/assets/images/placeholder_small.png";
+                $width = 195;
+                $height = 125;
+            }
+        
+        }
+        
+        $news_article_json_ld = [
+            "@context" => "https://schema.org",
+            "@type" => "NewsArticle",
+            "headline" => esc_html($post->post_title),
+            "description" => esc_html(get_the_excerpt($post)),
+            "author" => [
+                "@type" => "Person",
+                "name" => "Sanaa"
+            ],
+            "publisher" => [
+                "@type" => "Organization",
+                "name" => esc_html($this->site_name),
+                "logo" => [
+                    "@type" => "ImageObject",
+                    "url" => $web_config["logo_url"]
+                ]
+            ],
+            "datePublished" => get_the_date('c', $post),
+            "dateModified" => get_the_modified_date('c', $post),
+            "mainEntityOfPage" => [
+                "@type" => "WebPage",
+                "@id" => esc_url(get_permalink($post))
+            ],
+            "image" => [
+                "@type" => "ImageObject",
+                "url" => $thumb_url,
+                "width" => $width,
+                "height" => $height
+            ]
+        ];
+        $keywords_list = $this->generate_keywords_meta($post);
+        if (!empty($keywords_list)) {
+            $news_article_json_ld["keywords"] = esc_html($keywords_list);
+        }
+        return '<script type="application/ld+json">' . json_encode($news_article_json_ld, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) . '</script>';
+    }
+
+    function add_news_article_json_ld() {
+        if (!is_singular("news")) {
+            return;
+        }
+        global $post;
+        if ($post->post_status != "publish") 
+            return;
+
+        $ld_json = get_post_meta($post->ID,"ld_json_news",true);
+        if(empty($ld_json)){
+            $ld_json = $this->generate_news_json_ld($post);
+            update_post_meta($post->ID,"ld_json_news",$ld_json);
+        }
+        echo $ld_json;
+
+    }
+
+    function generate_breadcrumb_json_ld() {
+        if (!is_single() && !is_page() && !is_category()) {
+            return;
+        }
+        global $ldjson_breadcrumbs;
+                
+        if(!empty($ldjson_breadcrumbs)){
+            $json_ld = array(
+                '@context' => 'https://schema.org',
+                '@type' => 'BreadcrumbList',
+                'itemListElement' => $ldjson_breadcrumbs
+            );
+            echo '<script type="application/ld+json">' . json_encode($json_ld, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) . '</script>';
+        }
     }
 
     function increase_post_name_column_length() {
@@ -522,14 +611,13 @@ class Core_seo_adaptation
     }
 
     function generate_job_json_ld($post){
-        global $object_jobs;
+        global $object_jobs,$web_config;
         $cache_data = $object_jobs->get_job_post_data($post->ID);
         // Get post deails
         $post_id = $post->ID;
         $post_title = $post->post_title;
         $post_url = get_permalink($post);
         $post_date_published = get_the_date('c');
-        $site_name = get_bloginfo('name');
         $site_url = get_bloginfo('url');
         $is_telecommute_or_international  = has_category(["الوظائف-عن-بُعد","وظائف-دولية"],$post);
         // Get meta values
@@ -556,7 +644,7 @@ class Core_seo_adaptation
             "description" => $post->post_excerpt,
             "hiringOrganization" => array(
                 "@type" => "Organization",
-                "name" => $site_name,
+                "name" => $this->site_name,
                 "sameAs" => $site_url,
             ),
             "mainEntityOfPage" => array(
