@@ -63,7 +63,7 @@ function clear_text_for_mata($text)
  */
 function purge_url($url)
 {
-    if(!IS_PROD){
+    if (!IS_PROD) {
         return;
     }
     if (defined('PURGE_BY_CRON')) {
@@ -120,7 +120,7 @@ function seo_link($tag_a, $force_blank = false)
 function get_related_posts_by_post_id($post)
 {
     $bloc_title = "مقالات مشابهة";
-    $post_terms = $post->post_type == "tutorial" ? wp_get_post_terms($post->ID, "tutorial_category",["fields" => "all"]) : wp_get_post_categories($post->ID, ["fields" => "all"]);
+    $post_terms = $post->post_type == "tutorial" ? wp_get_post_terms($post->ID, "tutorial_category", ["fields" => "all"]) : wp_get_post_categories($post->ID, ["fields" => "all"]);
     $post_terms_ids = [];
     $post_parent_terms_ids = [];
 
@@ -141,14 +141,14 @@ function get_related_posts_by_post_id($post)
     ];
 
     // post type
-    if($post->post_type == "jobs" || $post->post_type == "post"){
-        $args["post_type"] = ["jobs" ,"post"];
-    }else{
+    if ($post->post_type == "jobs" || $post->post_type == "post") {
+        $args["post_type"] = ["jobs", "post"];
+    } else {
         $args["post_type"] = [$post->post_type];
     }
 
     // taxonomy
-    if($post->post_type == "tutorial"){
+    if ($post->post_type == "tutorial") {
         $args["tax_query"] = array(
             array(
                 'taxonomy' => 'tutorial_category',
@@ -157,8 +157,7 @@ function get_related_posts_by_post_id($post)
                 'operator' => 'IN',
             )
         );
-
-    }else{
+    } else {
         $args["category"] = $post_terms_ids;
     }
 
@@ -166,9 +165,9 @@ function get_related_posts_by_post_id($post)
     $posts = get_posts($args);
 
     if (empty($posts) && !empty($post_parent_terms_ids)) {
-        if($post->post_type == "tutorial"){
+        if ($post->post_type == "tutorial") {
             $args['tax_query'][0]["terms"] = $post_parent_terms_ids;
-        }else{
+        } else {
             $args['category'] = $post_parent_terms_ids;
         }
         $posts = get_posts($args);
@@ -197,7 +196,7 @@ function add_preload_thumbnail_single()
     }
 }
 
-function get_data_share_post($post_id,$force_no_shorturl = false)
+function get_data_share_post($post_id, $force_no_shorturl = false)
 {
 
     if (empty($post_id)) {
@@ -214,7 +213,7 @@ function get_data_share_post($post_id,$force_no_shorturl = false)
 
     $is_shorturl = false;
     $permalink = get_permalink($post_id);
-    if(!$force_no_shorturl){
+    if (!$force_no_shorturl) {
         $shorturl = generate_shorturl($permalink, $post->post_title);
         if ($shorturl["status"]) {
             $permalink = $shorturl["url"];
@@ -223,8 +222,8 @@ function get_data_share_post($post_id,$force_no_shorturl = false)
     }
 
     $text = $post_excerpt . "\n" . $text_shorturl . " : " . $permalink . "\n";
-    $text = apply_filters("filter_share_text",$text,$post_excerpt,$text_shorturl,$permalink);
-    return  array("status" => 200, 'message' => $text, "shorturl" => $permalink , "is_shorturl" => $is_shorturl);
+    $text = apply_filters("filter_share_text", $text, $post_excerpt, $text_shorturl, $permalink);
+    return  array("status" => 200, 'message' => $text, "shorturl" => $permalink, "is_shorturl" => $is_shorturl);
 }
 
 function generate_shorturl($shorturl, $name)
@@ -244,35 +243,42 @@ function generate_shorturl($shorturl, $name)
 
 function get_breadcrumb($hp_text = "الرئيسية")
 {
-  global $web_config; 
-  $breadcrumb = array();
-  $breadcrumb_items = array();
-  $home_url = home_url();
-  if (!empty($home_url)) {
-    $breadcrumb_items[] = array(
-      $hp_text,
-      $home_url
+    global $ldjson_breadcrumbs;
+    $breadcrumb = array();
+    $breadcrumb_items = array();
+    $home_url = home_url("/");
+    if (!empty($home_url)) {
+        $breadcrumb_items[] = array(
+            $hp_text,
+            $home_url
+        );
+    }
+    $ctn_count = 1;
+    $breadcrumb[] = '<li class="" itemprop="itemListElement" itemscope itemtype="http://schema.org/ListItem">
+    <a href="' . $home_url . '" itemprop="item"><span itemprop="name">' . $hp_text . '</span></a>
+    <meta itemprop="position" content="' . $ctn_count . '" /></li>';
+    $ldjson_breadcrumbs[] = array(
+        '@type' => 'ListItem',
+        'position' => $ctn_count,
+        'name' => $hp_text,
+        'item' => $home_url
     );
-  }
 
-  $breadcrumb[] = '<li class="" itemprop="itemListElement" itemscope itemtype="http://schema.org/ListItem">
-  <a href="' . home_url() . '" itemprop="item"><span itemprop="name">'.$hp_text.'</span></a>
-  <meta itemprop="position" content="CNT_COUNT" /></li>';
 
-  $cat_object = false;
-  if(is_single() || is_page()){
+    $cat_object = false;
+    if (is_single() || is_page()) {
         global $post;
         $post_id = $post->ID;
         // Get the post categories
-        if($post->post_type == "tutorial"){
-            $tutorial_categories = get_the_terms($post,"tutorial_category");
+        if ($post->post_type == "tutorial") {
+            $tutorial_categories = get_the_terms($post, "tutorial_category");
             if (!empty($tutorial_categories)) {
                 $cat_object = $tutorial_categories[0];
             }
-        }else{
+        } else {
             $primary_category_id = get_post_meta($post_id, '_yoast_wpseo_primary_category', true);
             $cat_object = !empty($primary_category_id) ? get_category($primary_category_id) : false;
-            
+
             // If no primary category is set, fall back to the first category
             if (!$cat_object) {
                 $categories = get_the_category($post_id);
@@ -281,28 +287,41 @@ function get_breadcrumb($hp_text = "الرئيسية")
                 }
             }
         }
-
-    }elseif(is_tax() || is_category()){
+    } elseif (is_tax() || is_category()) {
         global $wp_query;
         $cat_object = $wp_query->queried_object;
-
     }
 
-    if(!empty($cat_object)){
-        if($cat_object->parent != 0){
-            $parent_parent = get_term($cat_object->parent,$cat_object->taxonomy);
-            if(!empty($parent_parent)){
+    if (!empty($cat_object)) {
+        if ($cat_object->parent != 0) {
+            $parent_parent = get_term($cat_object->parent, $cat_object->taxonomy);
+            if (!empty($parent_parent)) {
+                $ctn_count++;
+                $taxonomy_url = get_term_link($cat_object->parent, $cat_object->taxonomy);
                 $breadcrumb[] = '<li class="parent"  itemprop="itemListElement" itemscope itemtype="http://schema.org/ListItem">
-                <a href="' . get_term_link($cat_object->parent,$cat_object->taxonomy) . '" itemprop="item"><span itemprop="name">' . $parent_parent->name . '</span></a>
-                <meta itemprop="position" content="CNT_COUNT" /></li>';
+                <a href="'.$taxonomy_url.'" itemprop="item"><span itemprop="name">' . $parent_parent->name . '</span></a>
+                <meta itemprop="position" content="' . $ctn_count . '" /></li>';
+                $ldjson_breadcrumbs[] = array(
+                    '@type' => 'ListItem',
+                    'position' => $ctn_count,
+                    'name' => $parent_parent->name,
+                    'item' => $taxonomy_url
+                );
             }
-
         }
+        $ctn_count++;
+        $taxonomy_url = get_term_link($cat_object,$cat_object->taxonomy);
         $breadcrumb[] = '<li class="' . (($cat_object->parent == 0) ? "parent" : "") . '" itemprop="itemListElement" itemscope itemtype="http://schema.org/ListItem">
-        <a href="' . get_category_link($cat_object) . '" itemprop="item"><span itemprop="name">' . $cat_object->name . '</span></a>
-        <meta itemprop="position" content="CNT_COUNT" /></li>';
+        <a href="' . $taxonomy_url. '" itemprop="item"><span itemprop="name">' . $cat_object->name . '</span></a>
+        <meta itemprop="position" content="' . $ctn_count . '" /></li>';
+        $ldjson_breadcrumbs[] = array(
+            '@type' => 'ListItem',
+            'position' => $ctn_count,
+            'name' => $cat_object->name,
+            'item' => $taxonomy_url
+        );
     }
-        
 
-  echo '<div id="breadcrumbs" class="breadcrumbs" ><ul class="breadcrumbs-list list-inline" >' . implode('<span class="separator">></span>', $breadcrumb) . '</ul></div>';
+
+    echo '<div id="breadcrumbs" class="breadcrumbs" ><ul class="breadcrumbs-list list-inline" >' . implode('<span class="separator">></span>', $breadcrumb) . '</ul></div>';
 }
