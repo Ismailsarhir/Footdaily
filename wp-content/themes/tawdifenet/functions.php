@@ -59,7 +59,7 @@ add_action('admin_init', 'image_header_taxonomy_meta_boxes');
 add_action('admin_init', 'image_valide_taxonomy_meta_boxes');
 add_action('wp_after_insert_post', 'generate_dynamic_thumbnail', 9, 2);
 if(IS_PROD){
-  add_action("wp_head",[$this,"add_script_gtag_to_head"]);
+  add_action("wp_head","add_script_clarity_to_head");
 }
 
 
