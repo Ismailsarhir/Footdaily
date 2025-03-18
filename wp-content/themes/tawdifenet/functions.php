@@ -58,6 +58,10 @@ add_action('pre_get_posts', 'include_jobs_in_categories_and_search');
 add_action('admin_init', 'image_header_taxonomy_meta_boxes');
 add_action('admin_init', 'image_valide_taxonomy_meta_boxes');
 add_action('wp_after_insert_post', 'generate_dynamic_thumbnail', 9, 2);
+if(IS_PROD){
+  add_action("wp_head",[$this,"add_script_gtag_to_head"]);
+}
+
 
 add_filter('template_nav_menu', 'change_template_nav_menu');
 add_filter('excerpt_length', 'custom_excerpt_length', 999);
@@ -541,4 +545,18 @@ function generate_dynamic_thumbnail($post_id, $post) {
 function filter_share_text_socail_media($text,$post_excerpt,$text_shorturl,$permalink){
   $text = $post_excerpt . "\n التفاصيل في اول تعليق \n" . $text_shorturl . " : " . $permalink . "\n";
   return $text;
+}
+
+function add_script_clarity_to_head(){
+  $script_Clarity = <<<CLARITY
+  <!-- Clarity tracking code for https://tawdife.net/ -->
+    <script>
+        (function(c,l,a,r,i,t,y){
+            c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+            t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i+"?ref=bwt";
+            y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+        })(window, document, "clarity", "script", "qpxou4f5if");
+    </script>
+  CLARITY;
+  echo $script_Clarity;
 }
