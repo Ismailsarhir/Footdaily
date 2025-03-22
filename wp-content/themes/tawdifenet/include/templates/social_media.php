@@ -1,6 +1,5 @@
 <?php 
-
-$social_media = ['facebook','instagram','linkedin','twitter','whatsapp','youtube','telegram','paypal'];
+global $social_media;
 
 $social_media_content = '<div class="social-media-links col-xs-12">';
 $social_media_content .= '<ul class="list-inline">';

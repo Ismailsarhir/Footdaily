@@ -38,7 +38,10 @@ if (file_exists($web_config_path)) {
 }
 $web_config = $web_config ?? [];
 
-# Instance
+# Globals 
+global $social_media;
+$social_media = ['facebook','instagram','linkedin','twitter','threads','whatsapp','tiktok','youtube','telegram','paypal'];
+
 
 
 
@@ -293,6 +296,12 @@ function social_media_fields()
   
   add_settings_field('youtube', 'youtube', 'social_media_textbox_callback', 'general', 'social_media_fields', array('youtube'));
 
+  add_settings_field('tiktok', 'tiktok', 'social_media_textbox_callback', 'general', 'social_media_fields', array('tiktok'));
+
+  add_settings_field('threads', 'threads', 'social_media_textbox_callback', 'general', 'social_media_fields', array('threads'));
+  
+  register_setting('general', 'tiktok', 'esc_attr');
+  register_setting('general', 'threads', 'esc_attr');
   register_setting('general', 'facebook', 'esc_attr');
   register_setting('general', 'paypal', 'esc_attr');
   register_setting('general', 'telegram', 'esc_attr');
