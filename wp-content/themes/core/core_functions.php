@@ -138,7 +138,7 @@ function insert_ads_in_post_content($content)
     $paragraphs = preg_split('/<\/p>/', $content);
     $char_count = 0;
     $content_with_ads = '';
-    $total_paragraphs = count($paragraphs);
+    $total_paragraphs = is_array($paragraphs) ? count($paragraphs) : 0;
     foreach ($paragraphs as $index => $paragraph) {
       if ($index === $total_paragraphs - 1) {
         $content_with_ads .= $paragraph . '</p>';

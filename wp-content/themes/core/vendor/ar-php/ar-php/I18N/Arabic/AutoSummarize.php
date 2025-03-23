@@ -226,7 +226,7 @@ class I18N_Arabic_AutoSummarize
         if ($mode == 'rate') {
             $str            = preg_replace("/\s{2,}/u", ' ', $str);
             $totalChars     = mb_strlen($str);
-            $totalSentences = count($_sentences);
+            $totalSentences = is_array($_sentences) ? count($_sentences) : 0;
 
             $maxChars = round($int * $totalChars / 100);
             $int      = round($int * $totalSentences / 100);
@@ -270,7 +270,7 @@ class I18N_Arabic_AutoSummarize
 
         $minRank = $this->minAcceptedRank($sentences, $ranks, $int, $maxChars);
 
-        $totalSentences = count($ranks);
+        $totalSentences = is_array($ranks) ? count($ranks) : 0;
         
         for ($i = 0; $i < $totalSentences; $i++) {
             if ($sentencesRanks[1][$i] >= $minRank) {
@@ -560,7 +560,7 @@ class I18N_Arabic_AutoSummarize
         $sentenceArr = array();
         $rankArr     = array();
         
-        $max = count($sentences);
+        $max = is_array($sentences) ? count($sentences) : 0;
         
         for ($i = 0; $i < $max; $i++) {
             $sentence = $sentences[$i];
@@ -601,7 +601,7 @@ class I18N_Arabic_AutoSummarize
             
             $words = preg_split("/[\s,]+/u", $stemStr);
             
-            $totalWords = count($words);
+            $totalWords = is_array($words) ? count($words) : 0;
             if ($totalWords > 4) {
                 $totalWordsRank = 0;
                 

@@ -65,8 +65,8 @@ class Core_seo_adaptation
 
         ### performance
         // save meats seo 
-        add_action('wp_after_insert_post',  [$this,'save_keywords_in_meta',10,2]);
-        add_action('wp_after_insert_post',  [$this,'purge_ldjson_after_save_job',10,2]);
+        add_action('wp_after_insert_post',  [$this,'save_keywords_in_meta'],10,2);
+        add_action('wp_after_insert_post',  [$this,'purge_ldjson_after_save_job'],10,2);
         
         // reindex
         add_action('save_post', [$this, 'reindex_og_and_canonical_on_publish'], 10, 3);

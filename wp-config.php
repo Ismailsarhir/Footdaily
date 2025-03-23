@@ -90,6 +90,7 @@ if(strpos( $_SERVER['HTTP_HOST']  , 'tawdife') !== false){
 
 	/**#@-*/
 	if ( strpos( $_SERVER['HTTP_HOST']  , 'tawdife.env') !== false ) {
+		$_GET["debug_mode"] = 1;
 		define( 'DB_PASSWORD', 'root' );
 		define('DB_HOST', 'db');
 		define( 'WP_HOME', 'http://tawdife.env/' );
@@ -222,6 +223,7 @@ if(strpos( $_SERVER['HTTP_HOST']  , 'tawdife') !== false){
 
 	/**#@-*/
 	if ( strpos( $_SERVER['HTTP_HOST']  , 'docti.env') !== false ) {
+		$_GET["debug_mode"] = 1;
 		define( 'DB_PASSWORD', 'root' );
 		define('DB_HOST', 'db');
 		define( 'WP_HOME', 'http://docti.env/' );

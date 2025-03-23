@@ -273,47 +273,6 @@ function edit_the_post_excerpt($excerpt)
   return strip_tags($excerpt);
 }
 
-function arabic_pagination()
-{
-  global $wp_query;
-
-  $big = 999999999; // need an unlikely integer
-
-  $paginate_links = paginate_links(array(
-    'base' => str_replace($big, '%#%', esc_url(get_pagenum_link($big))),
-    'format' => '?paged=%#%',
-    'current' => max(1, get_query_var('paged')),
-    'type' => 'list',
-    'prev_next' => false,
-    'show_all' => false,
-  ));
-
-  $prev_link = get_previous_posts_link(__('', 'Docti'));
-  $next_link = get_next_posts_link(__('', 'Docti'));
-
-  if ($prev_link) {
-    $prev_button = '<li class="pagination-btn prev-btn page-item enabled">' . $prev_link . '</li>';
-  } else {
-    $prev_button = '<li class="pagination-btn prev-btn page-item disabled"></li>';
-  }
-
-  if ($next_link) {
-    $next_button = '<li class="pagination-btn next-btn page-item enabled">' . $next_link . '</li>';
-  } else {
-    $next_button = '<li class="pagination-btn next-btn page-item disabled"></li>';
-  }
-
-  $paginate_links = str_replace("<ul class='page-numbers'>", '<ul class="pagination">' . $prev_button, $paginate_links);
-  $paginate_links = str_replace("<li>", '<li class="page-item">', $paginate_links);
-  $paginate_links = str_replace("<span class='page-numbers current'>", '<li class="page-item active"><a class="page-link" href="#">', $paginate_links);
-  $paginate_links = str_replace("<a class='page-numbers'", '<li class="page-item"><a class="page-link" href"', $paginate_links);
-  $paginate_links = str_replace('</a>', '</a></li>', $paginate_links);
-  $paginate_links = str_replace('</span>', '</a></li>', $paginate_links);
-  $paginate_links = str_replace("</ul>", $next_button . "</ul>", $paginate_links);
-
-  echo $paginate_links;
-}
-
 
 function custom_get_post_thumbnail($html, $post_id, $post_thumbnail_id, $size, $attr)
 {

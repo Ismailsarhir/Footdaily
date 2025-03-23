@@ -85,7 +85,7 @@ $Arabic = new I18N_Arabic('Identifier');
 
 $pos = I18N_Arabic_Identifier::identify($text);
 
-$total = count($pos);
+$total = is_array($pos) ? count($pos) : 0;
 
 echo substr($text, 0, $pos[0]);
 

@@ -13,9 +13,6 @@ services:
       - ./dockers/php/php.ini:/usr/local/etc/php/php.ini
     depends_on:
       - db
-      - ollama  # Ensure Ollama is running before PHP
-    networks:
-      - tawdife_AI_network
 
   nginx:
     container_name: tawdife_nginx
@@ -32,14 +29,10 @@ services:
     depends_on:
       - php
       - db
-    networks:
-      - tawdife_AI_network
 
   memcached:
     container_name: tawdife_memcached
     image: memcached
-    networks:
-      - tawdife_AI_network
 
   mailer:
     container_name: tawdife_mailer
@@ -47,8 +40,6 @@ services:
     ports:
       - '1025:1025'
       - '1080:1080'
-    networks:
-      - tawdife_AI_network
 
   db:
     container_name: tawdife_db
@@ -60,8 +51,6 @@ services:
       - "3306:3306"
     volumes:
       - ./volumes/db/data:/var/lib/mysql
-    networks:
-      - tawdife_AI_network
 
   phpmyadmin:
     container_name: tawdife_phpmyadmin
@@ -71,25 +60,3 @@ services:
       - PMA_ARBITRARY=1
     ports:
       - '8081:80'
-    networks:
-      - tawdife_AI_network
-
-  ollama:
-    container_name: tawdife_ollama
-    image: ollama/ollama:latest  # Use the official Ollama image
-    volumes:
-      - ./dockers/ollama:/root/.ollama  # Persist Ollama data
-    ports:
-      - '11435:11435'  # Ollama runs on port 11434
-    environment:
-      - OLLAMA_HOST=0.0.0.0:11435  # Allow external connections
-    command: >
-      sh -c "ollama serve &
-             sleep 10 &&
-             ollama pull gemma2:9b"
-    networks:
-      - tawdife_AI_network
-
-networks:
-  tawdife_AI_network:
-    driver: bridge
