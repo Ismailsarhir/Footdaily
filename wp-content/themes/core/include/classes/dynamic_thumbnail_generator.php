@@ -193,7 +193,7 @@ class Dynamic_thumbnail_generator {
                 $new_logo_width = imagesx($this->img) * 0.3; // 30% of thumbnail width
                 $new_logo_height = ($logo_height / $logo_width) * $new_logo_width; // Maintain aspect ratio
 
-                $resized_logo = imagecreatetruecolor($new_logo_width, $new_logo_height);
+                $resized_logo = imagecreatetruecolor((int)$new_logo_width, (int)$new_logo_height);
                 imagealphablending($resized_logo, false);
                 imagesavealpha($resized_logo, true);
                 imagecopyresampled($resized_logo, $logo, 0, 0, 0, 0, $new_logo_width, $new_logo_height, $logo_width, $logo_height);
@@ -203,7 +203,7 @@ class Dynamic_thumbnail_generator {
                 $logo_y = imagesy($this->img) * 0.9 - $new_logo_height; // 10% from the bottom
 
                 // Merge the logo onto the image
-                imagecopy($this->img, $resized_logo, $logo_x, $logo_y, 0, 0, $new_logo_width, $new_logo_height);
+                imagecopy($this->img, $resized_logo, (int)$logo_x, (int)$logo_y, 0, 0, $new_logo_width, $new_logo_height);
 
                 // Free memory
                 imagedestroy($logo);
@@ -274,7 +274,7 @@ class Dynamic_thumbnail_generator {
                     $x = (imagesx($this->img) - $text_width) / 2;
 
                     // Add the text
-                    imagettftext($this->img, $font_size, $angle, $x, $start_y, $text_color, $font_path, $line);
+                    imagettftext($this->img, (int)$font_size, (int)$angle, (int)$x, (int)$start_y, $text_color, $font_path, $line);
 
                     // Move Y position down for the next line
                     $start_y += $line_height;
