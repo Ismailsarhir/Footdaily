@@ -267,4 +267,10 @@ if(strpos( $_SERVER['HTTP_HOST']  , 'tawdife') !== false){
 
 }
 
+if(!empty($_SERVER['REQUEST_URI']) && strpos($_SERVER['REQUEST_URI'],"wp-admin") !== false){
+	$_GET["debug_mode"] = 1;
+	define('WP_DEBUG_DISPLAY', true);
+	define('WP_DEBUG', true);
+}
+
 require_once ABSPATH . 'wp-settings.php';
