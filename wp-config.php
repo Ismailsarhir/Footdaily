@@ -122,14 +122,21 @@ if(strpos( $_SERVER['HTTP_HOST']  , 'tawdife') !== false){
 		define('DB_HOST', 'localhost');
 		define( 'WP_HOME', 'https://tawdife.net/' );
 		define( 'WP_SITEURL', 'https://tawdife.net/' );
-		define('WP_DEBUG_DISPLAY', false);
-		define('WP_DEBUG', false);
 		define('IS_PROD', true);
 		define('IS_LOCAL', false);
 		define('IS_PREPROD', false);
 		define( 'DB_NAME', 'tawdifenet_db' );
 		define('DISALLOW_FILE_MODS', true);
 		define('DOMAIN_NAME', "tawdife.net");
+
+		if(!empty($_SERVER['REQUEST_URI']) && strpos($_SERVER['REQUEST_URI'],"wp-admin") !== false){
+			$_GET["debug_mode"] = 1;
+			define('WP_DEBUG_DISPLAY', true);
+			define('WP_DEBUG', true);
+		}else{
+			define('WP_DEBUG', false);
+			define('WP_DEBUG_DISPLAY', false);
+		}
 	}
 }elseif(strpos( $_SERVER['HTTP_HOST']  , 'sport') !== false){
 	// sport
@@ -267,10 +274,5 @@ if(strpos( $_SERVER['HTTP_HOST']  , 'tawdife') !== false){
 
 }
 
-if(!empty($_SERVER['REQUEST_URI']) && strpos($_SERVER['REQUEST_URI'],"wp-admin") !== false){
-	$_GET["debug_mode"] = 1;
-	define('WP_DEBUG_DISPLAY', true);
-	define('WP_DEBUG', true);
-}
 
 require_once ABSPATH . 'wp-settings.php';
