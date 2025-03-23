@@ -129,14 +129,16 @@ if(strpos( $_SERVER['HTTP_HOST']  , 'tawdife') !== false){
 		define('DISALLOW_FILE_MODS', true);
 		define('DOMAIN_NAME', "tawdife.net");
 
+		/*
 		if(!empty($_SERVER['REQUEST_URI']) && strpos($_SERVER['REQUEST_URI'],"wp-admin") !== false){
 			$_GET["debug_mode"] = 1;
 			define('WP_DEBUG_DISPLAY', true);
 			define('WP_DEBUG', true);
-		}else{
-			define('WP_DEBUG', false);
-			define('WP_DEBUG_DISPLAY', false);
 		}
+		*/
+		define('WP_DEBUG', false);
+		define('WP_DEBUG_DISPLAY', false);
+
 	}
 }elseif(strpos( $_SERVER['HTTP_HOST']  , 'sport') !== false){
 	// sport
