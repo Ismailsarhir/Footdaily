@@ -23,7 +23,16 @@ $footer_menu_class = apply_filters('header_menu_class', 'footer-menu-section  co
 			));
 			?>
 		</div>
-
+		<div class="<?php echo  $footer_menu_class; ?>">
+			<?php
+			wp_nav_menu(array(
+				'menu' => 'Footer Menu 2',
+				'theme_location' => 'primary-footer-menu-2',
+				'menu_class' => 'footer-bottomlinks list-inline list-unstyled',
+				'container' => 'ul',
+			));
+			?>
+		</div>
 	</div>
 	<div class="container footer-bottom-section">
 		<?php

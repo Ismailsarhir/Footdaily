@@ -53,6 +53,7 @@ $taxonomy_supported = ["category","post_tag"];
 add_theme_support('post-thumbnails');
 register_nav_menu('primary-header-menu', __('Header Menu'));
 register_nav_menu('primary-footer-menu', __('Footer Menu'));
+register_nav_menu('primary-footer-menu-2', __('Footer Menu 2'));
 
 
 ## filters
