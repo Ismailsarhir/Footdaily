@@ -1,5 +1,5 @@
 # Stage 1: Base image with PHP and dependencies
-FROM php:7.4-fpm-buster AS base
+FROM php:8.2-fpm-buster AS base
 
 # Change the UID of the www-data user
 RUN usermod -u 1000 www-data
@@ -30,10 +30,10 @@ RUN curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local
 RUN apt-get update && apt-get install -y curl bash
 
 # Install Ollama
-RUN curl -fsSL https://ollama.com/install.sh | sh
+#RUN curl -fsSL https://ollama.com/install.sh | sh
 
 # Stage 2: Runtime image with Ollama service
-FROM base AS runtime
+#FROM base AS runtime
 
 # Start Ollama service and pull the model
-CMD ollama serve & sleep 20 && ollama pull gemma2:9b && php-fpm
+# CMD ollama serve & sleep 20 && ollama pull gemma2:9b && php-fpm

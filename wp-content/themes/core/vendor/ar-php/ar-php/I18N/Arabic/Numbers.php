@@ -399,7 +399,7 @@ class I18N_Arabic_Numbers
         
         // Complications process
         $segment = array();
-        $max     = count($this->_complications);
+        $max     = is_array($this->_complications) ? count($this->_complications) : 0;
         
         for ($scale=$max; $scale>0; $scale--) {
             $key = pow(1000, $scale);

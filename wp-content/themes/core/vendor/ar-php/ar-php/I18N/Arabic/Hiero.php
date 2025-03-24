@@ -259,7 +259,7 @@ class I18N_Arabic_Hiero
             }
         }
 
-        $im = imagecreatetruecolor($max_w, $max_h);
+        $im = imagecreatetruecolor((int)$max_w, (int)$max_h);
         
         if ($red == null) {
             $bck = imagecolorallocate($im, 0, 0, 255);
