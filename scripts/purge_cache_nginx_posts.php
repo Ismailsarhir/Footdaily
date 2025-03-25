@@ -26,7 +26,6 @@ do {
                 $total++;
                 purge_url($permalink);
                 print("Done purge pust has ID : $post_id \n");
-                sleep(0.5);
             }
         }
     }
