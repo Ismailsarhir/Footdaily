@@ -12,7 +12,14 @@ if (is_tax() || is_category()) {
         'taxonomy'   => $current_cat->taxonomy
     );
     $args["number"] = core_wp_is_mobile() ? 2 : 4;
-    $childs_terms = get_terms($args);
+    $cache_key = "archive_childs_term_".md5(serialize($args));
+    $childs_terms = get_data_from_cache($cache_key, 'list_tax',TIME_BLOC_HR , function() use($args){
+        $childs_terms = get_terms($args);
+        foreach ($childs_terms as $key => $child) {
+            $childs_terms[$key]->term_link =  get_term_link($child->term_id,$child->taxonomy);
+        }
+        return $childs_terms;
+    });
 }
 
 ?>
@@ -33,8 +40,9 @@ if (is_tax() || is_category()) {
                     <?php
                     $output = "";
                     foreach ($childs_terms as $child) {
+                        $term_link = !empty($child->term_link) ? $child->term_link : get_term_link($child->term_id,$child->taxonomy) ;
                         $output .= '
-                                    <li class="child-list-item"><a href="' . get_term_link($child->term_id,$child->taxonomy) . '" >' . $child->name . '</a></li>
+                                    <li class="child-list-item"><a href="'.$term_link . '" >' . $child->name . '</a></li>
                                 ';
                     }
                     echo $output;

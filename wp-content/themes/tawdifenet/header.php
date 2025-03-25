@@ -27,7 +27,11 @@
 		<?php
 
 		$template_nav_menu = apply_filters('template_nav_menu', '/include/templates/template_nav_menu.php');
-		include(locate_template($template_nav_menu));
+		$mode = core_wp_is_mobile() ? "m" : "d";
+		$cache_key = "template_nav_menu_".$mode.md5($template_nav_menu);
+		echo_from_cache($cache_key, 'bloc',TIME_BLOC_SITE_STATIC , function() use($template_nav_menu) {
+			include(locate_template($template_nav_menu));
+		});
 	
 		?>
 		<div class="container">
