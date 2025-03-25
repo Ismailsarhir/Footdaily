@@ -109,7 +109,14 @@ function add_home_categories_sections()
     )
   );
 
-  $categories = get_categories($args);
+  $cache_key = "home_categories_sections_".md5(serialize($args));
+  $categories = get_data_from_cache($cache_key, 'list_tax',TIME_BLOC_HR , function() use($args){
+    $categories = get_categories($args);
+    foreach ($categories as $key => $categorie) {
+        $categories[$key]->category_link =  get_category_link($categorie->term_id);
+    }
+    return $categories;
+  });
   $index = 0;
   if (!empty($categories)) {
     $html .= '<div class="page-content home-categories-sections col-xs-12 col-sm-12 col-md-8 col-lg-8 pull-right">';
@@ -126,7 +133,11 @@ function add_home_categories_sections()
         'order'            => 'DESC',
         'exclude' => $posts_exclude,
       );
-      $posts = get_posts($args);
+      $cache_key = "archive_childs_categories_".md5(serialize($args));
+      $posts = get_data_from_cache($cache_key, 'list_posts',TIME_BLOC_HP , function() use($args){
+          $posts = get_posts($args);
+          return $posts;
+      });
       if (!empty($posts)) {
         ob_start();
         if ($index % 2 == 0) {
@@ -222,7 +233,11 @@ function social_media_textbox_callback($args)
 
 function display_template_footer()
 {
-  include(locate_template('include/templates/footer_template.php'));
+  $mode = core_wp_is_mobile() ? "m" : "d";
+  $cache_key = "template_footer_".$mode."_";
+  echo_from_cache($cache_key, 'bloc',TIME_BLOC_SITE_STATIC , function() {
+    include(locate_template('include/templates/footer_template.php'));
+  });
 }
 
 
@@ -322,7 +337,7 @@ function pre_get_posts_in_pages($query){
 }
 
 function image_header_taxonomy_meta_boxes() {
-    if (!class_exists('RW_Taxonomy_Meta')) {
+    if (!class_exists('WP_Taxonomy_Meta')) {
       return;
     }
     $taxonomies = array('category'); 
@@ -338,5 +353,5 @@ function image_header_taxonomy_meta_boxes() {
           'std' => '',
       ))
     );
-    new RW_Taxonomy_Meta($meta_section);
+    new WP_Taxonomy_Meta($meta_section);
 }

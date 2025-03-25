@@ -16,7 +16,7 @@
         </div>
      </div>
      <div class="show-more col-xs-12">
-        <a href="<?php echo get_category_link($categorie->term_id) ?>">
+        <a href="<?php echo !empty($categorie->category_link) ?  $categorie->category_link : get_category_link($categorie->term_id) ?>">
             <?php 
                 if(isset($categorie->name)){
                     echo "عرض المزيد من $categorie->name";

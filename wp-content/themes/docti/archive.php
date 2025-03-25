@@ -10,7 +10,15 @@ if (is_category()) {
         'parent' => $current_cat->term_id
     );
     $args["number"] = core_wp_is_mobile() ? 2 : 4;
-    $childs_categories = get_categories($args);
+    $cache_key = "archive_childs_categories_".md5(serialize($args));
+    $childs_categories = get_data_from_cache($cache_key, 'list_tax',TIME_BLOC_HR , function() use($args){
+        $childs_categories = get_categories($args);
+        foreach ($childs_categories as $key => $child) {
+            $childs_categories[$key]->category_link =  get_category_link($child->term_id);
+        }
+        return $childs_categories;
+    });
+
 }
 
 ?>
@@ -30,9 +38,10 @@ if (is_category()) {
                 <ul class="childs-list list-inline">
                     <?php
                     $output = "";
-                    foreach ($childs_categories as $childs) {
+                    foreach ($childs_categories as $child) {
+                        $category_link = !empty($child->category_link) ? $child->category_link : get_category_link($child->term_id) ;
                         $output .= '
-                                    <li class="child-list-item"><a href="' . get_category_link($childs->term_id) . '" >' . $childs->cat_name . '</a></li>
+                                    <li class="child-list-item"><a href="' . $category_link . '" >' . $child->cat_name . '</a></li>
                                 ';
                     }
                     echo $output;

@@ -17,6 +17,19 @@ if (!defined('CACHE_VERSION_CDN')) {
 }
 
 
+// TIMES CACHE DATA
+define('TIME_BLOC_SITE_STATIC', 60*60*24*10);
+define('TIME_BLOC_SITE', 60*60*24*7);
+define('TIME_BLOC_HR', 60*60*24*2);
+define('TIME_CACHE_SINGLE_BLOCS', 60*60*24*2);
+define('TIME_CACHE_OBJECTS_TAX', 60*60*24*3);
+define('TIME_CACHE_OBJECTS_POST', 60*60*24);
+define('TIME_CACHE_OBJECTS_NEWS', 60*60*12);
+define('TIME_CACHE_OBJECTS_JOBS', 60*60*6);
+define('TIME_BLOC_HP', 60*60);
+
+
+
 
 ## includes
 global $ldjson_breadcrumbs;

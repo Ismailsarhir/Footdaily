@@ -62,7 +62,11 @@ function sidebar_most_popular_shortcode($atts)
         'posts_per_page' => $atts['nb']
     );
 
-    $posts = get_posts($args);
+    $cache_key = "most_popular_posts_".md5(serialize($args));
+    $posts = get_data_from_cache($cache_key, 'list_posts',TIME_BLOC_SITE , function() use($args){
+        $posts = get_posts($args);
+        return $posts;
+    });
 
     $placeholder_src = TEMPLATE_DIRECTORY_URI . "/assets/images/placeholder_small.png";
 

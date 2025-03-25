@@ -9,7 +9,7 @@ Author URI: http://www.deluxeblogtips.com
 License: GPL2+
 */
 
-class RW_Taxonomy_Meta {
+class WP_Taxonomy_Meta {
 	protected $_meta;
 	protected $_taxonomies;
 	protected $_fields;

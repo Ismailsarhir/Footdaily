@@ -400,7 +400,7 @@ function include_jobs_in_categories_and_search($query) {
 }
 
 function image_header_taxonomy_meta_boxes() {
-    if (!class_exists('RW_Taxonomy_Meta')) {
+    if (!class_exists('WP_Taxonomy_Meta')) {
       return;
     }
     $taxonomies = array('category'); 
@@ -424,11 +424,11 @@ function image_header_taxonomy_meta_boxes() {
           )
       )
     );
-    new RW_Taxonomy_Meta($meta_section);
+    new WP_Taxonomy_Meta($meta_section);
 }
 
 function image_valide_taxonomy_meta_boxes() {
-  if (!class_exists('RW_Taxonomy_Meta')) {
+  if (!class_exists('WP_Taxonomy_Meta')) {
     return;
   }
   $taxonomies = array('category'); 
@@ -461,7 +461,7 @@ function image_valide_taxonomy_meta_boxes() {
       )
     )
   );
-  new RW_Taxonomy_Meta($meta_section);
+  new WP_Taxonomy_Meta($meta_section);
 }
 
 function add_config_auto_thumbnail_to_post($type){

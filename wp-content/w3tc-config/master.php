@@ -9,7 +9,7 @@
     "dbcache.configuration_overloaded": false,
     "dbcache.debug": false,
     "dbcache.debug_purge": false,
-    "dbcache.enabled": true,
+    "dbcache.enabled": false,
     "dbcache.engine": "file",
     "dbcache.file.gc": 3600,
     "dbcache.file.locking": false,
@@ -64,7 +64,7 @@
     ],
     "dbcache.wpcli_disk": false,
     "docroot_fix.enable": false,
-    "lazyload.enabled": true,
+    "lazyload.enabled": false,
     "lazyload.threshold": "",
     "lazyload.process_img": true,
     "lazyload.process_background": true,
@@ -97,7 +97,7 @@
     ],
     "lazyload.embed_method": "async_head",
     "objectcache.configuration_overloaded": false,
-    "objectcache.enabled": false,
+    "objectcache.enabled": true,
     "objectcache.debug": false,
     "objectcache.debug_purge": false,
     "objectcache.enabled_for_wp_admin": false,
@@ -144,7 +144,7 @@
     "objectcache.purge.all": false,
     "objectcache.wpcli_disk": false,
     "pgcache.configuration_overloaded": false,
-    "pgcache.enabled": true,
+    "pgcache.enabled": false,
     "pgcache.comment_cookie_ttl": 1800,
     "pgcache.debug": false,
     "pgcache.debug_purge": false,
@@ -381,7 +381,7 @@
     "stats.access_log.format": "$remote_addr - $remote_user [$time_local] \"$request\" $status $body_bytes_sent \"$http_referer\" \"$http_user_agent\"",
     "stats.access_log.webserver": "nginx",
     "minify.configuration_overloaded": false,
-    "minify.enabled": true,
+    "minify.enabled": false,
     "minify.auto": true,
     "minify.debug": false,
     "minify.engine": "file",
@@ -1018,7 +1018,7 @@
             ]
         }
     },
-    "common.track_usage": false,
+    "common.track_usage": true,
     "common.tweeted": false,
     "config.check": true,
     "config.path": "",
@@ -1071,7 +1071,7 @@
         "timeout": 5000
     },
     "page": "w3tc_general",
-    "_wpnonce": "1580766e7a",
+    "_wpnonce": "fa083c11d1",
     "_wp_http_referer": "\/wp-admin\/admin.php?page=w3tc_general",
     "w3tc_save_options": "Save Settings",
     "opcache.engine": "OPcache",
@@ -1084,7 +1084,7 @@
     "extension.user-experience-oembed": "1",
     "file_locking": "0",
     "file_nfs": "1",
-    "extension.imageservice": "0",
+    "extension.imageservice": false,
     "pgcache.wp_cron": "0",
     "expires": "1",
     "cache_control": "1",
@@ -1130,5 +1130,7 @@
     "user-experience-remove-cssjs-singles": [
         ""
     ],
-    "minify.wp_cron": "0"
+    "minify.wp_cron": "0",
+    "debug_mode": "1",
+    "lazyload_process_background": true
 }

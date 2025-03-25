@@ -162,7 +162,11 @@ function get_related_posts_by_post_id($post)
     }
 
 
-    $posts = get_posts($args);
+    $cache_key = "related_posts_v1_by_post_id_".md5(serialize($args));
+    $posts = get_data_from_cache($cache_key, 'list_posts',TIME_CACHE_SINGLE_BLOCS , function() use($args){
+        $posts = get_posts($args);
+        return $posts;
+    });
 
     if (empty($posts) && !empty($post_parent_terms_ids)) {
         if ($post->post_type == "tutorial") {
@@ -170,13 +174,22 @@ function get_related_posts_by_post_id($post)
         } else {
             $args['category'] = $post_parent_terms_ids;
         }
-        $posts = get_posts($args);
+        $cache_key = "related_posts_v2_by_post_id_".md5(serialize($args));
+        $posts = get_data_from_cache($cache_key, 'list_posts',TIME_CACHE_SINGLE_BLOCS , function() use($args){
+            $posts = get_posts($args);
+            return $posts;
+        });
+    
     }
 
     if (empty($posts)) {
         $bloc_title = "مقالات اخرى";
         unset($args['category']);
-        $posts = get_posts($args);
+        $cache_key = "related_posts_v3_by_post_id_".md5(serialize($args));
+        $posts = get_data_from_cache($cache_key, 'list_posts',TIME_CACHE_SINGLE_BLOCS , function() use($args){
+            $posts = get_posts($args);
+            return $posts;
+        });
     }
 
     return ['posts' => $posts, 'bloc_title' => $bloc_title];
