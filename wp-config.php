@@ -1,7 +1,8 @@
 <?php
 /** Enable W3 Total Cache */
-define('WP_CACHE', true); // Added by W3 Total Cache
-
+define('WP_CACHE', true);
+define('MEMCACHED_HOST', '127.0.0.1'); 
+define('MEMCACHED_PORT', 11211);
 /** Enable W3 Total Cache */
 
 
