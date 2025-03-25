@@ -64,9 +64,7 @@ class Core_seo_adaptation
         add_action('wp_head', [$this, 'add_more_metas']);
 
         ### performance
-        // save meats seo 
-        add_action('wp_after_insert_post',  [$this,'save_keywords_in_meta'],10,2);
-        add_action('wp_after_insert_post',  [$this,'purge_ldjson_after_save_job'],10,2);
+
         
         // reindex
         add_action('save_post', [$this, 'reindex_og_and_canonical_on_publish'], 10, 3);
@@ -159,14 +157,14 @@ class Core_seo_adaptation
             return;
         }
         global $post;
-        if ($post->post_status != "publish") 
-            return;
+        if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE || $post->post_status != "publish") return;
 
-        $ld_json = get_post_meta($post->ID,"ld_json_news",true);
-        if(empty($ld_json)){
-            $ld_json = $this->generate_news_json_ld($post);
-            update_post_meta($post->ID,"ld_json_news",$ld_json);
-        }
+
+        $cache_key = "ld_json_news_post_id_".$post->ID;
+        $ld_json = get_data_from_cache($cache_key, 'ld_json',TIME_SINGLE_DATA_STATIC , function() use ($post){
+            return $this->generate_news_json_ld($post);
+        });
+        $ld_json = $this->convert_array_to_script_LD_JSON($ld_json);
         echo $ld_json;
 
     }
@@ -207,29 +205,11 @@ class Core_seo_adaptation
         update_option("correct_post_name_column_length",1);
     }
 
-    function purge_ldjson_after_save_job($post_id,$post){
-        if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE || $post->post_status != "publish" || $post->post_type != "jobs") 
-            return;
-        update_post_meta($post->ID,"ld_json_job","");
-
-    }
-
     function remove_web_page_ldJson_for_jobs($return){
         if(is_singular("jobs")){
             $return = [];
         }
         return $return;
-    }
-
-    function save_keywords_in_meta($post_id,$post) {
-        if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE || $post->post_status != "publish") return;
-
-        global $post_types_supported;
-        if (!in_array($post->post_type,$post_types_supported)) {
-            return;
-        }
-        
-        $this->generate_keywords_meta($post);
     }
 
     function generate_keywords_meta($post){
@@ -705,6 +685,15 @@ class Core_seo_adaptation
                     "unitText" => "MONTH" // Adjust unit (YEAR, MONTH, HOUR, etc.)
                 )
             );
+            $json_ld["baseSalary"] = array( // Add estimatedSalary directly under JobPosting
+                "@type" => "MonetaryAmount",
+                "currency" => "MAD", // Moroccan Dirham
+                "value" => array(
+                    "@type" => "QuantitativeValue",
+                    "value" => $estimated_salary - 1500, // Use estimatedSalary meta
+                    "unitText" => "MONTH" // Adjust unit (YEAR, MONTH, HOUR, etc.)
+                )
+            );
         }
         
 
@@ -715,21 +704,26 @@ class Core_seo_adaptation
             $json_ld["jobStartDate"] = $job_start_date;
         }
 
+        return $json_ld;
+
         // Output the JSON-LD
-        return '<script type="application/ld+json">' . json_encode($json_ld, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) . '</script>';
+    }
+
+    function convert_array_to_script_LD_JSON($json_ld){
+        // Output the JSON-LD
+        return '<script type="application/ld+json">' . json_encode($json_ld, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) . '</script>';
     }
 
     function add_custom_job_json_ld() {
         if (is_singular('jobs')) {
             global $post;
-            if ($post->post_status != "publish") 
-                return;
+            if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE || $post->post_status != "publish") return;
 
-            $ld_json = get_post_meta($post->ID,"ld_json_job",true);
-            if(empty($ld_json)){
-                $ld_json = $this->generate_job_json_ld($post);
-                update_post_meta($post->ID,"ld_json_job",$ld_json);
-            }
+            $cache_key = "ld_json_job_post_id_".$post->ID;
+            $ld_json = get_data_from_cache($cache_key, 'ld_json',TIME_SINGLE_DATA_STATIC ,function() use($post){
+                return $this->generate_job_json_ld($post);
+            });
+            $ld_json = $this->convert_array_to_script_LD_JSON($ld_json);
             echo $ld_json;
         }
     }

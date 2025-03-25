@@ -18,6 +18,7 @@ if (!defined('CACHE_VERSION_CDN')) {
 
 
 // TIMES CACHE DATA
+define('TIME_SINGLE_DATA_STATIC', 60*60*24*15); // Like ld+json
 define('TIME_BLOC_SITE_STATIC', 60*60*24*10);
 define('TIME_BLOC_SITE', 60*60*24*7);
 define('TIME_BLOC_HR', 60*60*24*2);
