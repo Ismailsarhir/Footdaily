@@ -149,7 +149,7 @@ class Core_seo_adaptation
         if (!empty($keywords_list)) {
             $news_article_json_ld["keywords"] = esc_html($keywords_list);
         }
-        return '<script type="application/ld+json">' . json_encode($news_article_json_ld, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) . '</script>';
+        return $news_article_json_ld;
     }
 
     function add_news_article_json_ld() {
@@ -166,7 +166,6 @@ class Core_seo_adaptation
         });
         $ld_json = $this->convert_array_to_script_LD_JSON($ld_json);
         echo $ld_json;
-
     }
 
     function generate_breadcrumb_json_ld() {
