@@ -25,6 +25,11 @@ wp-config.php
 /wp-content/upgrade-temp-backup
 /wp-content/cache
 /wp-content/advanced-cache.php
+
+/wp-content/themes/next-hour
+/wp-content/themes/docti
+/wp-content/themes/tawdifenet
+
 scripts/temp/
 .well-known
 .DS_Store
