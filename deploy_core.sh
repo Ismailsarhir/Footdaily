@@ -12,4 +12,4 @@ git reset --hard origin/master
 echo "Cleaning up untracked files..."
 git clean -df
 
-echo "Update complete!"
+echo "Update complete (CORE)!"
