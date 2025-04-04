@@ -100,8 +100,8 @@ if(strpos( $_SERVER['HTTP_HOST']  , 'next-hours') !== false){
 		define('WP_DEBUG_DISPLAY', true);
 		define('WP_DEBUG', true);
 		define('IS_PROD', false);
-		define('IS_PREPROD', true);
-		define('IS_LOCAL', false);
+		define('IS_PREPROD', false);
+		define('IS_LOCAL', true);
 		define( 'DB_NAME', 'nexthours_db' );
 		define('DOMAIN_NAME', "next-hours.env");
 	
@@ -121,6 +121,8 @@ if(strpos( $_SERVER['HTTP_HOST']  , 'next-hours') !== false){
 		define('DOMAIN_NAME', "pp.next-hour.net");
 	}elseif( strpos( $_SERVER['HTTP_HOST']  , 'next-hours.com') !== false ){
 		define( 'DB_PASSWORD', 'RKs9b23NZ__Eq17zBi9S' );
+		define('WP_DEBUG_DISPLAY', false);
+		define('WP_DEBUG', false);
 		define('DB_HOST', 'localhost');
 		define( 'WP_HOME', 'https://www.next-hours.com/' );
 		define( 'WP_SITEURL', 'https://www.next-hours.com/' );

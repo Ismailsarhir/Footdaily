@@ -1,0 +1,32 @@
+#!/bin/bash
+
+# CORE
+cd /home/ayoub/tawdife.net-v2 || exit
+git fetch origin
+git reset --hard origin/master
+git clean -df
+
+echo "Update complete (CORE)!"
+
+
+# TAWDIFE
+cd /home/ayoub/tawdife.net-v2/wp-content/themes/tawdifenet || exit
+echo "Fetching latest changes..."
+git reset --hard origin/master
+git clean -df
+echo "Update complete (TAWDIFE)!"
+
+# DOCTI
+cd /home/ayoub/tawdife.net-v2/wp-content/themes/docti || exit
+git fetch origin
+git reset --hard origin/master
+git clean -df
+echo "Update complete (DOCTI)!"
+
+
+# DOCTI
+cd /home/ayoub/tawdife.net-v2/wp-content/themes/next-hour || exit
+git fetch origin
+git reset --hard origin/master
+git clean -df
+echo "Update complete (NEXT-HOURS)!"

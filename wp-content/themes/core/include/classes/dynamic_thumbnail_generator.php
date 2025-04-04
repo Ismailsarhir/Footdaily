@@ -218,17 +218,24 @@ class Dynamic_thumbnail_generator {
     }
 
     private function prepareText() {
-        require_once PATH_TEMPLATE_CORE . '/vendor/ar-php/ar-php/I18N/Arabic.php';
-        $Arabic = new I18N_Arabic('Glyphs');
+        global $web_config;
+
         $post_title = get_post_meta($this->post_id, "short_title", true);
         $post_title = !empty($post_title) ? $post_title : get_the_title($this->post_id);
         $post_title = $this->fix_spcail_caracters_in_title($post_title);
-        $post_title = $Arabic->utf8Glyphs($post_title);
-        $arabicNumbers = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
-        $frenchNumbers = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
-        $post_title = str_replace($arabicNumbers, $frenchNumbers, $post_title);
+        
+        if(!empty($web_config["content_is_arabic"])){
+            require_once PATH_TEMPLATE_CORE . '/vendor/ar-php/ar-php/I18N/Arabic.php';
+            $Arabic = new I18N_Arabic('Glyphs');
+            $post_title = $Arabic->utf8Glyphs($post_title);
+            $arabicNumbers = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+            $frenchNumbers = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+            $post_title = str_replace($arabicNumbers, $frenchNumbers, $post_title);
+            $font_path = get_stylesheet_directory() . '/assets/stylesheets/fonts/IBMPlexSansArabic-Bold.ttf';
+        }else{
+            $font_path = PATH_TEMPLATE_CORE . '/assets/stylesheets/fonts/Roboto/Roboto_Condensed-Bold.ttf';
+        }
 
-        $font_path = get_stylesheet_directory() . '/assets/stylesheets/fonts/IBMPlexSansArabic-Bold.ttf';
         if (file_exists($font_path)) {
             $font_size = 60;
             $angle = 0;

@@ -58,6 +58,8 @@ class Core_seo_adaptation
         add_filter('xmlsf_news_post_types',[$this,'custom_news_sitemap_post_types']);
         if(!empty($web_config["content_is_arabic"])){
             add_filter('xmlsf_news_language', [$this, 'change_news_sitemap_language_to_AR']);
+        }else{
+            add_filter('xmlsf_news_language', [$this, 'change_news_sitemap_language_to_EN']);
         }
 
         ### more metas
@@ -77,7 +79,6 @@ class Core_seo_adaptation
         ### correct arabic permalinks   
         if(!empty($web_config["content_is_arabic"])){
             add_action( 'admin_init', [$this,'increase_post_name_column_length']);
-
         }     
 
     }
@@ -122,7 +123,8 @@ class Core_seo_adaptation
             "description" => esc_html(get_the_excerpt($post)),
             "author" => [
                 "@type" => "Person",
-                "name" => "Sanaa"
+                "name" =>  !empty($this->author) ? $this->author : "Sanaa",
+
             ],
             "publisher" => [
                 "@type" => "Organization",
@@ -180,7 +182,7 @@ class Core_seo_adaptation
                 '@type' => 'BreadcrumbList',
                 'itemListElement' => $ldjson_breadcrumbs
             );
-            echo '<script type="application/ld+json">' . json_encode($json_ld, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) . '</script>';
+            echo $this->convert_array_to_script_LD_JSON($json_ld);
         }
 
     }
@@ -224,7 +226,10 @@ class Core_seo_adaptation
         global $web_config;
         if(!empty($web_config["content_is_arabic"])){
             echo '<meta http-equiv="content-language" content="ar" />';
+        }else{
+            echo '<meta http-equiv="content-language" content="en" />';
         }
+        
         echo "<meta content='blogger' name='generator'/>";
         echo "<meta content='text/html; charset=UTF-8' http-equiv='Content-Type'/>";
         echo "<meta content='{$this->home_url}' name='twitter:domain'/>";
@@ -308,6 +313,11 @@ class Core_seo_adaptation
         $language = 'ar';
         return $language;
     }
+
+    function change_news_sitemap_language_to_EN(){
+        $language = 'en';
+        return $language;
+    }
     
     function add_og_image_alt_tag(){
         $image_alt = $this->adapter_content_meta_title();
@@ -363,27 +373,35 @@ class Core_seo_adaptation
     }
     function custom_wpseo_locale($locale)
     {
-        return 'ar_AR';
+        if(!empty($web_config["content_is_arabic"])){
+            return 'ar_AR';
+        }else{
+            return 'en_US';
+        }
     }
 
     function custom_wpseo_opengraph_type($type)
     {
 
-        if (is_search() || is_category() || is_tag() || is_archive() || is_singular('post')) {
+        if (is_wp_home()) {
+            return 'blog';
+        }elseif (is_search() || is_category() || is_tag() || is_archive() || is_singular('post') || is_singular('news')) {
             return 'article';
-        }
-
-        if (is_singular('jobs')) {
+        }elseif (is_singular('jobs')) {
             return 'profile';
         }
+
 
         return 'website';
     }
 
     function custom_wpseo_twitter_metatags($twitter_metatags)
     {
-        if (isset($twitter_metatags['twitter:label1'])) {
-            $twitter_metatags['twitter:label1'] = 'وقت القراءة المتوقع'; // Arabic for "Est. reading time"
+        global $web_config;
+        if(!empty($web_config["content_is_arabic"])){
+            $twitter_metatags['twitter:label1'] = 'وقت القراءة المتوقع';
+        }else{
+            $twitter_metatags['twitter:label1'] = 'Estimated Reading Time';
         }
         return $twitter_metatags;
     }
@@ -601,9 +619,9 @@ class Core_seo_adaptation
         $post_url = get_permalink($post);
         $post_date_published = get_the_date('c');
         $site_url = get_bloginfo('url');
-        $is_telecommute_or_international  = has_category(["الوظائف-عن-بُعد","وظائف-دولية"],$post);
+        $is_telecommute_or_international  = !empty($web_config["is_tawdife"])  ? has_category(["الوظائف-عن-بُعد","وظائف-دولية"],$post) : has_category(["remote-jobs","international-jobs"],$post);
         // Get meta values
-        $metas_key = ["estimated_salary","job_level","job_end_date","job_start_date"];
+        $metas_key = ["estimated_salary","job_level","job_end_date","job_start_date","job_place_city","job_place_country"];
         foreach($metas_key as $meta_key){
             if(isset($cache_data[$meta_key])){
                 $$meta_key = $cache_data[$meta_key];
@@ -636,64 +654,105 @@ class Core_seo_adaptation
         );
 
         if($is_telecommute_or_international){
-            $estimated_salary = 12000;
+            $estimated_salary = empty($web_config["is_tawdife"]) ? 1200 : 12000;
             $json_ld["jobLocation"] = array(
                 "@type" => "Place",
                 "name" => "Remote"
             );
             $json_ld["jobLocationType"] = "TELECOMMUTE";
         }else{
-            $json_ld["jobLocation"] = array(
-                "@type" => "Place",
-                "address" => array(
-                    "streetAddress" => "Avenue Mohammed V",
-                    "addressRegion" => "Rabat-Salé-Kénitra",
-                    "@type" => "PostalAddress",
-                    "addressCountry" => "Morocco", // Set country to Morocco
-                    "postalCode" => "10000",
-                    "addressLocality" => "Rabat",
-                )
-            );
+            if(!empty($web_config["is_tawdife"])){
+                $json_ld["jobLocation"] = array(
+                    "@type" => "Place",
+                    "address" => array(
+                        "streetAddress" => "Avenue Mohammed V",
+                        "addressRegion" => "Rabat-Salé-Kénitra",
+                        "@type" => "PostalAddress",
+                        "addressCountry" => "Morocco", // Set country to Morocco
+                        "postalCode" => "10000",
+                        "addressLocality" => "Rabat",
+                    )
+                );
+            }elseif(!empty($job_place_country) || !empty($job_place_city)){
+                $json_ld["jobLocation"] = array(
+                    "@type" => "Place"
+                );
+                if(!empty($job_place_country)){
+                    $json_ld["jobLocation"]["address"]["addressCountry"] = $job_place_country;
+                }
+                if(!empty($job_place_city)){
+                    $json_ld["jobLocation"]["address"]["addressLocality"] = $job_place_city;
+                }
+            }
+
         }
 
-        // Add meta fields only if they are not empty
+        
         $json_ld["employmentType"] = "FULL_TIME";
-        
-        
-
         if (!empty($job_level)) {
             $json_ld["relevantOccupation"] = array(
                 "@type" => "Occupation",
                 "name" => $job_level,
-                "occupationLocation" => array( // Add occupationLocation
-                    "@type" => "City",
-                    "name" => "Morocco" // Set location to Morocco
-                )
             );
+            if(!empty($web_config["is_tawdife"])){
+                $json_ld["relevantOccupation"]["occupationLocation"] = array(
+                    "@type" => "City",
+                    "name" => "Morocco"
+                );
+            }elseif(!empty($job_place_city)){
+                $json_ld["relevantOccupation"]["occupationLocation"] = array(
+                    "@type" => "City",
+                    "name" => $job_place_city
+                );
+            }
         }
 
         $job_level_key = !empty($job_level_key) ? $job_level_key : "DEFAULT";
-        $estimated_salary = !empty($estimated_salary) ? $estimated_salary : $object_jobs->get_estimated_salary($job_level_key);
-        if(!empty($estimated_salary)){
-            $json_ld["estimatedSalary"] = array( // Add estimatedSalary directly under JobPosting
-                "@type" => "MonetaryAmount",
-                "currency" => "MAD", // Moroccan Dirham
-                "value" => array(
-                    "@type" => "QuantitativeValue",
-                    "value" => $estimated_salary, // Use estimatedSalary meta
-                    "unitText" => "MONTH" // Adjust unit (YEAR, MONTH, HOUR, etc.)
-                )
-            );
-            $json_ld["baseSalary"] = array( // Add estimatedSalary directly under JobPosting
-                "@type" => "MonetaryAmount",
-                "currency" => "MAD", // Moroccan Dirham
-                "value" => array(
-                    "@type" => "QuantitativeValue",
-                    "value" => $estimated_salary - 1500, // Use estimatedSalary meta
-                    "unitText" => "MONTH" // Adjust unit (YEAR, MONTH, HOUR, etc.)
-                )
-            );
-        }
+        
+            if(!empty($web_config["is_tawdife"])){
+                $estimated_salary = !empty($estimated_salary) ? $estimated_salary : $object_jobs->get_estimated_salary($job_level_key);
+                if(!empty($estimated_salary)){
+                    $json_ld["estimatedSalary"] = array( // Add estimatedSalary directly under JobPosting
+                        "@type" => "MonetaryAmount",
+                        "currency" => "MAD", // Moroccan Dirham
+                        "value" => array(
+                            "@type" => "QuantitativeValue",
+                            "value" => $estimated_salary, // Use estimatedSalary meta
+                            "unitText" => "MONTH" // Adjust unit (YEAR, MONTH, HOUR, etc.)
+                        )
+                    );
+                    $json_ld["baseSalary"] = array( // Add estimatedSalary directly under JobPosting
+                        "@type" => "MonetaryAmount",
+                        "currency" => "MAD", // Moroccan Dirham
+                        "value" => array(
+                            "@type" => "QuantitativeValue",
+                            "value" => $estimated_salary - 1500, // Use estimatedSalary meta
+                            "unitText" => "MONTH" // Adjust unit (YEAR, MONTH, HOUR, etc.)
+                        )
+                    );
+                }
+            }elseif(!empty($estimated_salary)){
+                $json_ld["estimatedSalary"] = array( // Add estimatedSalary directly under JobPosting
+                    "@type" => "MonetaryAmount",
+                    "currency" => "USD", // US Dollar
+                    "value" => array(
+                        "@type" => "QuantitativeValue",
+                        "value" => $estimated_salary, // Use estimatedSalary meta
+                        "unitText" => "MONTH" // Adjust unit (YEAR, MONTH, HOUR, etc.)
+                    )
+                );
+                $json_ld["baseSalary"] = array( // Add baseSalary directly under JobPosting
+                    "@type" => "MonetaryAmount",
+                    "currency" => "USD", // US Dollar
+                    "value" => array(
+                        "@type" => "QuantitativeValue",
+                        "value" => $estimated_salary - 150, // Adjust base salary
+                        "unitText" => "MONTH" // Adjust unit (YEAR, MONTH, HOUR, etc.)
+                    )
+                );
+            }
+
+        
         
 
         
@@ -710,7 +769,12 @@ class Core_seo_adaptation
 
     function convert_array_to_script_LD_JSON($json_ld){
         // Output the JSON-LD
-        return '<script type="application/ld+json">' . json_encode($json_ld, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) . '</script>';
+        global $web_config;
+
+        if(!empty($web_config["content_is_arabic"])){
+            return '<script type="application/ld+json">' . json_encode($json_ld, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) . '</script>';
+        }
+        return '<script type="application/ld+json">' . json_encode($json_ld, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) . '</script>';
     }
 
     function add_custom_job_json_ld() {

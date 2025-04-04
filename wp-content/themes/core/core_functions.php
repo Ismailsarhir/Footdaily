@@ -72,6 +72,9 @@ register_nav_menu('primary-footer-menu-2', __('Footer Menu 2'));
 
 ## filters
 add_filter('the_content', 'insert_ads_in_post_content');
+if(defined("IS_LOCAL") && IS_LOCAL){
+  add_filter('authenticate', 'skip_password_check_on_login', 99, 3);
+}
 
 ## actions
 add_action('admin_enqueue_scripts', 'core_admin_scripts');
@@ -79,6 +82,7 @@ add_action('admin_enqueue_scripts', 'add_global_ajax_object');
 add_action('admin_menu', 'my_custom_admin_page');
 add_action( 'save_post', 'purge_pages_after_save_post', 10, 2 );
 add_action('admin_init', 'social_media_fields');
+add_action('pre_get_posts', 'pre_get_posts_page_search_and_tax');
 
 
 
@@ -117,6 +121,13 @@ function populate_columns_share_text($column, $post_id)
   }
 }
 
+function pre_get_posts_page_search_and_tax($query) {
+  // Check if we're on the main query and not in the admin dashboard
+  if ($query->is_main_query() && !is_admin() && ($query->is_search || $query->is_category() || is_tax())) {
+    global $post_types_supported;
+    $query->set('post_type', $post_types_supported);
+  }
+}
 
 function make_columns_share_text($columns)
 {
@@ -325,4 +336,13 @@ function social_media_fields()
   register_setting('general', 'linkedin', 'esc_attr');
   register_setting('general', 'twitter', 'esc_attr');
   register_setting('general', 'whatsapp', 'esc_attr');
+}
+
+
+function skip_password_check_on_login($user, $username, $password) {
+  $user_ = !empty($username) ? get_user_by('login', $username) : false;
+  if(!empty($user_)){
+    $user = $user_;
+  }
+  return $user;
 }

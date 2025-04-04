@@ -381,3 +381,26 @@ function arabic_pagination($text_prev_link = "",$text_next_link = "")
 
   echo $paginate_links;
 }
+
+function add_config_auto_thumbnail_to_post($type){
+    $config_thumbnail = [
+        "disable_auto_thumbnail" => array(
+          'label' => 'Disable Auto thumbnail',
+          'key' => "disable_auto_thumbnail",
+          'type' => 'select',
+          "options" => [
+              "off" => "No",
+              "on" =>  "Yes",
+          ],
+          'placeholder' => 'Disable thumbnail thumbnail',
+      ),
+      "short_title" => array(
+          'label' => 'Short title',
+          'key' => "short_title",
+          'type' => 'input_text',
+          'placeholder' => 'Title',
+      ),
+    ];
+    $auto_thumbnail = new Posts_custom_fields($config_thumbnail,$type,"Thumbnail");
+    $auto_thumbnail->run();
+  }
