@@ -63,7 +63,7 @@ $social_media = ['facebook','instagram','linkedin','twitter','threads','whatsapp
 # support themes
 global $post_types_supported,$taxonomy_supported;
 $post_types_supported = ["post", "jobs", "news","tutorial","faq","reviews","stories","tips","biographies","quiz","projects","sport"];
-$taxonomy_supported = ["category","post_tag","tutorial_category","faq_category","projects_category","quiz_category","review_category","sport_category","tips_category","biography_category"];
+$taxonomy_supported = ["category","post_tag","tutorial_category","story_category","faq_category","projects_category","quiz_category","review_category","sport_category","tips_category","biography_category"];
 
 add_theme_support('post-thumbnails');
 register_nav_menu('primary-header-menu', __('Header Menu'));
@@ -141,7 +141,7 @@ function core_admin_scripts()
   $screen = get_current_screen();
   global $web_config;
   if (!empty($screen->base)) {
-    if ($screen->base == 'edit' && $web_config["use_BO_shareText_and_imagedDownload"]) {
+    if ($screen->base == 'edit' && !empty($web_config["use_BO_shareText_and_imagedDownload"])) {
       wp_enqueue_script('core_bo_shareText_and_imagedDownload', PATH_URI_TEMPLATE_CORE . '/assets/javascripts/admin/bo_shareText_and_imagedDownload.js', array('jquery'), CACHE_VERSION_CDN, true);
     } elseif ($screen->base == "toplevel_page_site-options") {
       wp_enqueue_script('core_bo_site_options', PATH_URI_TEMPLATE_CORE . '/assets/javascripts/admin/core_bo_site_options.js', array('jquery'), CACHE_VERSION_CDN, true);
