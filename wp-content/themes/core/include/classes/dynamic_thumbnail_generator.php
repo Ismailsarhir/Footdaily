@@ -159,6 +159,7 @@ class Dynamic_thumbnail_generator {
         }
 
         $image_contents = file_get_contents($this->image_path);
+    
         if ($image_contents === false) {
             return false;
         }

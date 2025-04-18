@@ -119,7 +119,12 @@ function seo_link($tag_a, $force_blank = false)
 
 function get_related_posts_by_post_id($post)
 {
-    $bloc_title = "مقالات مشابهة";
+    global $web_config;
+    if(!empty($web_config["content_is_arabic"])){
+        $bloc_title = "مقالات مشابهة";
+    }else{
+        $bloc_title = "Related articles";
+    }
     $post_terms = $post->post_type == "tutorial" ? wp_get_post_terms($post->ID, "tutorial_category", ["fields" => "all"]) : wp_get_post_categories($post->ID, ["fields" => "all"]);
     $post_terms_ids = [];
     $post_parent_terms_ids = [];
@@ -183,7 +188,11 @@ function get_related_posts_by_post_id($post)
     }
 
     if (empty($posts)) {
-        $bloc_title = "مقالات اخرى";
+        if(!empty($web_config["content_is_arabic"])){
+            $bloc_title = "مقالات اخرى";
+        }else{
+            $bloc_title = "Other Articles";
+        }
         unset($args['category']);
         $cache_key = "related_posts_v3_by_post_id_".md5(serialize($args));
         $posts = get_data_from_cache($cache_key, 'list_posts',TIME_CACHE_SINGLE_BLOCS , function() use($args){
@@ -221,9 +230,14 @@ function get_data_share_post($post_id, $force_no_shorturl = false)
         return array("status" => 404, 'error' => 'post not found.');
     }
 
-    $post_excerpt = $post->post_excerpt;
-    $text_shorturl = $post->post_type == "jobs" ? "التفاصيل الكاملة وطريقة التقديم عبر الرابط" : "التفاصيل الكاملة عبر الرابط";
+    global $web_config;
 
+    $post_excerpt = $post->post_excerpt;
+    if(!empty($web_config["content_is_arabic"])){
+        $text_shorturl = $post->post_type == "jobs" ? "التفاصيل الكاملة وطريقة التقديم عبر الرابط" : "التفاصيل الكاملة عبر الرابط";
+    }else{
+        $text_shorturl = $post->post_type == "jobs" ? "Full details and how to apply via the link" : "Full details via the link";
+    }
     $is_shorturl = false;
     $permalink = get_permalink($post_id);
     if (!$force_no_shorturl) {

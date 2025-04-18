@@ -97,8 +97,8 @@ if(strpos( $_SERVER['HTTP_HOST']  , 'next-hours') !== false){
 		define('DB_HOST', 'db');
 		define( 'WP_HOME', 'http://next-hours.env/' );
 		define( 'WP_SITEURL', 'http://next-hours.env/' );
-		define('WP_DEBUG_DISPLAY', true);
-		define('WP_DEBUG', true);
+		define('WP_DEBUG_DISPLAY', false);
+		define('WP_DEBUG', false);
 		define('IS_PROD', false);
 		define('IS_PREPROD', false);
 		define('IS_LOCAL', true);
