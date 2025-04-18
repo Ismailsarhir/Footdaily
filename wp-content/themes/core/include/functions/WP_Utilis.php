@@ -209,7 +209,7 @@ function add_preload_thumbnail_single()
     if (is_single()) {
         global $post;
         if (has_post_thumbnail($post->ID)) {
-            $thumb_url = get_the_post_thumbnail_url($post->ID, 'full');
+            $thumb_url = core_get_the_post_thumbnail_url($post->ID, 'full');
             $thumb_extension = pathinfo($thumb_url, PATHINFO_EXTENSION); // Get the image extension
             if ($thumb_url) {
                 echo '<link rel="preload" as="image" href="' . esc_url($thumb_url) . '" type="image/' . esc_attr($thumb_extension) . '">';
@@ -418,3 +418,9 @@ function add_config_auto_thumbnail_to_post($type){
     $auto_thumbnail = new Posts_custom_fields($config_thumbnail,$type,"Thumbnail");
     $auto_thumbnail->run();
   }
+
+function core_get_the_post_thumbnail_url($post, $size = 'post-thumbnail'){
+    return get_the_post_thumbnail_url($post, $size);
+}
+
+  

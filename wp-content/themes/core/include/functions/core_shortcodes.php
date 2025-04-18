@@ -47,7 +47,7 @@ function read_also_shortcode($atts)
                 $related_posts->the_post();
 
                 $output .= '<div class="post-thumbnail col-sm-3 col-md-3 col-lg-3" >';
-                $thumbnail_url = get_the_post_thumbnail_url(get_the_ID(), 'thumbnail_365_200', NULL);
+                $thumbnail_url = core_get_the_post_thumbnail_url(get_the_ID(), 'thumbnail_365_200', NULL);
                 $post_thumbnail = $thumbnail_url ? $thumbnail_url : $placeholder_src;
                 if (!empty($post_thumbnail)) {
                     $output .= '<img src="' . $post_thumbnail . '" alt="' . get_the_title() . '">';

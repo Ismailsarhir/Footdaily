@@ -19,7 +19,7 @@
         $home_last_posts .= '<div class="post-item col-sm-6 col-md-6 '.$post_item_class.'">';
         $home_last_posts .= '<a class="post-link" href="'.get_permalink($post).'" >';
         $home_last_posts .= '<div class="post-item-img">';
-        $thumbnail_url  = get_the_post_thumbnail_url($post->ID , 'thumbnail_365_200');
+        $thumbnail_url  = core_get_the_post_thumbnail_url($post->ID , 'thumbnail_365_200');
         $thumbnail_url = $thumbnail_url ? $thumbnail_url : $placeholder_src;
         $home_last_posts .=  '<img src="'.$placeholder_src.'" data-src="'.$thumbnail_url.'" alt="'.$post->post_title.'" srcset=""></div>';
         $home_last_posts .= '<div class="post-item-title">'.$post->post_title.'</div></a></div>';

@@ -100,7 +100,7 @@ class Core_seo_adaptation
 
     function generate_news_json_ld($post){    
         global $web_config;
-        $thumb_url = get_the_post_thumbnail_url($post->ID, 'full');
+        $thumb_url = core_get_the_post_thumbnail_url($post->ID, 'full');
         $width = 800;
         $height = 600;
         if(!$thumb_url){
@@ -330,7 +330,7 @@ class Core_seo_adaptation
         if (is_single()) {
             global $post;
             if (has_post_thumbnail($post->ID)) {
-                $thumb_url = get_the_post_thumbnail_url($post->ID, 'full');
+                $thumb_url = core_get_the_post_thumbnail_url($post->ID, 'full');
                 $thumb_extension = pathinfo($thumb_url, PATHINFO_EXTENSION); // Get the image extension
                 if ($thumb_url) {
                     echo '<link rel="preload" as="image" href="' . esc_url($thumb_url) . '" type="image/' . esc_attr($thumb_extension) . '">';
@@ -419,7 +419,7 @@ class Core_seo_adaptation
 
         if (is_single()) {
             global $post;
-            $post_thumb = get_the_post_thumbnail_url($post->ID);
+            $post_thumb = core_get_the_post_thumbnail_url($post->ID);
             if (!empty($post_thumb)) {
                 $twitter_image = $post_thumb;
             }

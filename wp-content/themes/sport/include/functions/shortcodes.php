@@ -78,7 +78,7 @@ function sidebar_most_popular_shortcode($atts)
                                 <?php $post_url =  get_permalink($post); ?>
                                 <a target="_self" title="<?php echo  $post->post_title ?>" href="<?php echo  $post_url ?>">
                                     <?php 
-                                        $post_thumbnail = get_the_post_thumbnail_url($post->ID, 'thumbnail_142_78'); 
+                                        $post_thumbnail = core_get_the_post_thumbnail_url($post->ID, 'thumbnail_142_78'); 
                                         $post_thumbnail = $post_thumbnail ? $post_thumbnail : $placeholder_src;
                                     ?>
                                     <img width="142" height="78" src="<?php echo $placeholder_src ?>" data-src="<?php echo $post_thumbnail ?>" class="mp-item-thumbnail" alt="<?php echo $post->post_title ?>">

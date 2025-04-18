@@ -8,7 +8,7 @@
                 ?>
                 <img src="<?php echo $placeholder_src ?>" data-src="<?php echo TEMPLATE_DIRECTORY_URI ?>/assets/images/logo.png" alt="sport logo">
             </div>
-            <h1> تابعنا على !!</h1>
+            <h3> تابعنا على !!</h3>
             <div class="social-links row">
                 <?php
                 $social_media_template = apply_filters('social_media_template', 'include/templates/social_media.php');

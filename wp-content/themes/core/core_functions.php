@@ -113,7 +113,7 @@ function populate_columns_share_text($column, $post_id)
     $btn_share_text = "<input type='button' class='button' onclick='click_btn_share_text($post_id)' value='Share text'>";
     echo $btn_share_text;
 
-    $thumbnail_url = get_the_post_thumbnail_url($post_id, "full");
+    $thumbnail_url = core_get_the_post_thumbnail_url($post_id, "full");
     if (!empty($thumbnail_url)) {
       $thumbnail_url = esc_url($thumbnail_url);
       $btn_thumb = "<input style='margin-top:5px' type='button' class='button' onclick='click_btn_download_thumb_post(\"{$thumbnail_url}\", {$post_id})' value='Download Image'>";

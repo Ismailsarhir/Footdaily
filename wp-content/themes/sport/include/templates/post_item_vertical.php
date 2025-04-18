@@ -7,7 +7,7 @@ $post_title = !empty($post->post_title) ? $post->post_title : '';
             <div class="post-thumbnail">
                 <?php
                 $placeholder_src = TEMPLATE_DIRECTORY_URI."/assets/images/placeholder_small.png";
-                $thumbnail_url = get_the_post_thumbnail_url($post, 'thumbnail_365_200', NULL);
+                $thumbnail_url = core_get_the_post_thumbnail_url($post, 'thumbnail_365_200', NULL);
                 $thumbnail_url = $thumbnail_url ? $thumbnail_url : $placeholder_src;
     
                 $thumbnail = '<img src="'.$placeholder_src.'"  data-src="' . $thumbnail_url . '" alt="' . $post_title . '">';

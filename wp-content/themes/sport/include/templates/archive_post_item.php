@@ -8,7 +8,7 @@ $post_item_classes =  is_archive() ? "col-xs-12 col-sm-6 col-md-6" : "col-sm-12 
         <div class="post-thumbnail">
             <?php
             $placeholder_src = !core_wp_is_mobile() ? TEMPLATE_DIRECTORY_URI . "/assets/images/placeholder.png" : TEMPLATE_DIRECTORY_URI . "/assets/images/placeholder_small.png";
-            $thumbnail_url = get_the_post_thumbnail_url($post, 'thumbnail_365_200', NULL);
+            $thumbnail_url = core_get_the_post_thumbnail_url($post, 'thumbnail_365_200', NULL);
             $thumbnail_url = $thumbnail_url ? $thumbnail_url : $placeholder_src;
 
             $thumbnail = '<img  src="'.$placeholder_src.'"  data-src="' . $thumbnail_url . '" alt="' . $post_title . '">';
