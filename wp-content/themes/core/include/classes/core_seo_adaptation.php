@@ -87,7 +87,7 @@ class Core_seo_adaptation
         if(is_string($items)){
             $items = explode("</a>",$items);
             foreach($items as $key => $item){
-                if(strpos($item,DOMAIN_NAME) === false){
+                if(strpos($item,DOMAIN_NAME) === false && strpos($item,"href='/") !== false && strpos($item,'href="/') !== false  ){
                     $items[$key] = str_replace("<a","<a target='_blank' ",$item);
                 }
             }
