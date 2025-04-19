@@ -155,7 +155,8 @@ class Core_seo_adaptation
     }
 
     function add_news_article_json_ld() {
-        if (!is_singular("news")) {
+        global $post;
+        if (!is_singular("news") && !has_category("news",$post)) {
             return;
         }
         global $post;
@@ -272,7 +273,7 @@ class Core_seo_adaptation
             echo "<meta content='article' property='og:type'/>";
             echo "<meta content='{$post->post_title}' name='twitter:title'/>";
 
-        }elseif(is_category()){
+        }elseif(is_category()  || is_tax()){
             $current_category = $this->get_current_category();
             if(!empty($current_category)){
                 echo "<meta content='{$current_category->name}' name='twitter:title'/>";
@@ -384,10 +385,10 @@ class Core_seo_adaptation
 
         if (is_wp_home()) {
             return 'blog';
-        }elseif (is_search() || is_category() || is_tag() || is_archive() || is_singular('post') || is_singular('news')) {
-            return 'article';
         }elseif (is_singular('jobs')) {
             return 'profile';
+        }elseif (is_search() || is_category() || is_tag() || is_archive() || is_single()) {
+            return 'article';
         }
 
 
@@ -422,7 +423,7 @@ class Core_seo_adaptation
             if (!empty($post_thumb)) {
                 $twitter_image = $post_thumb;
             }
-        } elseif (is_category()) {
+        } elseif (is_category()  || is_tax()) {
             $current_category = $this->get_current_category();
             if(!empty($current_category)){
                 $cat_thumb_id = get_term_meta($current_category->term_id, 'thumbnail_id', true);
@@ -440,7 +441,7 @@ class Core_seo_adaptation
     function custom_wpseo_image_url($image_url)
     {
 
-        if (is_category()) {
+        if (is_category()  || is_tax()) {
             $current_category = $this->get_current_category();
             if(!empty($current_category)){
                 $cat_thumb_id = get_term_meta($current_category->term_id, 'thumbnail_id', true);
@@ -489,7 +490,7 @@ class Core_seo_adaptation
         if(empty($title)){
             $title = $this->site_name;
         }
-        if (is_category()) {
+        if (is_category()  || is_tax()) {
             $current_category = $this->get_current_category();
             if ($current_category instanceof WP_Term) {
                 $category_name = $current_category->name;
@@ -506,7 +507,11 @@ class Core_seo_adaptation
         } elseif (is_search()) {
             $search_query  = get_search_query();
             if (!empty($search_query)) {
-                $title .= ' | ' . __(' نتائج البحث عن ' . $search_query, $this->site_name);
+                if(!empty($web_config["content_is_arabic"])){
+                    $title .= ' | ' . __(' نتائج البحث عن ' . $search_query, $this->site_name);
+                }else{
+                    $title .= ' | ' . __('Search results for ' . $search_query, $this->site_name);
+                }
             }
         }
         return $title;
@@ -524,7 +529,7 @@ class Core_seo_adaptation
                 $desc = substr($desc, 0, 230);
                 $desc = str_replace("\n", "", $desc);
                 $description = $desc;
-            } elseif (is_category()) {
+            } elseif (is_category() || is_tax()) {
                 $description = strip_tags(category_description());
             } elseif (is_wp_home()) {
                 $description = $this->default_description;
@@ -547,7 +552,7 @@ class Core_seo_adaptation
         if (is_single() || is_wp_home() || is_page()) {
             $tag_to_add = ['index', 'follow'];
             $tag_to_remove = ['noindex', 'nofollow'];
-        } elseif (is_category()) {
+        } elseif (is_category() || is_tax()) {
             $tag_to_add = ['index', 'follow'];
             $tag_to_remove = ['noindex', 'nofollow'];
             $paged = !empty(get_query_var('paged')) && is_numeric(get_query_var('paged')) ? get_query_var('paged')  : 1;
