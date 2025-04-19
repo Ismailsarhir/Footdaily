@@ -236,7 +236,6 @@ class Core_seo_adaptation
         echo "<link href='{$this->license_url}' rel='license'/>";
         echo '<meta http-equiv="x-dns-prefetch-control" content="off" />';
         echo '<meta http-equiv="Cache-Control" content="max-age=31536000, must-revalidate" />';
-        echo '<meta http-equiv="refresh" content="300" />';
         echo '<meta name="loading" content="lazy" />';
         echo "<meta name='copyright' content='© 2025 {$this->domain_name}' />";
         echo '<meta name="rating" content="safe for kids" />';
