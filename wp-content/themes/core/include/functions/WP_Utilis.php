@@ -325,7 +325,7 @@ function get_breadcrumb($hp_text = "الرئيسية")
             if (!empty($parent_parent)) {
                 $ctn_count++;
                 $taxonomy_url = get_term_link($cat_object->parent, $cat_object->taxonomy);
-                $taxonomy_url = rtrim($taxonomy_url,"/")."/";
+                $taxonomy_url = rtrim($taxonomy_url,"/");
                 $breadcrumb[] = '<li class="parent"  itemprop="itemListElement" itemscope itemtype="http://schema.org/ListItem">
                 <a href="'.$taxonomy_url.'" itemprop="item"><span itemprop="name">' . $parent_parent->name . '</span></a>
                 <meta itemprop="position" content="' . $ctn_count . '" /></li>';
@@ -339,7 +339,7 @@ function get_breadcrumb($hp_text = "الرئيسية")
         }
         $ctn_count++;
         $taxonomy_url = get_term_link($cat_object,$cat_object->taxonomy);
-        $taxonomy_url = rtrim($taxonomy_url,"/")."/";
+        $taxonomy_url = rtrim($taxonomy_url,"/");
         $breadcrumb[] = '<li class="' . (($cat_object->parent == 0) ? "parent" : "") . '" itemprop="itemListElement" itemscope itemtype="http://schema.org/ListItem">
         <a href="' . $taxonomy_url. '" itemprop="item"><span itemprop="name">' . $cat_object->name . '</span></a>
         <meta itemprop="position" content="' . $ctn_count . '" /></li>';

@@ -457,14 +457,17 @@ class Core_seo_adaptation
 
     function custom_rewrite_page_canonical_url($canonical)
     {
-        global $wp;
+        global $wp,$web_config;
         $canonical = home_url($wp->request);
-
-        $canonical = rtrim($canonical, "/");
-        $canonical = $canonical."/";
-
-        $canonical = urldecode($canonical);
-        $canonical = rtrim($canonical,"/")."/";
+        if(!empty($web_config["is_tawdife"])){
+            $canonical = rtrim($canonical, "/");
+            $canonical = $canonical."/";
+    
+            $canonical = urldecode($canonical);
+            $canonical = rtrim($canonical,"/")."/";
+        }else{
+            $canonical = rtrim($canonical, "/");
+        }
         return $canonical;
     }
 
