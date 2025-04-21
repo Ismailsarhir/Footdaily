@@ -13,6 +13,7 @@ class Dynamic_thumbnail_generator {
     private $color_text; // RGB array for text color
     private $add_text;
     private $add_background;
+    private $font_size;
     private $color_background; // RGB array for background color
     
     public function __construct($post, $params = []) {
@@ -32,6 +33,7 @@ class Dynamic_thumbnail_generator {
         $this->color_text = $params['color_text'] ?? [255, 255, 255]; // Default white text
         $this->add_text = $params['add_text'] ?? true;
         $this->add_background = $params['add_background'] ?? true;
+        $this->font_size = $params['font_size'] ?? 60;
         $this->color_background = $params['color_background'] ?? [12, 49, 72, 64]; // Default blue with opacity
     }
 
@@ -238,7 +240,7 @@ class Dynamic_thumbnail_generator {
         }
 
         if (file_exists($font_path)) {
-            $font_size = 60;
+            $font_size = $this->font_size;
             $angle = 0;
 
             // Allocate text color

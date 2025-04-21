@@ -41,7 +41,7 @@ class core_faq
             'has_archive'        => true,
             'hierarchical'       => false,
             'menu_position'      => 10,
-            'supports'           => array('title', 'editor', 'custom-fields'),
+            'supports'           => array('title', 'editor', 'thumbnail', 'excerpt', 'custom-fields'),
             'show_in_rest'       => true,
             'taxonomies'         => array('faq_category', 'post_tag'),
             'menu_icon'          => 'dashicons-format-chat',

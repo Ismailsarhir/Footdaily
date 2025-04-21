@@ -40,7 +40,7 @@ class core_sport
             'has_archive'        => true,
             'hierarchical'       => false,
             'menu_position'      => 7,
-            'supports'           => array('title', 'editor', 'custom-fields'),
+            'supports'           => array('title', 'editor', 'thumbnail', 'excerpt', 'custom-fields'),
             'show_in_rest'       => true,
             'taxonomies'         => array('sport_category', 'post_tag'),
             'menu_icon'          => 'dashicons-lightbulb',
