@@ -62,8 +62,8 @@ $social_media = ['facebook','instagram','linkedin','twitter','threads','whatsapp
 
 # support themes
 global $post_types_supported,$taxonomy_supported;
-$post_types_supported = ["post", "jobs", "news","tutorial","faq","reviews","stories","tips","biographies","quiz","projects","sport"];
-$taxonomy_supported = ["category","post_tag","tutorial_category","story_category","faq_category","projects_category","quiz_category","review_category","sport_category","tips_category","biography_category"];
+$post_types_supported = ["post", "jobs", "news","tutorial","faq","reviews","stories","tips","biographies","quiz","projects","sport","games"];
+$taxonomy_supported = ["category","post_tag","tutorial_category","story_category","faq_category","projects_category","quiz_category","review_category","sport_category","tips_category","biography_category","games_category"];
 
 add_theme_support('post-thumbnails');
 register_nav_menu('primary-header-menu', __('Header Menu'));

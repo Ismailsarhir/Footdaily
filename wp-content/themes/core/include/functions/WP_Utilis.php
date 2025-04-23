@@ -99,6 +99,12 @@ function purge_url($url)
     if (is_wp_error($r)) {
         $purge_done = false;
     }
+
+    // purge cache object
+    if(strpos($url,"/feed") === false && strpos($url,".xml") === false){
+        purge_objetc_cache_by_url($url);
+    }
+    
     return $purge_done;
 }
 
@@ -432,3 +438,14 @@ function core_get_the_post_thumbnail_url($post, $size = 'post-thumbnail'){
 }
 
   
+
+
+function purge_objetc_cache_by_url( $url){
+    $url_to_purge = add_query_arg(['disable_cache' => rand(), 'newcdn' => rand()] , $url ) ;
+    wp_remote_get($url_to_purge, array(
+        'user-agent' => 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/93.0.4577.82 Safari/537.36'
+    ));
+    wp_remote_get($url_to_purge, array(
+        'user-agent' => 'Mozilla/5.0 (Linux; Android 6.0.1; Moto G (4)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/93.0.4577.82 Mobile Safari/537.36'
+    ));
+}
