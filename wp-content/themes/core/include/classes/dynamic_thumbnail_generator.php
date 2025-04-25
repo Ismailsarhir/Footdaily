@@ -15,6 +15,7 @@ class Dynamic_thumbnail_generator {
     private $add_background;
     private $font_size;
     private $color_background; // RGB array for background color
+    private $dont_use_categoryThumbnails = false;
     
     public function __construct($post, $params = []) {
         if(is_int($post)){
@@ -33,8 +34,9 @@ class Dynamic_thumbnail_generator {
         $this->color_text = $params['color_text'] ?? [255, 255, 255]; // Default white text
         $this->add_text = $params['add_text'] ?? true;
         $this->add_background = $params['add_background'] ?? true;
-        $this->font_size = $params['font_size'] ?? 60;
+        $this->font_size = $params['font_size'] ?? 30;
         $this->color_background = $params['color_background'] ?? [12, 49, 72, 64]; // Default blue with opacity
+        $this->dont_use_categoryThumbnails = $params['dont_use_categoryThumbnails'] ?? false;
     }
 
     public function generate() {
@@ -48,7 +50,7 @@ class Dynamic_thumbnail_generator {
                 return;
             }
             $image_from = "post";
-        }else{
+        }elseif(!$this->dont_use_categoryThumbnails){
             $thumb_ids = $this->getCategoryThumbnails();
             if (empty($thumb_ids)) {
                 return;
@@ -98,7 +100,7 @@ class Dynamic_thumbnail_generator {
         if(empty($thumb_id)) {
             return [];
         }
-        $image_modified = get_term_meta($thumb_id, "logo_image_and_text_added", true);
+        $image_modified = get_post_meta($thumb_id, "logo_image_and_text_added", true);
         if (!empty($image_modified)) {
             return [];
         }
@@ -228,12 +230,14 @@ class Dynamic_thumbnail_generator {
         $post_title = $this->fix_spcail_caracters_in_title($post_title);
         
         if(!empty($web_config["content_is_arabic"])){
+            /*
             require_once PATH_TEMPLATE_CORE . '/vendor/ar-php/ar-php/I18N/Arabic.php';
             $Arabic = new I18N_Arabic('Glyphs');
             $post_title = $Arabic->utf8Glyphs($post_title);
             $arabicNumbers = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
             $frenchNumbers = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
             $post_title = str_replace($arabicNumbers, $frenchNumbers, $post_title);
+            */
             $font_path = get_stylesheet_directory() . '/assets/stylesheets/fonts/IBMPlexSansArabic-Bold.ttf';
             $is_rtl = true;
         }else{
