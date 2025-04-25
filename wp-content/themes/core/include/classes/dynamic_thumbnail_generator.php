@@ -203,7 +203,7 @@ class Dynamic_thumbnail_generator {
 
                 // Define logo position (center horizontally and 10% from the bottom)
                 $logo_x = (imagesx($this->img) - $new_logo_width) / 2; // Center horizontally
-                $logo_y = imagesy($this->img) * 0.9 - $new_logo_height; // 10% from the bottom
+                $logo_y = imagesy($this->img) * 0.97 - $new_logo_height; // 3% from the bottom
 
                 // Merge the logo onto the image
                 imagecopy($this->img, $resized_logo, (int)$logo_x, (int)$logo_y, 0, 0, $new_logo_width, $new_logo_height);
@@ -222,7 +222,7 @@ class Dynamic_thumbnail_generator {
 
     private function prepareText() {
         global $web_config;
-
+    
         $post_title = get_post_meta($this->post_id, "short_title", true);
         $post_title = !empty($post_title) ? $post_title : get_the_title($this->post_id);
         $post_title = $this->fix_spcail_caracters_in_title($post_title);
@@ -235,14 +235,16 @@ class Dynamic_thumbnail_generator {
             $frenchNumbers = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
             $post_title = str_replace($arabicNumbers, $frenchNumbers, $post_title);
             $font_path = get_stylesheet_directory() . '/assets/stylesheets/fonts/IBMPlexSansArabic-Bold.ttf';
+            $is_rtl = true;
         }else{
             $font_path = PATH_TEMPLATE_CORE . '/assets/stylesheets/fonts/Roboto/Roboto_Condensed-Bold.ttf';
+            $is_rtl = false;
         }
-
+    
         if (file_exists($font_path)) {
             $font_size = $this->font_size;
             $angle = 0;
-
+    
             // Allocate text color
             $text_color = imagecolorallocate(
                 $this->img,
@@ -250,47 +252,84 @@ class Dynamic_thumbnail_generator {
                 $this->color_text[1], // Green
                 $this->color_text[2]  // Blue
             );
-
-            // Split text into lines (assuming lines are separated by \n)
-            $lines = explode("\n", $post_title);
-            $line_height = $font_size * 1.2; // Adjust line height as needed
-
+    
+            // Calculate maximum width (90% of image width)
+            $max_width = imagesx($this->img) * 0.9;
+            
+            // Split text into wrapped lines
+            $lines = $this->wrapText($post_title, $font_path, $font_size, $max_width, $is_rtl);
+            $line_height = $font_size * 1.8; // Adjust line height as needed
+    
             // Calculate total text height
             $total_text_height = count($lines) * $line_height;
-
+    
             // Calculate starting Y position (35% from the bottom)
-            $start_y = imagesy($this->img) * 0.65 - ($total_text_height / 2); // 35% from the bottom
-
+            $start_y = imagesy($this->img) * 0.65 - ($total_text_height / 2);
+    
             // Loop through each line and render it
             foreach ($lines as $line) {
                 $bbox = imagettfbbox($font_size, $angle, $font_path, $line);
                 if ($bbox) {
-                    $text_width = abs($bbox[2] - $bbox[0]); // Width of the text
-                    $text_height = abs($bbox[7] - $bbox[1]); // Height of the text
-
-                    // Ensure text width does not exceed 80% of the image width
-                    $max_text_width = imagesx($this->img) * 0.8;
-                    if ($text_width > $max_text_width) {
-                        $font_size = $font_size * ($max_text_width / $text_width);
-                        $line_height = $font_size * 1.8; // Adjust line height for new font size
-
-                        // Recalculate bounding box with new font size
-                        $bbox = imagettfbbox($font_size, $angle, $font_path, $line);
-                        $text_width = abs($bbox[2] - $bbox[0]); // Update text width
-                        $text_height = abs($bbox[7] - $bbox[1]); // Update text height
-                    }
-
+                    $text_width = abs($bbox[2] - $bbox[0]);
+                    $text_height = abs($bbox[7] - $bbox[1]);
+    
                     // Center horizontally
                     $x = (imagesx($this->img) - $text_width) / 2;
-
+    
                     // Add the text
                     imagettftext($this->img, (int)$font_size, (int)$angle, (int)$x, (int)$start_y, $text_color, $font_path, $line);
-
+    
                     // Move Y position down for the next line
                     $start_y += $line_height;
                 }
             }
         }
+    }
+    
+    /**
+     * Wrap text into multiple lines based on maximum width
+     */
+    private function wrapText($text, $font_path, $font_size, $max_width, $is_rtl = false) {
+        $words = explode(' ', $text);
+        $lines = [];
+        $current_line = '';
+        
+        // For RTL languages, we need to process words in reverse order
+        if ($is_rtl) {
+            $words = array_reverse($words);
+        }
+        
+        foreach ($words as $word) {
+            // Test if adding the word exceeds the width
+            $test_line = $current_line ? $current_line . ' ' . $word : $word;
+            $bbox = imagettfbbox($font_size, 0, $font_path, $test_line);
+            $test_width = abs($bbox[2] - $bbox[0]);
+            
+            if ($test_width <= $max_width) {
+                $current_line = $test_line;
+            } else {
+                if ($current_line !== '') {
+                    $lines[] = $current_line;
+                }
+                $current_line = $word;
+            }
+        }
+        
+        if ($current_line !== '') {
+            $lines[] = $current_line;
+        }
+        
+        // For RTL, we need to reverse the lines and the words in each line
+        if ($is_rtl) {
+            foreach ($lines as &$line) {
+                $line_words = explode(' ', $line);
+                $line_words = array_reverse($line_words);
+                $line = implode(' ', $line_words);
+            }
+            $lines = array_reverse($lines);
+        }
+        
+        return $lines;
     }
 
     private function saveAndAttachImage() {
