@@ -18,12 +18,22 @@ class Dynamic_thumbnail_generator {
     private $dont_use_categoryThumbnails = false;
     
     public function __construct($post, $params = []) {
+        global $current_screen;
+        if(empty($current_screen) || $current_screen->base != "post"){
+            return;
+        }
         if(is_int($post)){
             $post = get_post($post);
         }
         if(!is_object($post)){
             return;
+        }else{
+            global $post_types_supported;
+            if(!in_array($post->post_type,$post_types_supported)){
+                return;
+            }
         }
+        
         $this->post_id = $post->ID;
         $this->post = $post;
         $this->upload_dir = wp_upload_dir();
@@ -43,7 +53,7 @@ class Dynamic_thumbnail_generator {
         if ($this->shouldSkipGeneration()) {
             return;
         }
-        $image_from = "";
+        $thumb_ids = $image_from = "";
         if(has_post_thumbnail($this->post_id)){
             $thumb_ids = $this->getPostThumbnail();
             if (empty($thumb_ids)) {
@@ -83,7 +93,7 @@ class Dynamic_thumbnail_generator {
     }
 
     private function shouldSkipGeneration() {
-        if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE || wp_is_post_revision($this->post_id) || !in_array($this->post->post_status, ['publish','future'])) {
+        if (empty($this->post_id) || empty($this->post) || defined('DOING_AUTOSAVE') && DOING_AUTOSAVE || wp_is_post_revision($this->post_id) || !in_array($this->post->post_status, ['publish','future'])) {
             return true;
         }
 
@@ -141,6 +151,11 @@ class Dynamic_thumbnail_generator {
     }
 
     private function loadImage($thumb_ids) {
+
+        if (empty($thumb_ids)) {
+            return false;
+        }
+
         $random_img = array_rand($thumb_ids);
         $thumb_id = $thumb_ids[$random_img];
         $thumb_url = wp_get_attachment_url($thumb_id);
