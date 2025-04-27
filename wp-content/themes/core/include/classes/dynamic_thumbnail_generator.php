@@ -246,8 +246,11 @@ class Dynamic_thumbnail_generator {
         }
     
         if (file_exists($font_path)) {
-            $font_size = $this->font_size;
             $angle = 0;
+            $img_width = imagesx($this->img);
+            $img_height = imagesy($this->img);
+            
+            
     
             // Allocate text color
             $text_color = imagecolorallocate(
@@ -258,8 +261,15 @@ class Dynamic_thumbnail_generator {
             );
     
             // Calculate maximum width (90% of image width)
-            $max_width = imagesx($this->img) * 0.9;
-            
+            $max_width = $img_width * 0.9;
+
+            // Calculate font size
+            $diagonal = sqrt(pow($img_width, 2) + pow($img_height, 2));
+            $font_size = $diagonal * 0.035;
+            $aspect_ratio = $img_width / $img_height;
+            $font_size *= min(1, 1 / ($aspect_ratio * 0.5));
+            $font_size = max(16, min(120, $font_size));
+
             // Split text into wrapped lines
             $lines = $this->wrapText($post_title, $font_path, $font_size, $max_width, $is_rtl);
             $line_height = $font_size * 1.8; // Adjust line height as needed
@@ -268,7 +278,7 @@ class Dynamic_thumbnail_generator {
             $total_text_height = count($lines) * $line_height;
     
             // Calculate starting Y position (35% from the bottom)
-            $start_y = imagesy($this->img) * 0.65 - ($total_text_height / 2);
+            $start_y = $img_height * 0.65 - ($total_text_height / 2);
     
             // Loop through each line and render it
             foreach ($lines as $line) {
@@ -278,7 +288,7 @@ class Dynamic_thumbnail_generator {
                     $text_height = abs($bbox[7] - $bbox[1]);
     
                     // Center horizontally
-                    $x = (imagesx($this->img) - $text_width) / 2;
+                    $x = ($img_width - $text_width) / 2;
     
                     // Add the text
                     imagettftext($this->img, (int)$font_size, (int)$angle, (int)$x, (int)$start_y, $text_color, $font_path, $line);

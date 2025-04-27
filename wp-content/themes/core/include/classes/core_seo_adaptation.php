@@ -272,6 +272,8 @@ class Core_seo_adaptation
             }
             echo "<meta content='article' property='og:type'/>";
             echo "<meta content='{$post->post_title}' name='twitter:title'/>";
+            echo "<meta property='article:published_time' content='".get_the_date('c')."' />";
+            echo "<meta property='article:modified_time' content='" . get_the_modified_date('c') . "' />";
 
         }elseif(is_category()  || is_tax()){
             $current_category = $this->get_current_category();
@@ -400,8 +402,10 @@ class Core_seo_adaptation
         global $web_config;
         if(!empty($web_config["content_is_arabic"])){
             $twitter_metatags['twitter:label1'] = 'وقت القراءة المتوقع';
+            $twitter_metatags['twitter:data1'] = '3 دقائق';
         }else{
             $twitter_metatags['twitter:label1'] = 'Estimated Reading Time';
+            $twitter_metatags['twitter:data1'] = '3 minutes';
         }
         return $twitter_metatags;
     }
