@@ -44,7 +44,7 @@ class core_biographies
             'supports'           => array('title', 'editor', 'thumbnail', 'excerpt', 'custom-fields'),
             'show_in_rest'       => true,
             'taxonomies'         => array('biography_category', 'post_tag'),
-            'menu_icon'          => 'dashicons-id',
+            'menu_icon'          => 'dashicons-universal-access',
         );
 
         register_post_type('biographies', $args);

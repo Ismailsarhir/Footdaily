@@ -194,7 +194,7 @@ class core_jobs
             'supports'           => array('title', 'editor', 'thumbnail', 'excerpt', 'custom-fields'),
             'show_in_rest'       => true,
             'taxonomies'         => array( 'category', 'post_tag'),
-            'menu_icon' => 'dashicons-id',
+            'menu_icon' => 'dashicons-id-alt',
 
         );
     

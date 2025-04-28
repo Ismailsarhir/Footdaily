@@ -43,7 +43,7 @@ class core_games
             'supports'           => array('title', 'editor', 'thumbnail', 'excerpt', 'custom-fields'),
             'show_in_rest'       => true,
             'taxonomies'         => array('games_category', 'post_tag'),
-            'menu_icon'          => 'dashicons-lightbulb',
+            'menu_icon'          => 'dashicons-games',
         );
 
         register_post_type('games', $args);

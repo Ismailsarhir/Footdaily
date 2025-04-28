@@ -25,7 +25,7 @@ class core_tutorial
                 'supports' => array('title', 'editor', 'thumbnail', 'excerpt', 'custom-fields'),
                 'show_in_rest' => true,
                 'taxonomies' => array( 'tutorial_category', 'post_tag'),
-                'menu_icon' => 'dashicons-welcome-learn-more',
+                'menu_icon' => 'dashicons-welcome-write-blog',
 
             )
         );

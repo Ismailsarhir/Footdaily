@@ -43,7 +43,7 @@ class core_sport
             'supports'           => array('title', 'editor', 'thumbnail', 'excerpt', 'custom-fields'),
             'show_in_rest'       => true,
             'taxonomies'         => array('sport_category', 'post_tag'),
-            'menu_icon'          => 'dashicons-lightbulb',
+            'menu_icon'          => 'dashicons-buddicons-activity',
         );
 
         register_post_type('sport', $args);

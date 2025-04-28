@@ -30,6 +30,9 @@ wp-config.php
 /wp-content/themes/docti
 /wp-content/themes/tawdifenet
 
+/wp-content/cache
+/wp-content/w3tc-config
+
 scripts/temp/
 .well-known
 .DS_Store

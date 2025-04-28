@@ -44,7 +44,7 @@ class core_stories
             'supports'           => array('title', 'editor', 'thumbnail', 'excerpt', 'custom-fields'),
             'show_in_rest'       => true,
             'taxonomies'         => array('story_category', 'post_tag'),
-            'menu_icon'          => 'dashicons-book-alt',
+            'menu_icon'          => 'dashicons-format-status',
         );
 
         register_post_type('stories', $args);

@@ -43,7 +43,7 @@ class core_projects
             'supports'           => array('title', 'editor', 'thumbnail', 'excerpt', 'custom-fields'),
             'show_in_rest'       => true,
             'taxonomies'         => array('projects_category', 'post_tag'),
-            'menu_icon'          => 'dashicons-lightbulb',
+            'menu_icon'          => 'dashicons-money',
         );
 
         register_post_type('projects', $args);

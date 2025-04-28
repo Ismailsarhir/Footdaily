@@ -43,7 +43,7 @@ class core_quiz
             'supports'           => array('title', 'editor', 'thumbnail', 'excerpt', 'custom-fields'),
             'show_in_rest'       => true,
             'taxonomies'         => array('quiz_category', 'post_tag'),
-            'menu_icon'          => 'dashicons-lightbulb',
+            'menu_icon'          => 'dashicons-thumbs-up',
         );
 
         register_post_type('quiz', $args);
