@@ -208,30 +208,47 @@ class Dynamic_thumbnail_generator {
             if ($logo) {
                 $logo_width = imagesx($logo);
                 $logo_height = imagesy($logo);
-
-                // Resize logo if necessary
-                $new_logo_width = imagesx($this->img) * 0.3; // 30% of thumbnail width
-                $new_logo_height = ($logo_height / $logo_width) * $new_logo_width; // Maintain aspect ratio
-
+                $img_width = imagesx($this->img);
+                $img_height = imagesy($this->img);
+    
+                // Logo size as percentage of image width (adjust as needed)
+                $logo_size_percentage = 0.3; // 30% of image width
+                
+                // Calculate new logo dimensions (maintain aspect ratio)
+                $new_logo_width = $img_width * $logo_size_percentage;
+                $new_logo_height = ($logo_height / $logo_width) * $new_logo_width;
+    
+                // Create resized logo
                 $resized_logo = imagecreatetruecolor((int)$new_logo_width, (int)$new_logo_height);
                 imagealphablending($resized_logo, false);
                 imagesavealpha($resized_logo, true);
-                imagecopyresampled($resized_logo, $logo, 0, 0, 0, 0, $new_logo_width, $new_logo_height, $logo_width, $logo_height);
+                imagecopyresampled(
+                    $resized_logo, $logo, 
+                    0, 0, 0, 0, 
+                    $new_logo_width, $new_logo_height, 
+                    $logo_width, $logo_height
+                );
+    
+                // Position logo:
+                // - Horizontally centered (50% - half of logo width)
+                // - 5% from top
+                $logo_x = ($img_width - $new_logo_width) / 2;
+                $logo_y = $img_height - $new_logo_height - ($img_height * 0.05);
 
-                // Define logo position (center horizontally and 10% from the bottom)
-                $logo_x = (imagesx($this->img) - $new_logo_width) / 2; // Center horizontally
-                $logo_y = imagesy($this->img) * 0.97 - $new_logo_height; // 3% from the bottom
-
-                // Merge the logo onto the image
-                imagecopy($this->img, $resized_logo, (int)$logo_x, (int)$logo_y, 0, 0, $new_logo_width, $new_logo_height);
-
+                // Merge logo onto image
+                imagecopy(
+                    $this->img, $resized_logo, 
+                    (int)$logo_x, (int)$logo_y, 
+                    0, 0, 
+                    $new_logo_width, $new_logo_height
+                );
+    
                 // Free memory
                 imagedestroy($logo);
                 imagedestroy($resized_logo);
             }
         }
     }
-
     private function fix_spcail_caracters_in_title($title){
         $title = str_replace([".","“","”","-",'"',"'","/","\\"],"", $title);
         return $title;
@@ -245,14 +262,6 @@ class Dynamic_thumbnail_generator {
         $post_title = $this->fix_spcail_caracters_in_title($post_title);
         
         if(!empty($web_config["content_is_arabic"])){
-            /*
-            require_once PATH_TEMPLATE_CORE . '/vendor/ar-php/ar-php/I18N/Arabic.php';
-            $Arabic = new I18N_Arabic('Glyphs');
-            $post_title = $Arabic->utf8Glyphs($post_title);
-            $arabicNumbers = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
-            $frenchNumbers = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
-            $post_title = str_replace($arabicNumbers, $frenchNumbers, $post_title);
-            */
             $font_path = get_stylesheet_directory() . '/assets/stylesheets/fonts/IBMPlexSansArabic-Bold.ttf';
             $is_rtl = true;
         }else{
@@ -265,35 +274,47 @@ class Dynamic_thumbnail_generator {
             $img_width = imagesx($this->img);
             $img_height = imagesy($this->img);
             
+            // Dynamic positioning configuration (like CSS percentages)
+            $position_from_bottom = 0.30; // 30% from bottom (equivalent to bottom: 30%)
+            $vertical_padding = 0.05; // 5% padding from edges
             
-    
             // Allocate text color
             $text_color = imagecolorallocate(
                 $this->img,
-                $this->color_text[0], // Red
-                $this->color_text[1], // Green
-                $this->color_text[2]  // Blue
+                $this->color_text[0],
+                $this->color_text[1],
+                $this->color_text[2]
             );
     
-            // Calculate maximum width (90% of image width)
-            $max_width = $img_width * 0.9;
-
+            // Calculate maximum width (with horizontal padding)
+            $horizontal_padding = 0.05; // 5% padding from sides
+            $max_width = $img_width * (1 - (2 * $horizontal_padding));
+    
             // Calculate font size
             $diagonal = sqrt(pow($img_width, 2) + pow($img_height, 2));
-            $font_size = $diagonal * 0.035;
+            $font_size = $diagonal * 0.03;
             $aspect_ratio = $img_width / $img_height;
             $font_size *= min(1, 1 / ($aspect_ratio * 0.5));
             $font_size = max(16, min(120, $font_size));
-
+    
             // Split text into wrapped lines
             $lines = $this->wrapText($post_title, $font_path, $font_size, $max_width, $is_rtl);
-            $line_height = $font_size * 1.8; // Adjust line height as needed
+            $line_height = $font_size * 1.8;
     
             // Calculate total text height
             $total_text_height = count($lines) * $line_height;
     
-            // Calculate starting Y position (35% from the bottom)
-            $start_y = $img_height * 0.65 - ($total_text_height / 2);
+            // Calculate dynamic Y position
+            // position_from_bottom is the percentage from the bottom (0.0 to 1.0)
+            // vertical_padding is minimum space from edges (percentage)
+            $min_y = $img_height * $vertical_padding;
+            $max_y = $img_height * (1 - $vertical_padding) - $total_text_height;
+            
+            // Base Y position (from bottom)
+            $base_y = $img_height * (1 - $position_from_bottom);
+            
+            // Ensure text stays within padded area
+            $start_y = max($min_y, min($max_y, $base_y - ($total_text_height / 2)));
     
             // Loop through each line and render it
             foreach ($lines as $line) {
@@ -302,7 +323,7 @@ class Dynamic_thumbnail_generator {
                     $text_width = abs($bbox[2] - $bbox[0]);
                     $text_height = abs($bbox[7] - $bbox[1]);
     
-                    // Center horizontally
+                    // Center horizontally (with horizontal padding)
                     $x = ($img_width - $text_width) / 2;
     
                     // Add the text
