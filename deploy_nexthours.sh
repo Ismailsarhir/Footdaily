@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # Navigate to your project directory (update this path)
-cd /home/ayoub/projects/wp-content/themes/next-hour || exit
+cd /home/ayoub/abdessamed/wp-content/themes/next-hour || exit
 
 echo "Fetching latest changes..."
 git fetch origin

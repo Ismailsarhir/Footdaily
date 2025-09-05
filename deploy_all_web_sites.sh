@@ -10,22 +10,28 @@ echo "Update complete (CORE)!"
 
 
 # TAWDIFE
-cd /home/ayoub/tawdife.net-v2/wp-content/themes/tawdifenet || exit
+cd /home/ayoub/projects/wp-content/themes/tawdifenet || exit
 echo "Fetching latest changes..."
 git reset --hard origin/master
 git clean -df
 echo "Update complete (TAWDIFE)!"
 
 # DOCTI
-cd /home/ayoub/tawdife.net-v2/wp-content/themes/docti || exit
+cd /home/ayoub/projects/wp-content/themes/docti || exit
 git fetch origin
 git reset --hard origin/master
 git clean -df
 echo "Update complete (DOCTI)!"
 
+# nexthours core 
+cd /home/abdessamed/nexthours || exit
+git fetch origin
+git reset --hard origin/master
+git clean -df
+echo "Update complete (NEXT-HOURS Core)!"
 
-# DOCTI
-cd /home/ayoub/tawdife.net-v2/wp-content/themes/next-hour || exit
+# next
+cd /home/abdessamed/nexthours/wp-content/themes/next-hour || exit
 git fetch origin
 git reset --hard origin/master
 git clean -df
