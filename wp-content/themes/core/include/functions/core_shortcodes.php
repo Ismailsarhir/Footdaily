@@ -7,7 +7,7 @@ add_shortcode('read_also', 'read_also_shortcode');
 add_shortcode('sidebar_dfp', 'sidebar_dfp_shortcode');
 add_shortcode('dfp_masthead', 'dfp_masthead_shortcode');
 add_shortcode('google_analytics_tag', 'google_analytics_shortcode');
-
+add_shortcode('ads_placeholder', 'my_ads_shortcode');
 
 
 /* =========================================================
@@ -120,4 +120,23 @@ function google_analytics_shortcode($atts)
         $ga_shortcode =  ob_get_clean();
     }
     return $ga_shortcode;
+}
+
+
+function my_ads_shortcode($atts, $content = "") {
+    $height = !empty($atts['height']) ? intval($atts['height']) : 0;
+    $width = !empty($atts['width']) ? intval($atts['width']) : 0;
+    $enable = !empty($atts['enable']) ? $atts['enable'] : 'on';
+
+    if (!$content || $enable == 'off') {
+        return '';
+    }
+
+    ob_start();
+    ?>
+    <div class="ads-placeholder" style="width:<?php echo $width; ?>px;height:<?php echo $height; ?>px;">
+        <?php echo do_shortcode($content); ?>
+    </div>
+    <?php
+    return ob_get_clean();
 }

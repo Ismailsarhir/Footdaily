@@ -4,11 +4,13 @@ class core_widgets
 {
 
     protected array $args_widgets = [];
-    
+    protected array $allowed_shortcodes = ['ads_placeholder'];
+
     public function __construct()
     {
         add_action('widgets_init', array($this, 'core_register_widgets'));
-        add_filter('widget_title', array($this, 'hide_widget_title'), 10, 3);
+        add_filter('widget_title', array($this, 'hide_widget_title'));
+        add_filter('widget_text', array($this, 'process_widget_shortcodes'));
     }
 
     function core_register_widgets()
@@ -23,12 +25,18 @@ class core_widgets
         }
     }
 
-    function hide_widget_title($title, $instance, $widget_id)
+    function hide_widget_title($title)
     {
-        if (!empty($title)) {
-            return '';
-        } else {
-            return $title;
+        return !empty($title) ? '' : $title;
+    }
+
+    function process_widget_shortcodes($content)
+    {
+        foreach($this->allowed_shortcodes as $shortcode){
+            if(has_shortcode($content,$shortcode)){
+                return do_shortcode($content);
+            }
         }
+        return $content;
     }
 }

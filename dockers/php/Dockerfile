@@ -1,5 +1,5 @@
 # Stage 1: Base image with PHP and dependencies
-FROM php:8.2-fpm-buster AS base
+FROM php:8.2-fpm-bookworm AS base
 
 # Change the UID of the www-data user
 RUN usermod -u 1000 www-data
