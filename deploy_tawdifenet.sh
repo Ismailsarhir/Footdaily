@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # Navigate to your project directory (update this path)
-cd /home/ayoub/tawdife.net-v2/wp-content/themes/tawdifenet || exit
+cd /home/ayoub/projects/wp-content/themes/tawdifenet || exit
 
 echo "Fetching latest changes..."
 git fetch origin
