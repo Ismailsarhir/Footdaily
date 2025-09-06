@@ -27,6 +27,50 @@ class Web_ads
 
     }
 
+    public function insert_ads_in_post_content($content)
+    {
+        global $is_live_content;
+        if(empty($is_live_content)){
+            return $content;
+        }
+
+        if(core_wp_is_mobile()){
+            if (is_active_sidebar('after-each-paragraph-or-990-characters-m')) {
+                ob_start();
+                dynamic_sidebar('after-each-paragraph-or-990-characters-m');
+                $ads_code = ob_get_clean();
+                $characters_threshold = 990;
+                $content = self::insert_ads_by_characters_or_990_characters($content,$ads_code,$characters_threshold);
+            }
+
+            if (is_active_sidebar('below-mobile-content')) {
+                ob_start();
+                dynamic_sidebar('below-mobile-content');
+                $ads_code = ob_get_clean();
+                $content .= $ads_code;
+            }
+
+        }else{
+            if (is_active_sidebar('after-each-paragraph-or-990-characters-d')) {
+                ob_start();
+                dynamic_sidebar('after-each-paragraph-or-990-characters-d');
+                $ads_code = ob_get_clean();
+                $characters_threshold = 990;
+                $content = self::insert_ads_by_characters_or_990_characters($content,$ads_code,$characters_threshold);
+            }
+
+            if (is_active_sidebar('below-content')) {
+                ob_start();
+                dynamic_sidebar('below-content');
+                $ads_code = ob_get_clean();
+                $content .= $ads_code;
+            }
+
+        }
+
+        return $content;
+    }
+
 
     public static function insert_ads_by_characters_or_990_characters($content, $ads_code, $characters_threshold = 990)
     {
@@ -83,14 +127,14 @@ class Web_ads
         return self::$smartlink;
     }
 
-    function smartlink_textbox_callback($args)
+    public function smartlink_textbox_callback($args)
     {
         $value = self::get_smartlink();
 
         echo '<input type="URL" id="' . $args[0] . '" name="' . $args[0] . '" value="' . $value . '" class="regular-text ltr" placeholder="' . $args[0] . ' URL" />';
     }
 
-    function change_ext_link_to_smartlink($tag_a)
+    public function change_ext_link_to_smartlink($tag_a)
     {
         global $is_live_content;
         if(empty($is_live_content)){
@@ -105,7 +149,7 @@ class Web_ads
         return $tag_a;
     }
 
-    function home_insert_ads_after_each_bloc($index){
+    public function home_insert_ads_after_each_bloc($index){
         $sidebar_id = core_wp_is_mobile() ? 'after-each-bloc-home-m' : 'after-each-bloc-home-d';
         if (is_active_sidebar($sidebar_id)) {
             ob_start();
@@ -130,7 +174,7 @@ class Web_ads
 
     }
 
-    function archive_insert_ads_after_each_bloc($index){
+    public function archive_insert_ads_after_each_bloc($index){
         
         $sidebar_id = core_wp_is_mobile() ? 'after-each-bloc-archive-m' : 'after-each-bloc-archive-d';
         if (is_active_sidebar($sidebar_id)) {
@@ -147,49 +191,6 @@ class Web_ads
 
     }
 
-    function insert_ads_in_post_content($content)
-    {
-        global $is_live_content;
-        if(empty($is_live_content)){
-            return $content;
-        }
-
-        if(core_wp_is_mobile()){
-            if (is_active_sidebar('after-each-paragraph-or-990-characters-m')) {
-                ob_start();
-                dynamic_sidebar('after-each-paragraph-or-990-characters-m');
-                $ads_code = ob_get_clean();
-                $characters_threshold = 990;
-                $content = self::insert_ads_by_characters_or_990_characters($content,$ads_code,$characters_threshold);
-            }
-
-            if (is_active_sidebar('below-mobile-content')) {
-                ob_start();
-                dynamic_sidebar('below-mobile-content');
-                $ads_code = ob_get_clean();
-                $content .= $ads_code;
-            }
-
-        }else{
-            if (is_active_sidebar('after-each-paragraph-or-990-characters-d')) {
-                ob_start();
-                dynamic_sidebar('after-each-paragraph-or-990-characters-d');
-                $ads_code = ob_get_clean();
-                $characters_threshold = 990;
-                $content = self::insert_ads_by_characters_or_990_characters($content,$ads_code,$characters_threshold);
-            }
-
-            if (is_active_sidebar('below-content')) {
-                ob_start();
-                dynamic_sidebar('below-content');
-                $ads_code = ob_get_clean();
-                $content .= $ads_code;
-            }
-
-        }
-
-        return $content;
-    }
     
 }
 
