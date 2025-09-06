@@ -35,7 +35,7 @@ class Core_seo_adaptation
         add_filter('wp_head', array($this, 'link_next_prev_for_all_pages'));
 
         ### add rol nofollow all links for articles
-        add_filter('the_content', array($this, 'add_rol_nofollow_all_link_in_content'));
+        add_filter('the_content_each_link', array($this, 'add_rol_nofollow_all_link_in_content'));
         add_filter('wp_nav_menu_items', array($this, 'add_rol_nofollow_all_link_to_menu_items'));
 
 
@@ -475,19 +475,9 @@ class Core_seo_adaptation
         return $canonical;
     }
 
-    function add_rol_nofollow_all_link_in_content($content)
+    function add_rol_nofollow_all_link_in_content($tag_a)
     {
-        $pattern = '/<a.*?>.*?<\/a>/';
-        preg_match_all($pattern, $content, $tags_a);
-        if (!empty($tags_a[0])) {
-            foreach ($tags_a[0] as $tag_a) {
-                $new_tag_a = seo_link($tag_a);
-                if ($new_tag_a != $tag_a) {
-                    $content = str_replace($tag_a, $new_tag_a, $content);
-                }
-            }
-        }
-        return $content;
+        return seo_link($tag_a);
     }
 
 

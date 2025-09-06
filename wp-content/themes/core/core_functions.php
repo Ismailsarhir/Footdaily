@@ -35,6 +35,7 @@ define('TIME_BLOC_HP', 60*60);
 ## includes
 global $ldjson_breadcrumbs;
 
+require_once PATH_TEMPLATE_CORE . '/include/classes/web_ads.php';
 require_once PATH_TEMPLATE_CORE . '/include/functions/WP_Utilis.php';
 require_once PATH_TEMPLATE_CORE . '/include/functions/core_shortcodes.php';
 require_once PATH_TEMPLATE_CORE . '/include/classes/core_seo_adaptation.php';
@@ -72,7 +73,6 @@ register_nav_menu('primary-footer-menu-2', __('Footer Menu 2'));
 
 
 ## filters
-add_filter('the_content', 'insert_ads_in_post_content');
 if(defined("IS_LOCAL") && IS_LOCAL){
   add_filter('authenticate', 'skip_password_check_on_login', 99, 3);
 }
@@ -84,6 +84,8 @@ add_action('admin_menu', 'my_custom_admin_page');
 add_action( 'save_post', 'purge_pages_after_save_post', 10, 2 );
 add_action('admin_init', 'social_media_fields');
 add_action('pre_get_posts', 'pre_get_posts_page_search_and_tax');
+add_filter('the_content', 'for_each_link_in_content');
+
 
 
 
@@ -103,6 +105,20 @@ if (!empty($web_config["use_BO_shareText_and_imagedDownload"])) {
 
 
 ## callbacks
+
+function for_each_link_in_content($content){
+    $pattern = '/<a.*?>.*?<\/a>/';
+    preg_match_all($pattern, $content, $tags_a);
+    if (!empty($tags_a[0])) {
+        foreach ($tags_a[0] as $tag_a) {
+            $new_tag_a = apply_filters("the_content_each_link",$tag_a);
+            if ($new_tag_a != $tag_a) {
+                $content = str_replace($tag_a, $new_tag_a, $content);
+            }
+        }
+    }
+    return $content;
+}
 
 function populate_columns_share_text($column, $post_id)
 {
@@ -155,46 +171,8 @@ function add_global_ajax_object()
   wp_add_inline_script('jquery', $script, 'before');
 }
 
-function insert_ads_in_post_content($content)
-{
-  if (is_active_sidebar('after-each-paragraph-or-990-characters')) {
-    ob_start();
-    dynamic_sidebar('after-each-paragraph-or-990-characters');
-    $ads_code = ob_get_clean();
-    $characters_threshold = 990;
-    $paragraphs = preg_split('/<\/p>/', $content);
-    $char_count = 0;
-    $content_with_ads = '';
-    $total_paragraphs = is_array($paragraphs) ? count($paragraphs) : 0;
-    foreach ($paragraphs as $index => $paragraph) {
-      if ($index === $total_paragraphs - 1) {
-        $content_with_ads .= $paragraph . '</p>';
-      } else {
-        $char_count += strlen(strip_tags($paragraph));
-        $content_with_ads .= $paragraph . '</p>';
-        if ($char_count >= $characters_threshold) {
-          $content_with_ads .= $ads_code;
-          $char_count = 0;
-        }
-      }
-    }
 
-    $content = $content_with_ads;
-  }
-  if (is_active_sidebar('below-content') && !core_wp_is_mobile()) {
-    ob_start();
-    dynamic_sidebar('below-content');
-    $ads_code = ob_get_clean();
-    $content .= $ads_code;
-  }
-  if (is_active_sidebar('below-mobile-content') && core_wp_is_mobile()) {
-    ob_start();
-    dynamic_sidebar('below-mobile-content');
-    $ads_code = ob_get_clean();
-    $content .= $ads_code;
-  }
-  return $content;
-}
+
 
 function ajax_share_text_post()
 {

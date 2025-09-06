@@ -1,5 +1,23 @@
 <?php
 
+
+
+class WP_UTILIS {
+    public static $core_wp_is_mobile = null;
+    public static function core_wp_is_mobile(){
+        if(is_null(self::$core_wp_is_mobile)){
+            self::$core_wp_is_mobile = wp_is_mobile();
+            /*
+            self::$core_wp_is_mobile = defined('MOBILE_MODE') && MOBILE_MODE;
+            if(!$return){
+                self::$core_wp_is_mobile = core_wp_is_tablet();
+            }
+            */
+        }
+        return self::$core_wp_is_mobile;
+    }
+}
+
 if (!function_exists('is_wp_home')) {
     function is_wp_home()
     {
@@ -11,14 +29,7 @@ if (!function_exists('is_wp_home')) {
 if (!function_exists('core_wp_is_mobile')) {
     function core_wp_is_mobile()
     {
-        $return = wp_is_mobile();
-        /*
-        $return = defined('MOBILE_MODE') && MOBILE_MODE;
-        if(!$return){
-            $return = core_wp_is_tablet();
-        }
-        */
-        return $return;
+        return WP_UTILIS::core_wp_is_mobile();
     }
 }
 
