@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # CORE
-cd /home/ayoub/tawdife.net-v2 || exit
+cd /home/ayoub/projects || exit
 git fetch origin
 git reset --hard origin/master
 git clean -df
