@@ -264,7 +264,9 @@ class core_jobs
     }
 
     function show_info_job($metas){
-        $html = "<h2>معلومات عن المباراة</h2>";
+        global $web_config;
+        $text = $web_config["is_tawdife"] ? 'معلومات عن المباراة' : 'Job information';
+        $html = "<h2>$text</h2>";
         $html .= "<ul>";
         $job_type = !empty($metas["job_type"]) ? $metas["job_type"] : ""; 
 
