@@ -155,7 +155,9 @@ class core_jobs
 
     public function __construct()
     {
-        $posts_custom_fields = new Posts_custom_fields($this->job_custom_fields,"jobs","معلومات عن المباراة");
+        global $web_config;
+        $text = $web_config["is_tawdife"] ? 'معلومات عن المباراة' : 'Job information';
+        $posts_custom_fields = new Posts_custom_fields($this->job_custom_fields,"jobs",$text);
         $posts_custom_fields->run();
         
         add_action('init', [$this,'custom_post_type_jobs']);
