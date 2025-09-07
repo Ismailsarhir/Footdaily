@@ -1,4 +1,3 @@
-
 <?php
 
 class Web_ads
