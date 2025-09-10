@@ -63,8 +63,9 @@ $social_media = ['facebook','instagram','linkedin','twitter','threads','whatsapp
 
 # support themes
 global $post_types_supported,$taxonomy_supported;
-$post_types_supported = ["post", "jobs", "news","tutorial","faq","reviews","stories","tips","biographies","quiz","projects","sport","games","movies"];
-$taxonomy_supported = ["category","post_tag","tutorial_category","story_category","faq_category","projects_category","quiz_category","review_category","sport_category","tips_category","biography_category","games_category"];
+$post_types_supported = apply_filters("post_types_supported",["post", "jobs", "news","tutorial","faq","reviews","stories","tips","biographies","quiz","projects","sport","games","movies"]);
+$taxonomy_supported = apply_filters("taxonomy_supported",["category","post_tag","tutorial_category","story_category","faq_category","projects_category","quiz_category","review_category","sport_category","tips_category","biography_category","games_category"]);
+
 
 add_theme_support('post-thumbnails');
 register_nav_menu('primary-header-menu', __('Header Menu'));
@@ -81,7 +82,7 @@ if(defined("IS_LOCAL") && IS_LOCAL){
 add_action('admin_enqueue_scripts', 'core_admin_scripts');
 add_action('admin_enqueue_scripts', 'add_global_ajax_object');
 add_action('admin_menu', 'my_custom_admin_page');
-add_action( 'save_post', 'purge_pages_after_save_post', 10, 2 );
+add_action( 'save_post', 'purge_pages_after_save_post', 999, 2 );
 add_action('admin_init', 'social_media_fields');
 add_action('pre_get_posts', 'pre_get_posts_page_search_and_tax');
 add_filter('the_content', 'for_each_link_in_content');
@@ -211,7 +212,7 @@ function custom_options_page_content()
 
 
 function purge_pages_after_save_post( $post_id, $post ) {
-  global $post_types_supported;
+  global $post_types_supported,$taxonomy_supported;
   if(!IS_PROD){
     return;
   }
@@ -235,32 +236,21 @@ function purge_pages_after_save_post( $post_id, $post ) {
  
       $sitemap_url = $home_url . $post->post_type.'-sitemap.xml';
       purge_url($sitemap_url);
-      
 
-      // cats
-      $categories = get_the_category();
-      foreach($categories as $category){
-        $link = get_category_link($category) ;
-        purge_url($link);
-        if($category->category_parent){
-          $link = get_category_link($category->parent);
-          purge_url($link);
-          # TODO
+      foreach($taxonomy_supported as $taxonomy){
+        $terms = get_the_terms($post,$taxonomy);
+        if(!empty($terms)){
+          foreach($terms as $term){
+            $link = get_term_link($term,$taxonomy);
+            purge_url($link);
+            if(!empty($term->parent)){
+              $link = get_term_link($term->parent,$taxonomy);
+              purge_url($link);
+              # TODO
+            }
+          }
         }
       }
-
-      // 
-      $tutorial_categories = get_the_terms($post,"tutorial_category");
-      foreach($tutorial_categories as $term){
-        $link = get_term_link($term,"tutorial_category") ;
-        purge_url($link);
-        if($term->category_parent){
-          $link = get_term_link($term->parent);
-          purge_url($link);
-          # TODO
-        }
-      }
-
 
     }
   }
