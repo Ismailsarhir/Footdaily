@@ -128,7 +128,7 @@ function my_ads_shortcode($atts, $content = "") {
     $width = !empty($atts['width']) ? intval($atts['width']) : 0;
     $enable = !empty($atts['enable']) ? $atts['enable'] : 'on';
 
-    if (!$content || $enable == 'off') {
+    if (!$content || $enable != 'on') {
         return '';
     }
 
