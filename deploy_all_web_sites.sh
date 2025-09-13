@@ -5,13 +5,13 @@ cd /home/ayoub/projects || exit
 git fetch origin
 git reset --hard origin/master
 git clean -df
-
 echo "Update complete (CORE)!"
 
 
 # TAWDIFE
 cd /home/ayoub/projects/wp-content/themes/tawdifenet || exit
 echo "Fetching latest changes..."
+git fetch origin
 git reset --hard origin/master
 git clean -df
 echo "Update complete (TAWDIFE)!"
