@@ -124,6 +124,8 @@ function google_analytics_shortcode($atts)
 
 
 function my_ads_shortcode($atts, $content = "") {
+    return '';
+    
     $height = !empty($atts['height']) ? intval($atts['height']) : 0;
     $width = !empty($atts['width']) ? intval($atts['width']) : 0;
     $enable = !empty($atts['enable']) ? $atts['enable'] : 'on';

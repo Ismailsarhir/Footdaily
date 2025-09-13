@@ -219,8 +219,7 @@ function purge_pages_after_save_post( $post_id, $post ) {
   $now = time() ;
   $post_time = strtotime($post->post_date);
   if( in_array($post->post_status, ['publish','future']) &&  $now - $post_time < 60*60*24*7 ){
-    $post_types = ["post","page"];
-    if(in_array($post->post_type, $post_types)){
+    if(in_array($post->post_type, $post_types_supported)){
       $home_url = home_url('/');
       $post_url = get_permalink($post);
       
@@ -239,7 +238,7 @@ function purge_pages_after_save_post( $post_id, $post ) {
 
       foreach($taxonomy_supported as $taxonomy){
         $terms = get_the_terms($post,$taxonomy);
-        if(!empty($terms)){
+        if(!empty($terms) && is_array($terms)){
           foreach($terms as $term){
             $link = get_term_link($term,$taxonomy);
             purge_url($link);
