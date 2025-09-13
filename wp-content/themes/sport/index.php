@@ -17,6 +17,6 @@ get_header();
 <?php
 
 
-    do_action("before_footer");
+    do_action('before_footer');
     get_footer();
 ?>

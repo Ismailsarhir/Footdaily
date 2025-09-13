@@ -2,20 +2,20 @@
 
 class Core_seo_adaptation
 {
-    protected $default_description = "";
-    protected $site_name = "";
-    protected $domain_name = "";
+    protected $default_description = '';
+    protected $site_name = '';
+    protected $domain_name = '';
     protected $classification = [];
-    protected $author = "";
+    protected $author = '';
     
-    public $home_url = "";
-    public $p404_url = "";
-    public $license_url = "";
+    public $home_url = '';
+    public $p404_url = '';
+    public $license_url = '';
     public $current_category = null;
     public function __construct()
     {
         global $web_config;
-        $this->home_url = home_url("/");
+        $this->home_url = home_url('/');
         $this->license_url = get_privacy_policy_url();
         
         ### title / desc
@@ -29,7 +29,7 @@ class Core_seo_adaptation
         add_filter('wpseo_robots', array($this, 'custom_meta_robots_for_all_pages'));
 
         ### next and previous
-        add_filter("wpseo_disable_adjacent_rel_links", "__return_false");
+        add_filter('wpseo_disable_adjacent_rel_links', '__return_false');
         add_filter('wpseo_next_rel_link', '__return_false');
         add_filter('wpseo_prev_rel_link', '__return_false');
         add_filter('wp_head', array($this, 'link_next_prev_for_all_pages'));
@@ -56,7 +56,7 @@ class Core_seo_adaptation
 
         ### sitemap plugin 
         add_filter('xmlsf_news_post_types',[$this,'custom_news_sitemap_post_types']);
-        if(!empty($web_config["content_is_arabic"])){
+        if(!empty($web_config['content_is_arabic'])){
             add_filter('xmlsf_news_language', [$this, 'change_news_sitemap_language_to_AR']);
         }else{
             add_filter('xmlsf_news_language', [$this, 'change_news_sitemap_language_to_EN']);
@@ -77,7 +77,7 @@ class Core_seo_adaptation
         add_action('wp_head', [$this,'add_news_article_json_ld']);
         add_action('wp_footer',  [$this,'generate_breadcrumb_json_ld']);
         ### correct arabic permalinks   
-        if(!empty($web_config["content_is_arabic"])){
+        if(!empty($web_config['content_is_arabic'])){
             add_action( 'admin_init', [$this,'increase_post_name_column_length']);
         }     
 
@@ -85,13 +85,13 @@ class Core_seo_adaptation
 
     function add_rol_nofollow_all_link_to_menu_items($items){
         if(is_string($items)){
-            $items = explode("</a>",$items);
+            $items = explode('</a>',$items);
             foreach($items as $key => $item){
                 if(strpos($item,DOMAIN_NAME) === false && strpos($item,"href='/") !== false && strpos($item,'href="/') !== false  ){
-                    $items[$key] = str_replace("<a","<a target='_blank' ",$item);
+                    $items[$key] = str_replace('<a',"<a target='_blank' ",$item);
                 }
             }
-            $items = implode("</a>",$items);
+            $items = implode('</a>',$items);
         }
         return $items;
 
@@ -105,11 +105,11 @@ class Core_seo_adaptation
         $height = 600;
         if(!$thumb_url){
             if( !core_wp_is_mobile() ){
-                $thumb_url =  TEMPLATE_DIRECTORY_URI . "/assets/images/placeholder.png";
+                $thumb_url =  TEMPLATE_DIRECTORY_URI . '/assets/images/placeholder.png';
                 $width = 788;
                 $height = 500;
             }else{
-                $thumb_url =  TEMPLATE_DIRECTORY_URI . "/assets/images/placeholder_small.png";
+                $thumb_url =  TEMPLATE_DIRECTORY_URI . '/assets/images/placeholder_small.png';
                 $width = 195;
                 $height = 125;
             }
@@ -117,53 +117,53 @@ class Core_seo_adaptation
         }
         
         $news_article_json_ld = [
-            "@context" => "https://schema.org",
-            "@type" => "NewsArticle",
-            "headline" => esc_html($post->post_title),
-            "description" => esc_html(get_the_excerpt($post)),
-            "author" => [
-                "@type" => "Person",
-                "name" =>  !empty($this->author) ? $this->author : "Sanaa",
+            '@context' => 'https://schema.org',
+            '@type' => 'NewsArticle',
+            'headline' => esc_html($post->post_title),
+            'description' => esc_html(get_the_excerpt($post)),
+            'author' => [
+                '@type' => 'Person',
+                'name' =>  !empty($this->author) ? $this->author : 'Sanaa',
 
             ],
-            "publisher" => [
-                "@type" => "Organization",
-                "name" => esc_html($this->site_name),
-                "logo" => [
-                    "@type" => "ImageObject",
-                    "url" => $web_config["logo_url"]
+            'publisher' => [
+                '@type' => 'Organization',
+                'name' => esc_html($this->site_name),
+                'logo' => [
+                    '@type' => 'ImageObject',
+                    'url' => $web_config['logo_url']
                 ]
             ],
-            "datePublished" => get_the_date('c', $post),
-            "dateModified" => get_the_modified_date('c', $post),
-            "mainEntityOfPage" => [
-                "@type" => "WebPage",
-                "@id" => esc_url(get_permalink($post))
+            'datePublished' => get_the_date('c', $post),
+            'dateModified' => get_the_modified_date('c', $post),
+            'mainEntityOfPage' => [
+                '@type' => 'WebPage',
+                '@id' => esc_url(get_permalink($post))
             ],
-            "image" => [
-                "@type" => "ImageObject",
-                "url" => $thumb_url,
-                "width" => $width,
-                "height" => $height
+            'image' => [
+                '@type' => 'ImageObject',
+                'url' => $thumb_url,
+                'width' => $width,
+                'height' => $height
             ]
         ];
         $keywords_list = $this->generate_keywords_meta($post);
         if (!empty($keywords_list)) {
-            $news_article_json_ld["keywords"] = esc_html($keywords_list);
+            $news_article_json_ld['keywords'] = esc_html($keywords_list);
         }
         return $news_article_json_ld;
     }
 
     function add_news_article_json_ld() {
         global $post;
-        if (!is_singular("news") && !has_category("news",$post)) {
+        if (!is_singular('news') && !has_category('news',$post)) {
             return;
         }
         global $post;
-        if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE || $post->post_status != "publish") return;
+        if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE || $post->post_status != 'publish') return;
 
 
-        $cache_key = "ld_json_news_post_id_".$post->ID;
+        $cache_key = 'ld_json_news_post_id_'.$post->ID;
         $ld_json = get_data_from_cache($cache_key, 'ld_json',TIME_SINGLE_DATA_STATIC , function() use ($post){
             return $this->generate_news_json_ld($post);
         });
@@ -190,7 +190,7 @@ class Core_seo_adaptation
 
     function increase_post_name_column_length() {
         
-        if(get_option("correct_post_name_column_length")){
+        if(get_option('correct_post_name_column_length')){
             return;
         }
         global $wpdb;
@@ -204,11 +204,11 @@ class Core_seo_adaptation
                 "ALTER TABLE {$wpdb->posts} MODIFY post_name VARCHAR(500);"
             );
         }
-        update_option("correct_post_name_column_length",1);
+        update_option('correct_post_name_column_length',1);
     }
 
     function remove_web_page_ldJson_for_jobs($return){
-        if(is_singular("jobs")){
+        if(is_singular('jobs')){
             $return = [];
         }
         return $return;
@@ -225,7 +225,7 @@ class Core_seo_adaptation
 
     function add_more_metas(){
         global $web_config;
-        if(!empty($web_config["content_is_arabic"])){
+        if(!empty($web_config['content_is_arabic'])){
             echo '<meta http-equiv="content-language" content="ar" />';
         }else{
             echo '<meta http-equiv="content-language" content="en" />';
@@ -256,7 +256,7 @@ class Core_seo_adaptation
                 if(empty($classification)){
                     continue;
                 }
-                $classification = implode(", ", $classification);
+                $classification = implode(', ', $classification);
                 echo "<meta name='classification' content='$classification' />";
             }
         }
@@ -264,7 +264,7 @@ class Core_seo_adaptation
 
         if(is_single()){
             global $post;
-            if ($post->post_status == "publish"){
+            if ($post->post_status == 'publish'){
                 $keywords = $this->get_keywords_post($post);
                 if(!empty($keywords)){
                    echo "<meta name='keywords' content='{$keywords}' />";
@@ -293,14 +293,14 @@ class Core_seo_adaptation
     }
 
     function get_keywords_for_article($post) {
-        $keywords_string = "";
+        $keywords_string = '';
         $tags = get_the_tags($post);
         if (!empty($tags)) {
             $keywords = [];
             foreach ($tags as $tag) {
                 $keywords[] = $tag->name;
             }
-            $keywords_string = implode(", ", $keywords);
+            $keywords_string = implode(', ', $keywords);
         }
         return $keywords_string;
     }
@@ -375,7 +375,7 @@ class Core_seo_adaptation
     }
     function custom_wpseo_locale($locale)
     {
-        if(!empty($web_config["content_is_arabic"])){
+        if(!empty($web_config['content_is_arabic'])){
             return 'ar_AR';
         }else{
             return 'en_US';
@@ -400,7 +400,7 @@ class Core_seo_adaptation
     function custom_wpseo_twitter_metatags($twitter_metatags)
     {
         global $web_config;
-        if(!empty($web_config["content_is_arabic"])){
+        if(!empty($web_config['content_is_arabic'])){
             $twitter_metatags['twitter:label1'] = 'وقت القراءة المتوقع';
             $twitter_metatags['twitter:data1'] = '3 دقائق';
         }else{
@@ -463,14 +463,14 @@ class Core_seo_adaptation
     {
         global $wp,$web_config;
         $canonical = home_url($wp->request);
-        if(!empty($web_config["is_tawdife"])){
-            $canonical = rtrim($canonical, "/");
-            $canonical = $canonical."/";
+        if(!empty($web_config['is_tawdife'])){
+            $canonical = rtrim($canonical, '/');
+            $canonical = $canonical.'/';
     
             $canonical = urldecode($canonical);
-            $canonical = rtrim($canonical,"/")."/";
+            $canonical = rtrim($canonical,'/').'/';
         }else{
-            $canonical = rtrim($canonical, "/");
+            $canonical = rtrim($canonical, '/');
         }
         return $canonical;
     }
@@ -481,7 +481,7 @@ class Core_seo_adaptation
     }
 
 
-    function adapter_content_meta_title($title = "")
+    function adapter_content_meta_title($title = '')
     {
         $title = get_bloginfo('name');
         if(empty($title)){
@@ -504,7 +504,7 @@ class Core_seo_adaptation
         } elseif (is_search()) {
             $search_query  = get_search_query();
             if (!empty($search_query)) {
-                if(!empty($web_config["content_is_arabic"])){
+                if(!empty($web_config['content_is_arabic'])){
                     $title .= ' | ' . __(' نتائج البحث عن ' . $search_query, $this->site_name);
                 }else{
                     $title .= ' | ' . __('Search results for ' . $search_query, $this->site_name);
@@ -524,7 +524,7 @@ class Core_seo_adaptation
                 $desc = strip_tags($desc);
                 $desc = strip_shortcodes($desc);
                 $desc = substr($desc, 0, 230);
-                $desc = str_replace("\n", "", $desc);
+                $desc = str_replace('\n', '', $desc);
                 $description = $desc;
             } elseif (is_category() || is_tax()) {
                 $description = strip_tags(category_description());
@@ -599,12 +599,12 @@ class Core_seo_adaptation
                 $base_url = get_pagenum_link(1);
                 // meta previous
                 if ($paged >= 2) {
-                    $link = $base_url . 'page/' . ((int)$paged - 1)."/";
+                    $link = $base_url . 'page/' . ((int)$paged - 1).'/';
                     echo '<link rel="prev"  href="' . $link . '" />';
                 }
                 // meta next
                 if ($max_page >=  ((int)$paged + 1)) {
-                    $link = $paged == 2 ? $base_url :  $base_url . 'page/' . ((int)$paged + 1)."/";
+                    $link = $paged == 2 ? $base_url :  $base_url . 'page/' . ((int)$paged + 1).'/';
                     echo '<link rel="next"  href="' . $link . '" />';
                 }
             }
@@ -620,135 +620,135 @@ class Core_seo_adaptation
         $post_url = get_permalink($post);
         $post_date_published = get_the_date('c');
         $site_url = get_bloginfo('url');
-        $is_telecommute_or_international  = !empty($web_config["is_tawdife"])  ? has_category(["الوظائف-عن-بُعد","وظائف-دولية"],$post) : has_category(["remote-jobs","international-jobs"],$post);
+        $is_telecommute_or_international  = !empty($web_config['is_tawdife'])  ? has_category(['الوظائف-عن-بُعد','وظائف-دولية'],$post) : has_category(['remote-jobs','international-jobs'],$post);
         // Get meta values
-        $metas_key = ["estimated_salary","job_level","job_end_date","job_start_date","job_place_city","job_place_country"];
+        $metas_key = ['estimated_salary','job_level','job_end_date','job_start_date','job_place_city','job_place_country'];
         foreach($metas_key as $meta_key){
             if(isset($cache_data[$meta_key])){
                 $$meta_key = $cache_data[$meta_key];
             }else{
                 $$meta_key = get_post_meta($post_id, $meta_key, true);
             }
-            if($meta_key == "job_level"){
+            if($meta_key == 'job_level'){
                 $job_level_key = $$meta_key;
-                $$meta_key = !empty($object_jobs->job_custom_fields["job_level"]["options"][$$meta_key]) ? $object_jobs->job_custom_fields["job_level"]["options"][$$meta_key] : false;
+                $$meta_key = !empty($object_jobs->job_custom_fields['job_level']['options'][$$meta_key]) ? $object_jobs->job_custom_fields['job_level']['options'][$$meta_key] : false;
             }
         }
 
         // Build JSON-LD schema
         $json_ld = array(
-            "@context" => "https://schema.org",
-            "@type" => "JobPosting",
-            "title" => $post_title,
-            "url" => $post_url,
-            "datePosted" => $post_date_published,
-            "description" => $post->post_excerpt,
-            "hiringOrganization" => array(
-                "@type" => "Organization",
-                "name" => $this->site_name,
-                "sameAs" => $site_url,
+            '@context' => 'https://schema.org',
+            '@type' => 'JobPosting',
+            'title' => $post_title,
+            'url' => $post_url,
+            'datePosted' => $post_date_published,
+            'description' => $post->post_excerpt,
+            'hiringOrganization' => array(
+                '@type' => 'Organization',
+                'name' => $this->site_name,
+                'sameAs' => $site_url,
             ),
-            "mainEntityOfPage" => array(
-                "@type" => "WebPage",
-                "@id" => $post_url // Add mainEntityOfPage
+            'mainEntityOfPage' => array(
+                '@type' => 'WebPage',
+                '@id' => $post_url // Add mainEntityOfPage
             )
         );
 
         if($is_telecommute_or_international){
-            $estimated_salary = empty($web_config["is_tawdife"]) ? 1200 : 12000;
-            $json_ld["jobLocation"] = array(
-                "@type" => "Place",
-                "name" => "Remote"
+            $estimated_salary = empty($web_config['is_tawdife']) ? 1200 : 12000;
+            $json_ld['jobLocation'] = array(
+                '@type' => 'Place',
+                'name' => 'Remote'
             );
-            $json_ld["jobLocationType"] = "TELECOMMUTE";
+            $json_ld['jobLocationType'] = 'TELECOMMUTE';
         }else{
-            if(!empty($web_config["is_tawdife"])){
-                $json_ld["jobLocation"] = array(
-                    "@type" => "Place",
-                    "address" => array(
-                        "streetAddress" => "Avenue Mohammed V",
-                        "addressRegion" => "Rabat-Salé-Kénitra",
-                        "@type" => "PostalAddress",
-                        "addressCountry" => "Morocco", // Set country to Morocco
-                        "postalCode" => "10000",
-                        "addressLocality" => "Rabat",
+            if(!empty($web_config['is_tawdife'])){
+                $json_ld['jobLocation'] = array(
+                    '@type' => 'Place',
+                    'address' => array(
+                        'streetAddress' => 'Avenue Mohammed V',
+                        'addressRegion' => 'Rabat-Salé-Kénitra',
+                        '@type' => 'PostalAddress',
+                        'addressCountry' => 'Morocco', // Set country to Morocco
+                        'postalCode' => '10000',
+                        'addressLocality' => 'Rabat',
                     )
                 );
             }elseif(!empty($job_place_country) || !empty($job_place_city)){
-                $json_ld["jobLocation"] = array(
-                    "@type" => "Place"
+                $json_ld['jobLocation'] = array(
+                    '@type' => 'Place'
                 );
                 if(!empty($job_place_country)){
-                    $json_ld["jobLocation"]["address"]["addressCountry"] = $job_place_country;
+                    $json_ld['jobLocation']['address']['addressCountry'] = $job_place_country;
                 }
                 if(!empty($job_place_city)){
-                    $json_ld["jobLocation"]["address"]["addressLocality"] = $job_place_city;
+                    $json_ld['jobLocation']['address']['addressLocality'] = $job_place_city;
                 }
             }
 
         }
 
         
-        $json_ld["employmentType"] = "FULL_TIME";
+        $json_ld['employmentType'] = 'FULL_TIME';
         if (!empty($job_level)) {
-            $json_ld["relevantOccupation"] = array(
-                "@type" => "Occupation",
-                "name" => $job_level,
+            $json_ld['relevantOccupation'] = array(
+                '@type' => 'Occupation',
+                'name' => $job_level,
             );
-            if(!empty($web_config["is_tawdife"])){
-                $json_ld["relevantOccupation"]["occupationLocation"] = array(
-                    "@type" => "City",
-                    "name" => "Morocco"
+            if(!empty($web_config['is_tawdife'])){
+                $json_ld['relevantOccupation']['occupationLocation'] = array(
+                    '@type' => 'City',
+                    'name' => 'Morocco'
                 );
             }elseif(!empty($job_place_city)){
-                $json_ld["relevantOccupation"]["occupationLocation"] = array(
-                    "@type" => "City",
-                    "name" => $job_place_city
+                $json_ld['relevantOccupation']['occupationLocation'] = array(
+                    '@type' => 'City',
+                    'name' => $job_place_city
                 );
             }
         }
 
-        $job_level_key = !empty($job_level_key) ? $job_level_key : "DEFAULT";
+        $job_level_key = !empty($job_level_key) ? $job_level_key : 'DEFAULT';
         
-            if(!empty($web_config["is_tawdife"])){
+            if(!empty($web_config['is_tawdife'])){
                 $estimated_salary = !empty($estimated_salary) ? $estimated_salary : $object_jobs->get_estimated_salary($job_level_key);
                 if(!empty($estimated_salary)){
-                    $json_ld["estimatedSalary"] = array( // Add estimatedSalary directly under JobPosting
-                        "@type" => "MonetaryAmount",
-                        "currency" => "MAD", // Moroccan Dirham
-                        "value" => array(
-                            "@type" => "QuantitativeValue",
-                            "value" => $estimated_salary, // Use estimatedSalary meta
-                            "unitText" => "MONTH" // Adjust unit (YEAR, MONTH, HOUR, etc.)
+                    $json_ld['estimatedSalary'] = array( // Add estimatedSalary directly under JobPosting
+                        '@type' => 'MonetaryAmount',
+                        'currency' => 'MAD', // Moroccan Dirham
+                        'value' => array(
+                            '@type' => 'QuantitativeValue',
+                            'value' => $estimated_salary, // Use estimatedSalary meta
+                            'unitText' => 'MONTH' // Adjust unit (YEAR, MONTH, HOUR, etc.)
                         )
                     );
-                    $json_ld["baseSalary"] = array( // Add estimatedSalary directly under JobPosting
-                        "@type" => "MonetaryAmount",
-                        "currency" => "MAD", // Moroccan Dirham
-                        "value" => array(
-                            "@type" => "QuantitativeValue",
-                            "value" => $estimated_salary - 1500, // Use estimatedSalary meta
-                            "unitText" => "MONTH" // Adjust unit (YEAR, MONTH, HOUR, etc.)
+                    $json_ld['baseSalary'] = array( // Add estimatedSalary directly under JobPosting
+                        '@type' => 'MonetaryAmount',
+                        'currency' => 'MAD', // Moroccan Dirham
+                        'value' => array(
+                            '@type' => 'QuantitativeValue',
+                            'value' => $estimated_salary - 1500, // Use estimatedSalary meta
+                            'unitText' => 'MONTH' // Adjust unit (YEAR, MONTH, HOUR, etc.)
                         )
                     );
                 }
             }elseif(!empty($estimated_salary)){
-                $json_ld["estimatedSalary"] = array( // Add estimatedSalary directly under JobPosting
-                    "@type" => "MonetaryAmount",
-                    "currency" => "USD", // US Dollar
-                    "value" => array(
-                        "@type" => "QuantitativeValue",
-                        "value" => $estimated_salary, // Use estimatedSalary meta
-                        "unitText" => "MONTH" // Adjust unit (YEAR, MONTH, HOUR, etc.)
+                $json_ld['estimatedSalary'] = array( // Add estimatedSalary directly under JobPosting
+                    '@type' => 'MonetaryAmount',
+                    'currency' => 'USD', // US Dollar
+                    'value' => array(
+                        '@type' => 'QuantitativeValue',
+                        'value' => $estimated_salary, // Use estimatedSalary meta
+                        'unitText' => 'MONTH' // Adjust unit (YEAR, MONTH, HOUR, etc.)
                     )
                 );
-                $json_ld["baseSalary"] = array( // Add baseSalary directly under JobPosting
-                    "@type" => "MonetaryAmount",
-                    "currency" => "USD", // US Dollar
-                    "value" => array(
-                        "@type" => "QuantitativeValue",
-                        "value" => $estimated_salary - 150, // Adjust base salary
-                        "unitText" => "MONTH" // Adjust unit (YEAR, MONTH, HOUR, etc.)
+                $json_ld['baseSalary'] = array( // Add baseSalary directly under JobPosting
+                    '@type' => 'MonetaryAmount',
+                    'currency' => 'USD', // US Dollar
+                    'value' => array(
+                        '@type' => 'QuantitativeValue',
+                        'value' => $estimated_salary - 150, // Adjust base salary
+                        'unitText' => 'MONTH' // Adjust unit (YEAR, MONTH, HOUR, etc.)
                     )
                 );
             }
@@ -757,10 +757,10 @@ class Core_seo_adaptation
         
 
         
-        $json_ld["validThrough"] = !empty($job_end_date) ? $job_end_date : $post->post_date;
+        $json_ld['validThrough'] = !empty($job_end_date) ? $job_end_date : $post->post_date;
         
         if (!empty($job_start_date)) {
-            $json_ld["jobStartDate"] = $job_start_date;
+            $json_ld['jobStartDate'] = $job_start_date;
         }
 
         return $json_ld;
@@ -772,7 +772,7 @@ class Core_seo_adaptation
         // Output the JSON-LD
         global $web_config;
 
-        if(!empty($web_config["content_is_arabic"])){
+        if(!empty($web_config['content_is_arabic'])){
             return '<script type="application/ld+json">' . json_encode($json_ld, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) . '</script>';
         }
         return '<script type="application/ld+json">' . json_encode($json_ld, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) . '</script>';
@@ -781,9 +781,9 @@ class Core_seo_adaptation
     function add_custom_job_json_ld() {
         if (is_singular('jobs')) {
             global $post;
-            if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE || $post->post_status != "publish") return;
+            if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE || $post->post_status != 'publish') return;
 
-            $cache_key = "ld_json_job_post_id_".$post->ID;
+            $cache_key = 'ld_json_job_post_id_'.$post->ID;
             $ld_json = get_data_from_cache($cache_key, 'ld_json',TIME_SINGLE_DATA_STATIC ,function() use($post){
                 return $this->generate_job_json_ld($post);
             });

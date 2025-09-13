@@ -17,9 +17,9 @@ class Web_ads
 
     function init(){
         add_action('admin_init', [$this , 'smartlink_fields'],11);
-        add_action("home_after_each_bloc",[$this ,"home_insert_ads_after_each_bloc"]);
-        add_action("sub_archive_after_each_post",[$this ,"sub_archive_insert_ads_after_each_post"]);
-        add_action("archive_after_each_bloc",[$this ,"archive_insert_ads_after_each_bloc"]);
+        add_action('home_after_each_bloc',[$this ,'home_insert_ads_after_each_bloc']);
+        add_action('sub_archive_after_each_post',[$this ,'sub_archive_insert_ads_after_each_post']);
+        add_action('archive_after_each_bloc',[$this ,'archive_insert_ads_after_each_bloc']);
         add_filter('the_content', [$this ,'insert_ads_in_post_content']);
         add_filter('the_content_each_link', [$this ,'change_ext_link_to_smartlink']);
 
@@ -142,7 +142,7 @@ class Web_ads
 
         if(strpos($tag_a, DOMAIN_NAME) === false){
             $smartlink = self::get_smartlink();
-            $tag_a = str_replace("<a", "<a data-smartlink='$smartlink' ", $tag_a);
+            $tag_a = str_replace('<a', "<a data-smartlink='$smartlink' ", $tag_a);
         }
 
         return $tag_a;

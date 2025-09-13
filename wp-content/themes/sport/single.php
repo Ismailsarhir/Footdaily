@@ -11,7 +11,7 @@ get_header();
             <span class="post-date"><?php echo get_arabic_date(get_the_date('D-M-j-Y', $post->ID)); ?></span>
             <?php if($post->post_type != "page"){ ?>
                 <div class="post-thumbnail">
-                    <?php echo get_the_post_thumbnail(get_the_ID(), 'full', array('alt' => get_the_title())); ?>
+                    <?php echo get_the_post_thumbnail_core(get_the_ID(), 'post-thumbnail', array('alt' => get_the_title())); ?>
                 </div>
             <?php } ?>
             <?php if($post->post_type != "page"){ ?>
@@ -41,6 +41,6 @@ get_header();
 <?php
 
 
-do_action("before_footer");
+do_action('before_footer');
 get_footer();
 ?>

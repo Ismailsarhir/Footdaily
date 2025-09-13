@@ -12,14 +12,14 @@ class RSSFeedImporter {
     private $ollama;
     
     public function __construct($feed_data) {
-        $this->feed_url = $feed_data["feed_url"];
-        $this->max_pages = $feed_data["max_pages"];
-        $this->category_id = $feed_data["category_id"];
-        $this->author_id = $feed_data["author_id"];
-        $this->from_feed = $feed_data["from_feed"];
-        $this->AI_prompt = $feed_data["AI_prompt"] ?? false;
-        $this->get_thumbnail = $feed_data["get_thumbnail"] ?? false;
-        $this->post_type = $feed_data["post_type"] ?? "post";
+        $this->feed_url = $feed_data['feed_url'];
+        $this->max_pages = $feed_data['max_pages'];
+        $this->category_id = $feed_data['category_id'];
+        $this->author_id = $feed_data['author_id'];
+        $this->from_feed = $feed_data['from_feed'];
+        $this->AI_prompt = $feed_data['AI_prompt'] ?? false;
+        $this->get_thumbnail = $feed_data['get_thumbnail'] ?? false;
+        $this->post_type = $feed_data['post_type'] ?? 'post';
         
         if(!empty($this->AI_prompt)){
             $this->ollama = new OllamaRewriter($this->AI_prompt);
@@ -90,18 +90,18 @@ class RSSFeedImporter {
         if(!empty($this->AI_prompt)){
             
             $post_title_IA = $this->ollama->rewrite_text($post_title,50,0.1);
-            if($post_title_IA["success"]){
-                $post_title = $post_title_IA["response"];
+            if($post_title_IA['success']){
+                $post_title = $post_title_IA['response'];
             }
 
             $post_content_IA = $this->ollama->rewrite_text($post_content,1000,0.7);
-            if($post_content_IA["success"]){
-                $post_content = $post_content_IA["response"];
+            if($post_content_IA['success']){
+                $post_content = $post_content_IA['response'];
             }
             
             $post_description_IA = $this->ollama->rewrite_text($post_description,200,0.5);
-            if($post_description_IA["success"]){
-                $post_description = $post_description_IA["response"];
+            if($post_description_IA['success']){
+                $post_description = $post_description_IA['response'];
             }
             
         }
@@ -133,7 +133,7 @@ class RSSFeedImporter {
                 }
             }
 
-            $log_message = 'Feed: '. $this->from_feed. ', Title: '. $post_title. ', Post ID: '. $post_id. ', Image URL: '. $image_url . "\n";
+            $log_message = 'Feed: '. $this->from_feed. ', Title: '. $post_title. ', Post ID: '. $post_id. ', Image URL: '. $image_url . '\n';
             echo $log_message;
         }
         return true;
@@ -155,7 +155,7 @@ class RSSFeedImporter {
     
         $image_data = file_get_contents($image_url);
         if (!$image_data) {
-            error_log("Failed to download image: $image_url");
+            error_log('Failed to download image: '.$image_url);
             return false;
         }
     

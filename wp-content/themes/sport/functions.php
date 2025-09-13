@@ -191,15 +191,6 @@ function get_arabic_date(String $post_date)
 }
 
 
-
-function thumbnails_costom_sizes()
-{
-  add_image_size("thumbnail_365_200", 365, 200, true);
-  add_image_size("thumbnail_142_78", 142, 78, true);
-}
-thumbnails_costom_sizes();
-
-
 function shortcodes_fields()
 {
 

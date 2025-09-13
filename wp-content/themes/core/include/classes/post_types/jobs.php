@@ -161,7 +161,7 @@ class core_jobs
         $posts_custom_fields->run();
         
         add_action('init', [$this,'custom_post_type_jobs']);
-        add_action("init_post_content",[$this,'shwo_bloc_job_info']);
+        add_action('init_post_content',[$this,'shwo_bloc_job_info']);
     }
 
     function custom_post_type_jobs() {

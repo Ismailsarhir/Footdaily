@@ -19,7 +19,7 @@ class Dynamic_thumbnail_generator {
     
     public function __construct($post, $params = []) {
         global $current_screen;
-        if(empty($current_screen) || $current_screen->base != "post"){
+        if(empty($current_screen) || $current_screen->base != 'post'){
             return;
         }
         if(is_int($post)){
@@ -53,19 +53,19 @@ class Dynamic_thumbnail_generator {
         if ($this->shouldSkipGeneration()) {
             return;
         }
-        $thumb_ids = $image_from = "";
+        $thumb_ids = $image_from = '';
         if(has_post_thumbnail($this->post_id)){
             $thumb_ids = $this->getPostThumbnail();
             if (empty($thumb_ids)) {
                 return;
             }
-            $image_from = "post";
+            $image_from = 'post';
         }elseif(!$this->dont_use_categoryThumbnails){
             $thumb_ids = $this->getCategoryThumbnails();
             if (empty($thumb_ids)) {
                 return;
             }
-            $image_from = "cat";
+            $image_from = 'cat';
         }
 
         if(!$this->loadImage($thumb_ids)){
@@ -87,7 +87,7 @@ class Dynamic_thumbnail_generator {
         $this->saveAndAttachImage();
 
         // Remove atttachent if geting from post
-        if ($image_from === "post") { #TODO , IF IMAGE USED ?
+        if ($image_from === 'post') { #TODO , IF IMAGE USED ?
             wp_delete_attachment(reset($thumb_ids),true);
         }
     }
@@ -98,7 +98,7 @@ class Dynamic_thumbnail_generator {
         }
 
         $disable_auto_thumbnail = get_post_meta($this->post_id, 'disable_auto_thumbnail', true);
-        if (!empty($disable_auto_thumbnail) && $disable_auto_thumbnail == "on") {
+        if (!empty($disable_auto_thumbnail) && $disable_auto_thumbnail == 'on') {
             return true;
         }
 
@@ -110,7 +110,7 @@ class Dynamic_thumbnail_generator {
         if(empty($thumb_id)) {
             return [];
         }
-        $image_modified = get_post_meta($thumb_id, "logo_image_and_text_added", true);
+        $image_modified = get_post_meta($thumb_id, 'logo_image_and_text_added', true);
         if (!empty($image_modified)) {
             return [];
         }
@@ -143,7 +143,7 @@ class Dynamic_thumbnail_generator {
         $cat_thumb_id = get_term_meta($category->term_id, $thumbnail_meta, true);
         if (!empty($cat_thumb_id)) {
             $cat_image_valide = get_term_meta($category->term_id, $validation_meta, true);
-            if (!empty($cat_image_valide) && $cat_image_valide == "yes") {
+            if (!empty($cat_image_valide) && $cat_image_valide == 'yes') {
                 return $cat_thumb_id;
             }
         }
@@ -166,7 +166,7 @@ class Dynamic_thumbnail_generator {
 
         // Check if the file exists on the server
         $thumb_path = parse_url( $thumb_url, PHP_URL_PATH );
-        $full_path = ABSPATH . ltrim($thumb_path,"/"); 
+        $full_path = ABSPATH . ltrim($thumb_path,'/'); 
         if ( !file_exists( $full_path ) ) {
             return false;
         }
@@ -250,18 +250,18 @@ class Dynamic_thumbnail_generator {
         }
     }
     private function fix_spcail_caracters_in_title($title){
-        $title = str_replace([".","“","”","-",'"',"'","/","\\"],"", $title);
+        $title = str_replace([''.'','“','”','-','"',"'",'/','\\'],'', $title);
         return $title;
     }
 
     private function prepareText() {
         global $web_config;
     
-        $post_title = get_post_meta($this->post_id, "short_title", true);
+        $post_title = get_post_meta($this->post_id, 'short_title', true);
         $post_title = !empty($post_title) ? $post_title : get_the_title($this->post_id);
         $post_title = $this->fix_spcail_caracters_in_title($post_title);
         
-        if(!empty($web_config["content_is_arabic"])){
+        if(!empty($web_config['content_is_arabic'])){
             $font_path = get_stylesheet_directory() . '/assets/stylesheets/fonts/IBMPlexSansArabic-Bold.ttf';
             $is_rtl = true;
         }else{
@@ -410,6 +410,6 @@ class Dynamic_thumbnail_generator {
         set_post_thumbnail($this->post_id, $attach_id);
 
         // add meta to the attachment
-        update_post_meta($attach_id, 'logo_image_and_text_added', "yes");
+        update_post_meta($attach_id, 'logo_image_and_text_added', 'yes');
     }
 }

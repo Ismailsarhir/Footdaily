@@ -63,8 +63,8 @@ $social_media = ['facebook','instagram','linkedin','twitter','threads','whatsapp
 
 # support themes
 global $post_types_supported,$taxonomy_supported;
-$post_types_supported = apply_filters("post_types_supported",["post", "jobs", "news","tutorial","faq","reviews","stories","tips","biographies","quiz","projects","sport","games","movies"]);
-$taxonomy_supported = apply_filters("taxonomy_supported",["category","post_tag","tutorial_category","story_category","faq_category","projects_category","quiz_category","review_category","sport_category","tips_category","biography_category","games_category"]);
+$post_types_supported = apply_filters('post_types_supported',['post', 'jobs', 'news','tutorial','faq','reviews','stories','tips','biographies','quiz','projects','sport','games','movies']);
+$taxonomy_supported = apply_filters('taxonomy_supported',['category','post_tag','tutorial_category','story_category','faq_category','projects_category','quiz_category','review_category','sport_category','tips_category','biography_category','games_category']);
 
 
 add_theme_support('post-thumbnails');
@@ -72,9 +72,11 @@ register_nav_menu('primary-header-menu', __('Header Menu'));
 register_nav_menu('primary-footer-menu', __('Footer Menu'));
 register_nav_menu('primary-footer-menu-2', __('Footer Menu 2'));
 
+// images size 
+thumbnails_costom_sizes();
 
 ## filters
-if(defined("IS_LOCAL") && IS_LOCAL){
+if(defined('IS_LOCAL') && IS_LOCAL){
   add_filter('authenticate', 'skip_password_check_on_login', 99, 3);
 }
 
@@ -95,11 +97,11 @@ add_filter('the_content', 'for_each_link_in_content');
 
 ## packs
 
-if (!empty($web_config["use_BO_shareText_and_imagedDownload"])) {
+if (!empty($web_config['use_BO_shareText_and_imagedDownload'])) {
   foreach ($post_types_supported as $post_type_supported) {
-    add_filter("manage_edit-" . $post_type_supported . "_sortable_columns",  'make_columns_share_text');
-    add_filter("manage_" . $post_type_supported . "_posts_columns", 'make_columns_share_text');
-    add_action("manage_" . $post_type_supported . "_posts_custom_column", 'populate_columns_share_text', 10, 2);
+    add_filter('manage_edit-' . $post_type_supported . '_sortable_columns',  'make_columns_share_text');
+    add_filter('manage_' . $post_type_supported . '_posts_columns', 'make_columns_share_text');
+    add_action('manage_' . $post_type_supported . '_posts_custom_column', 'populate_columns_share_text', 10, 2);
   }
   add_action('wp_ajax_get_data_share_post', 'ajax_share_text_post');
 }
@@ -107,12 +109,19 @@ if (!empty($web_config["use_BO_shareText_and_imagedDownload"])) {
 
 ## callbacks
 
+function thumbnails_costom_sizes()
+{
+  add_image_size("thumbnail_365_200", 365, 200, true);
+  add_image_size("thumbnail_142_78", 142, 78, true);
+}
+
+
 function for_each_link_in_content($content){
     $pattern = '/<a.*?>.*?<\/a>/';
     preg_match_all($pattern, $content, $tags_a);
     if (!empty($tags_a[0])) {
         foreach ($tags_a[0] as $tag_a) {
-            $new_tag_a = apply_filters("the_content_each_link",$tag_a);
+            $new_tag_a = apply_filters('the_content_each_link',$tag_a);
             if ($new_tag_a != $tag_a) {
                 $content = str_replace($tag_a, $new_tag_a, $content);
             }
@@ -123,14 +132,14 @@ function for_each_link_in_content($content){
 
 function populate_columns_share_text($column, $post_id)
 {
-  if(get_post_status($post_id) != "publish"){
+  if(get_post_status($post_id) != 'publish'){
     return;
   }
-  if ($column === "share_text") {
+  if ($column === 'share_text') {
     $btn_share_text = "<input type='button' class='button' onclick='click_btn_share_text($post_id)' value='Share text'>";
     echo $btn_share_text;
 
-    $thumbnail_url = core_get_the_post_thumbnail_url($post_id, "full");
+    $thumbnail_url = core_get_the_post_thumbnail_url($post_id, 'full');
     if (!empty($thumbnail_url)) {
       $thumbnail_url = esc_url($thumbnail_url);
       $btn_thumb = "<input style='margin-top:5px' type='button' class='button' onclick='click_btn_download_thumb_post(\"{$thumbnail_url}\", {$post_id})' value='Download Image'>";
@@ -149,7 +158,7 @@ function pre_get_posts_page_search_and_tax($query) {
 
 function make_columns_share_text($columns)
 {
-  $columns["share_text"] = "Share text";
+  $columns['share_text'] = 'Share text';
   return $columns;
 }
 
@@ -158,9 +167,9 @@ function core_admin_scripts()
   $screen = get_current_screen();
   global $web_config;
   if (!empty($screen->base)) {
-    if ($screen->base == 'edit' && !empty($web_config["use_BO_shareText_and_imagedDownload"])) {
+    if ($screen->base == 'edit' && !empty($web_config['use_BO_shareText_and_imagedDownload'])) {
       wp_enqueue_script('core_bo_shareText_and_imagedDownload', PATH_URI_TEMPLATE_CORE . '/assets/javascripts/admin/bo_shareText_and_imagedDownload.js', array('jquery'), CACHE_VERSION_CDN, true);
-    } elseif ($screen->base == "toplevel_page_site-options") {
+    } elseif ($screen->base == 'toplevel_page_site-options') {
       wp_enqueue_script('core_bo_site_options', PATH_URI_TEMPLATE_CORE . '/assets/javascripts/admin/core_bo_site_options.js', array('jquery'), CACHE_VERSION_CDN, true);
     }
   }
@@ -177,9 +186,9 @@ function add_global_ajax_object()
 
 function ajax_share_text_post()
 {
-  if ($_POST["post_id"]) {
-    $data = get_data_share_post($_POST["post_id"]);
-    if ($data["status"] == 200) {
+  if ($_POST['post_id']) {
+    $data = get_data_share_post($_POST['post_id']);
+    if ($data['status'] == 200) {
       wp_send_json($data);
     } else {
       wp_send_json_error($data);
@@ -203,7 +212,7 @@ function my_custom_admin_page()
 function custom_options_page_content()
 {
 ?>
-  <div class="wrap">
+  <div class='wrap'>
     <h1>Welcome to Custom options</h1>
     <button onclick="click_btn_run_job()" class="button button-primary">Run Cron</button>
   </div>

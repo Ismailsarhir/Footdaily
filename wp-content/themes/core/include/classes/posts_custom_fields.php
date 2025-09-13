@@ -3,8 +3,8 @@
 class Posts_custom_fields
 {
     public $post_custom_fields = [];
-    public $post_type = "post";
-    public $label = "Custom fields";
+    public $post_type = 'post';
+    public $label = 'Custom fields';
     public function __construct($post_custom_fields,$post_type,$label)
     {
         if(!empty($post_custom_fields) || !empty($post_type) || !empty($label) ){
@@ -33,7 +33,7 @@ class Posts_custom_fields
 
     function custom_fields_meta_box_callback($post)
     {
-        $html = "";
+        $html = '';
         if (empty($this->post_custom_fields)) {
             return $html;
         }
@@ -58,10 +58,10 @@ class Posts_custom_fields
                     $html .= '<div class="field-label">' . $custom_field['label'] . '</div>';
                     $html .= '<div class="field-input">';
                     $html .= "<select name='$meta_key'>";
-                    $selected = empty($value) ? "selected" : "";
+                    $selected = empty($value) ? 'selected' : '';
                     $html .= "<option value='0' $selected >غير محدد</option>";  
                     foreach($options as $key => $option){
-                        $selected = $value == $key ? "selected" : "";
+                        $selected = $value == $key ? 'selected' : '';
                         $html .= "<option value='$key' $selected >$option</option>";  
                     }
                     $html .= '</select>';
@@ -78,10 +78,10 @@ class Posts_custom_fields
                     break;
                 case 'input_int' || 'input_date' || 'input_text':
                     $input_type = 'text';
-                    if($custom_field['type'] == "input_date"){
-                        $input_type = "date";
-                    }elseif($custom_field['type'] == "input_int"){
-                        $input_type = "number";
+                    if($custom_field['type'] == 'input_date'){
+                        $input_type = 'date';
+                    }elseif($custom_field['type'] == 'input_int'){
+                        $input_type = 'number';
                     }
                     $html .= '<div class="post-field">';
                     $placeholder = isset($custom_field['placeholder']) ? $custom_field['placeholder'] : '';

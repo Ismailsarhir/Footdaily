@@ -15,15 +15,15 @@ class Categories_custom_fields
     public function __construct()
     {
         global $taxonomy_supported;
-        $taxonomy_exclude = ["post_tag"];
+        $taxonomy_exclude = ['post_tag'];
         foreach($taxonomy_supported as $taxonomy){
             if(!in_array($taxonomy,$taxonomy_exclude)){
-                add_action($taxonomy."_add_form_fields", array($this , 'show_category_in_hp_meta_fields'));
-                add_action($taxonomy."_edit_form_fields",array($this , 'show_category_in_hp_edit_meta_fields'), 10, 2);
-                add_action("created_term", array($this , 'show_category_in_hp_save_taxonomy_meta'), 10, 2);
-                add_action("edited_terms", array($this , 'show_category_in_hp_save_taxonomy_meta'), 10, 2);
-                add_filter("manage_edit-".$taxonomy."_columns",array($this , 'manage_my_category_columns'));
-                add_filter("manage_".$taxonomy."_custom_column",array($this , 'manage_category_custom_fields'),10,3);
+                add_action($taxonomy.'_add_form_fields', array($this , 'show_category_in_hp_meta_fields'));
+                add_action($taxonomy.'_edit_form_fields',array($this , 'show_category_in_hp_edit_meta_fields'), 10, 2);
+                add_action('created_term', array($this , 'show_category_in_hp_save_taxonomy_meta'), 10, 2);
+                add_action('edited_terms', array($this , 'show_category_in_hp_save_taxonomy_meta'), 10, 2);
+                add_filter('manage_edit-'.$taxonomy.'_columns',array($this , 'manage_my_category_columns'));
+                add_filter('manage_'.$taxonomy.'_custom_column',array($this , 'manage_category_custom_fields'),10,3);
             }     
         }
     }
@@ -35,7 +35,7 @@ class Categories_custom_fields
     function show_category_in_hp_meta_fields($taxonomy)
     { 
         ?>
-        <div class="form-field term-group">
+        <div class='form-field term-group">
             <label for="show_category_in_hp">
                 <input type="checkbox" id="show_category_in_hp" name="show_category_in_hp" value="yes" />
                 <?php _e('Show Category in home page', 'codilight-lite'); ?>
