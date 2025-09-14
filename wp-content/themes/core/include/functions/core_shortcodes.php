@@ -9,7 +9,7 @@ add_shortcode('dfp_masthead', 'dfp_masthead_shortcode');
 add_shortcode('google_analytics_tag', 'google_analytics_shortcode');
 add_shortcode('ads_placeholder', 'my_ads_shortcode');
 
-
+ 
 /* =========================================================
 ==================== Shortcodes callback ===================
 ========================================================= */

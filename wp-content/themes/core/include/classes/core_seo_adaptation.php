@@ -553,15 +553,16 @@ class Core_seo_adaptation
         } elseif (is_category() || is_tax()) {
             $tag_to_add = ['index', 'follow'];
             $tag_to_remove = ['noindex', 'nofollow'];
-            $paged = !empty(get_query_var('paged')) && is_numeric(get_query_var('paged')) ? get_query_var('paged')  : 1;
-            if ($paged > 1) {
-                $tag_to_add = ['index', 'nofollow'];
-                $tag_to_remove = ['noindex', 'follow'];
-            }
         } elseif (is_search() || is_author() || is_404()) {
             $tag_to_add = ['noindex', 'nofollow'];
             $tag_to_remove = ['index', 'follow'];
         } else {
+            $tag_to_add = ['noindex', 'nofollow'];
+            $tag_to_remove = ['index', 'follow'];
+        }
+        $paged = get_query_var('paged');
+        $paged = !empty($paged) && is_numeric($paged) ? $paged  : 1;
+        if ($paged > 1) {
             $tag_to_add = ['noindex', 'nofollow'];
             $tag_to_remove = ['index', 'follow'];
         }
@@ -593,21 +594,21 @@ class Core_seo_adaptation
     function link_next_prev_for_all_pages()
     {
         if (is_archive()) {
-            global $wp_query;
-            $max_page = !empty($wp_query->max_num_pages) ? $wp_query->max_num_pages : 1;
-            if ($max_page > 1) {
-                $paged = !empty(get_query_var('paged')) && is_numeric(get_query_var('paged')) ? get_query_var('paged')  : 1;
+            global $wp_query,$web_config;
+            $current_cat = $wp_query->queried_object;
+            if(empty($current_cat)){
+                return;
+            }
+            $paged = get_query_var('paged');
+            $paged = !empty($paged) && is_numeric($paged) ? $paged  : 1;
+            if ($paged > 1) {
                 $base_url = get_pagenum_link(1);
                 // meta previous
-                if ($paged >= 2) {
-                    $link = $base_url . 'page/' . ((int)$paged - 1).'/';
-                    echo '<link rel="prev"  href="' . $link . '" />';
+                $link = $base_url . 'page/' . ((int)$paged - 1);
+                if(empty($web_config["is_nexthours"])){
+                    $link .= '/';
                 }
-                // meta next
-                if ($max_page >=  ((int)$paged + 1)) {
-                    $link = $paged == 2 ? $base_url :  $base_url . 'page/' . ((int)$paged + 1).'/';
-                    echo '<link rel="next"  href="' . $link . '" />';
-                }
+                echo '<link rel="prev"  href="' . $link . '" />';
             }
         }
     }
