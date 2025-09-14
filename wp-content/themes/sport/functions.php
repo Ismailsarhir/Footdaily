@@ -38,7 +38,6 @@ add_action('admin_init', 'image_header_taxonomy_meta_boxes');
 add_filter('template_nav_menu', 'change_template_nav_menu');
 add_filter('excerpt_length', 'custom_excerpt_length', 999);
 add_filter('the_excerpt', 'edit_the_post_excerpt', 999);
-add_filter('post_thumbnail_html', 'custom_get_post_thumbnail', 10, 5);
 add_filter('show_widget_wraper', 'remove_widget_text_wrapper', 3, 10);
 add_filter('template_include', 'redirect_page_to_single_template');
 
@@ -264,24 +263,7 @@ function edit_the_post_excerpt($excerpt)
 }
 
 
-function custom_get_post_thumbnail($html, $post_id, $post_thumbnail_id, $size, $attr)
-{
 
-  $thumbnail_url = wp_get_attachment_image_url($post_thumbnail_id, $size);
-
-  $placeholder_src = !core_wp_is_mobile() ? TEMPLATE_DIRECTORY_URI . "/assets/images/placeholder.png" : TEMPLATE_DIRECTORY_URI . "/assets/images/placeholder_small.png";
-
-  $attr['src'] = $placeholder_src;
-  $attr['data-src'] = $thumbnail_url ? $thumbnail_url : $placeholder_src;
-
-  $modified_html = '<img';
-  foreach ($attr as $name => $value) {
-    $modified_html .= ' ' . $name . '="' . esc_attr($value) . '"';
-  }
-  $modified_html .= '>';
-
-  return $modified_html;
-}
 
 
 function remove_widget_text_wrapper($is_visible, $args, $instance)

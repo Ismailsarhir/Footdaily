@@ -4,6 +4,8 @@
 
 class WP_UTILIS {
     public static $core_wp_is_mobile = null;
+    public static $thumbnail = [];
+
     public static function core_wp_is_mobile(){
         if(is_null(self::$core_wp_is_mobile)){
             self::$core_wp_is_mobile = wp_is_mobile();
@@ -15,6 +17,14 @@ class WP_UTILIS {
             */
         }
         return self::$core_wp_is_mobile;
+    }
+    
+    public static function core_get_the_post_thumbnail_url($post, $size){
+        $post_id = is_object($post) ? $post->ID : $post;
+        if(is_numeric($post_id) && !empty(self::$core_wp_is_mobile[$post_id][$size])){
+            return self::$core_wp_is_mobile[$post_id][$size];
+        }
+        return get_the_post_thumbnail_url($post, $size);
     }
 }
 
@@ -445,7 +455,7 @@ function add_config_auto_thumbnail_to_post($type){
   }
 
 function core_get_the_post_thumbnail_url($post, $size = 'post-thumbnail'){
-    return get_the_post_thumbnail_url($post, $size);
+    return WP_UTILIS::core_get_the_post_thumbnail_url($post, $size );
 }
 
   
@@ -467,6 +477,11 @@ function get_the_post_thumbnail_core( $post = null, $size = 'post-thumbnail', $a
         global $post;
         if(!empty($post) && $post->ID == get_the_ID()){
             $size = core_wp_is_mobile() ? 'thumbnail_365_200' : 'full';
+            if(is_array($attr)){
+                $attr['loading'] = false;
+            }else{
+                $attr = ['loading' => false];
+            }
         }
     }
     return get_the_post_thumbnail($post,$size,$attr);

@@ -332,7 +332,8 @@ class Core_seo_adaptation
         if (is_single()) {
             global $post;
             if (has_post_thumbnail($post->ID)) {
-                $thumb_url = core_get_the_post_thumbnail_url($post->ID, 'full');
+                $size = core_wp_is_mobile() ? 'thumbnail_365_200' : 'full';
+                $thumb_url = core_get_the_post_thumbnail_url($post->ID, $size);
                 $thumb_extension = pathinfo($thumb_url, PATHINFO_EXTENSION); // Get the image extension
                 if ($thumb_url) {
                     echo '<link rel="preload" as="image" href="' . esc_url($thumb_url) . '" type="image/' . esc_attr($thumb_extension) . '">';

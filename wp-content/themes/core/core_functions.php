@@ -90,6 +90,8 @@ add_action('pre_get_posts', 'pre_get_posts_page_search_and_tax');
 add_filter('the_content', 'for_each_link_in_content');
 
 
+## Filters
+add_filter('post_thumbnail_html', 'custom_get_post_thumbnail', 10, 5);
 
 
 ## AJAX
@@ -322,4 +324,53 @@ function skip_password_check_on_login($user, $username, $password) {
     $user = $user_;
   }
   return $user;
+}
+
+
+function custom_get_post_thumbnail($html, $post_id, $post_thumbnail_id, $size, $attr)
+{
+  global $post;
+  $thumbnail_url = wp_get_attachment_image_url($post_thumbnail_id, $size);
+
+  $attr = is_array($attr) ? $attr : [];
+  if((!isset($attr['loading']) || $attr['loading'] === false) && !empty($thumbnail_url)){
+    $attr['src'] = $thumbnail_url;
+  }elseif(!empty($thumbnail_url)){
+    $placeholder_src = !core_wp_is_mobile() ? TEMPLATE_DIRECTORY_URI . "/assets/images/placeholder.png" : TEMPLATE_DIRECTORY_URI . "/assets/images/placeholder_small.png";
+    $attr['src'] = $placeholder_src;
+    $attr['data-src'] = $thumbnail_url ? $thumbnail_url : $placeholder_src;
+  }else{
+    $attr['src'] = !core_wp_is_mobile() ? TEMPLATE_DIRECTORY_URI . "/assets/images/placeholder.png" : TEMPLATE_DIRECTORY_URI . "/assets/images/placeholder_small.png";
+  }
+
+  // SEO
+  if(!empty($attr['alt'])){
+    $attr['title'] = $attr['alt'];
+  }elseif(!empty($attr['title'])){
+    $attr['alt'] = $attr['title'];
+  }else{
+    $attr['alt'] = $attr['title'] = $post->post_title;
+  }
+
+  // perf 
+  if($size == 'thumbnail_365_200'){
+    $attr['height'] = '200';
+  }elseif($size == 'thumbnail_142_78'){
+    $attr['height'] = '78';
+  }elseif($size == 'full'){
+    $attr['height'] = !core_wp_is_mobile() ? '432' : '247';
+  }
+
+  if(!empty($attr['height'])){
+      $attr['style'] = 'height:'.$attr['height'].'px;';
+  }
+
+  // build tag image
+  $modified_html = '<img';
+  foreach ($attr as $name => $value) {
+    $modified_html .= ' ' . $name . '="' . esc_attr($value) . '"';
+  }
+  $modified_html .= '>';
+
+  return $modified_html;
 }
