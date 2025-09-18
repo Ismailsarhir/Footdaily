@@ -7,7 +7,7 @@ add_shortcode('read_also', 'read_also_shortcode');
 add_shortcode('sidebar_dfp', 'sidebar_dfp_shortcode');
 add_shortcode('dfp_masthead', 'dfp_masthead_shortcode');
 add_shortcode('google_analytics_tag', 'google_analytics_shortcode');
-add_shortcode('ads_placeholder', 'my_ads_shortcode');
+add_shortcode('ads_placeholder', 'ads_placeholder_shortcode');
 
  
 /* =========================================================
@@ -123,7 +123,7 @@ function google_analytics_shortcode($atts)
 }
 
 
-function my_ads_shortcode($atts, $content = "") {
+function ads_placeholder_shortcode($atts, $content = "") {
    
     
     $height = !empty($atts['height']) ? intval($atts['height']) : 0;
