@@ -73,7 +73,7 @@ class Posts_custom_fields
                     $placeholder = isset($custom_field['placeholder']) ? $custom_field['placeholder'] : '';
                     $html .= '<div class="field-label">' . $custom_field['label'] . '</div>';
                     $html .= '<div class="field-input">';
-                    $html .= '<textarea placeholder="'.$placeholder.'" style="width:100%" id="' . $meta_key . '" name="' . $meta_key . '">' . esc_attr($value) . '</textarea>';
+                    $html .= '<textarea placeholder="'.$placeholder.'" style="width:100%;height: min-content;" id="' . $meta_key . '" name="' . $meta_key . '">' . esc_attr($value) . '</textarea>';
                     $html .= '</div></div>';
                     break;
                 case 'input_int' || 'input_date' || 'input_text':

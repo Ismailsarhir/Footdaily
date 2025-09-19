@@ -35,6 +35,11 @@ class Adsense {
 
 
     public function adsense_shortcode($atts){
+
+        if(!empty($atts['enable']) && $atts['enable'] == 'off'){
+            return '';
+        }
+
         $atts = shortcode_atts(array(
             'slot'       => '',    // required: ad slot id
             'width'      => '',    // px (optional when responsive)

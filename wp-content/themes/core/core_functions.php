@@ -164,7 +164,7 @@ function make_columns_share_text($columns)
   return $columns;
 }
 
-function core_admin_scripts()
+function core_admin_scripts($hook)
 {
   $screen = get_current_screen();
   global $web_config;
@@ -174,6 +174,9 @@ function core_admin_scripts()
     } elseif ($screen->base == 'toplevel_page_site-options') {
       wp_enqueue_script('core_bo_site_options', PATH_URI_TEMPLATE_CORE . '/assets/javascripts/admin/core_bo_site_options.js', array('jquery'), CACHE_VERSION_CDN, true);
     }
+  }
+  if ($hook === 'post.php' || $hook === 'post-new.php') {
+      wp_enqueue_script('publish-validation', PATH_URI_TEMPLATE_CORE . '/assets/javascripts/admin/publish-validation.js', array('jquery','wp-data'), CACHE_VERSION_CDN, true);
   }
 }
 
@@ -374,3 +377,16 @@ function custom_get_post_thumbnail($html, $post_id, $post_thumbnail_id, $size, $
 
   return $modified_html;
 }
+
+function textboxes_metas_seo($type){
+      $config = [
+        'keywords_meta' => array(
+          'label' => 'Tags SEO',
+          'key' => '_keywords_meta',
+          'type' => 'textarea',
+      ),
+    ];
+    $custom_fields = new Posts_custom_fields($config,$type,'SEO');
+    $custom_fields->run();
+}
+

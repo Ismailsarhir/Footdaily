@@ -614,6 +614,9 @@ class Core_seo_adaptation
     }
 
     function generate_job_json_ld($post){
+        if(empty($post)){
+            return;
+        }
         global $object_jobs,$web_config;
         $cache_data = $object_jobs->get_job_post_data($post->ID);
         // Get post deails
