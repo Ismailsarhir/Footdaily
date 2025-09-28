@@ -36,7 +36,7 @@ class Adsense {
 
     public function adsense_shortcode($atts){
 
-        if(!empty($atts['enable']) && $atts['enable'] == 'off'){
+        if(!empty($atts['enable']) && $atts['enable'] == 'off' || empty(self::get_client_id())){
             return '';
         }
 
