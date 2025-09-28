@@ -597,6 +597,7 @@ if ( ! class_exists( "cmplz_banner_loader" ) ) {
 		 * @since  4.7.8
 		 */
 		public function add_gtag_js() {
+			return;
 			if ( cmplz_get_option( 'configuration_by_complianz' ) === 'no' ) {
 				return;
 			}
