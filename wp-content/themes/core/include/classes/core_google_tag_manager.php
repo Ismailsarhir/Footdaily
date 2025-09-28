@@ -12,6 +12,7 @@ class Core_google_tag_manager
       add_action('wp_head',[$this,'add_script_gtag_to_head']);
       add_action('wp_head',[$this,'add_script_gtm_to_head']);
       add_action('init_body',[$this,'add_script_gtm_to_body']);
+      remove_filter( 'cmplz_known_script_tags', 'cmplz_wp_google_analytics_script' );
     }
   }
   
