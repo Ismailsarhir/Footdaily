@@ -35,6 +35,7 @@ define('TIME_BLOC_HP', 60*60);
 ## includes
 global $ldjson_breadcrumbs;
 
+require_once PATH_TEMPLATE_CORE . '/include/functions/performance.php';
 require_once PATH_TEMPLATE_CORE . '/include/classes/web_ads.php';
 require_once PATH_TEMPLATE_CORE . '/include/functions/WP_Utilis.php';
 require_once PATH_TEMPLATE_CORE . '/include/functions/core_shortcodes.php';
