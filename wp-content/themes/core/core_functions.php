@@ -92,6 +92,7 @@ add_filter('the_content', 'for_each_link_in_content');
 
 ## Filters
 add_filter('post_thumbnail_html', 'custom_get_post_thumbnail', 10, 5);
+add_filter('get_pagenum_link', 'set_pagination_args',11);
 
 
 ## AJAX
@@ -390,3 +391,27 @@ function textboxes_metas_seo($type){
     $custom_fields->run();
 }
 
+function set_pagination_args($url){
+    if (is_admin()) {
+        return $url;
+    }
+
+    // Parse query
+    $query = [];
+    $parsed = wp_parse_url($url);
+    if (!empty($parsed['query'])) {
+        wp_parse_str($parsed['query'], $query);
+    }
+
+    // Keep only "s"
+    $keep = [];
+    if (!empty($query['s'])) {
+        $keep['s'] = $query['s'];
+    }
+
+    // Base URL
+    $base = $parsed['scheme'] . '://' . $parsed['host'] . ($parsed['path'] ?? '');
+
+    // Add query if needed
+    return !empty($keep) ? add_query_arg($keep, $base) : $base;
+}
