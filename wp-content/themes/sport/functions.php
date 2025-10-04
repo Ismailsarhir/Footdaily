@@ -62,10 +62,12 @@ function enqueue_theme_styles()
 
 function core_enqueue_css_js(): void
 {
+  /*
   if (is_single()) {
     wp_enqueue_script('clipboard_js', TEMPLATE_DIRECTORY_URI . '/assets/javascripts/clipboard.min.js', array('jquery'), CACHE_VERSION_CDN, true);
   }
   wp_enqueue_script('bootstrap_js', TEMPLATE_DIRECTORY_URI . '/assets/javascripts/bootstrap.min.js', array('jquery'), CACHE_VERSION_CDN, true);
+  */
   wp_enqueue_script('sport-lazyloading', TEMPLATE_DIRECTORY_URI . '/assets/javascripts/lazyload.min.js', array('jquery'), CACHE_VERSION_CDN, true);
   wp_enqueue_script('core_main_js', TEMPLATE_DIRECTORY_URI . '/assets/javascripts/main.js', array('jquery'), CACHE_VERSION_CDN, true);
 }

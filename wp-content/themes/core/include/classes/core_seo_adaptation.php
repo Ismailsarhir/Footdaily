@@ -79,8 +79,20 @@ class Core_seo_adaptation
         ### correct arabic permalinks   
         if(!empty($web_config['content_is_arabic'])){
             add_action( 'admin_init', [$this,'increase_post_name_column_length']);
-        }     
+        }
 
+        # FEED
+        add_filter( 'bloginfo_rss', [$this,'custom_feed_link' ],10,2);
+    }
+
+    function custom_feed_link($text,$type) {
+        global $web_config;
+        if($type == 'url'){
+            $text = get_bloginfo('url') ;
+        }elseif($type == 'language' && !empty($web_config['content_is_arabic'])){
+            $text = "ar";
+        }
+        return $text;
     }
 
     function add_rol_nofollow_all_link_to_menu_items($items){
