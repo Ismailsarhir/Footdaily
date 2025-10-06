@@ -26,10 +26,6 @@ wp-config.php
 /wp-content/cache
 /wp-content/advanced-cache.php
 
-/wp-content/themes/next-hour
-/wp-content/themes/docti
-/wp-content/themes/tawdifenet
-
 /wp-content/cache
 /wp-content/w3tc-config
 
@@ -55,10 +51,7 @@ dockers/data/
 dockers/volumes_se/
 wp-content/cache
 
-wp-content/themes/tawdifenet/composer.lock
-wp-content/themes/tawdifenet/vendor
 
 wp-content/plugins/wp-robots-txt/
 
-dockers/ollama/*
 scripts/lock/*
