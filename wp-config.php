@@ -102,7 +102,7 @@ if(strpos( $_SERVER['HTTP_HOST']  , 'footdaily') !== false){
 		define('IS_PROD', false);
 		define('IS_PREPROD', false);
 		define('IS_LOCAL', true);
-		define( 'DB_NAME', 'nexthours_db' );
+		define( 'DB_NAME', 'footdaily_db' );
 		define('DOMAIN_NAME', "footdaily.env");
 	
 	}
@@ -116,7 +116,7 @@ if(strpos( $_SERVER['HTTP_HOST']  , 'footdaily') !== false){
 		define('IS_PROD', false);
 		define('IS_LOCAL', false);
 		define('IS_PREPROD', true);
-		define( 'DB_NAME', 'nexthourspp_db' );
+		define( 'DB_NAME', 'footdailypp_db' );
 		define('DISALLOW_FILE_MODS', true);
 		define('DOMAIN_NAME', "pp.next-hour.net");
 	}elseif( strpos( $_SERVER['HTTP_HOST']  , 'footdaily.com') !== false ){
@@ -129,7 +129,7 @@ if(strpos( $_SERVER['HTTP_HOST']  , 'footdaily') !== false){
 		define('IS_PROD', true);
 		define('IS_LOCAL', false);
 		define('IS_PREPROD', false);
-		define( 'DB_NAME', 'nexthours_db' );
+		define( 'DB_NAME', 'footdaily_db' );
 		define('DISALLOW_FILE_MODS', true);
 		define('DOMAIN_NAME', "footdaily.com");
 	}
