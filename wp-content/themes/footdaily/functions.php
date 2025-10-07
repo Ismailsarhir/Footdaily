@@ -1,0 +1,183 @@
+<?php
+define('PATH_TEMPLATE_CORE' , get_theme_root() . '/core');
+define('PATH_URI_TEMPLATE_CORE', get_theme_root_uri() . '/core');
+define('TEMPLATE_DIRECTORY_URI_CDN', str_replace('//footdaily.com/wp-content','//file.footdaily.com/wp-content',get_template_directory_uri()));
+
+global $footdaily_widgets,$categories_custom_fields,$seo_adaptation;
+
+require_once PATH_TEMPLATE_CORE . '/core_functions.php';
+
+
+require('include/functions/shortcodes.php');
+
+require_once('include/classes/widgets.php');
+
+require_once('include/classes/seo_adaptation.php');
+
+require_once('include/classes/google_tag_manager.php');
+
+
+
+$footdaily_widgets = footdaily_widgets::get_instance();
+$categories_custom_fields = Categories_custom_fields::get_instance();
+$seo_adaptation = Seo_adaptation::get_instance();
+$google_tag_manager = Google_tag_manager::get_instance();
+
+add_action('wp_enqueue_scripts', 'enqueue_theme_styles');
+add_action('wp_enqueue_scripts', 'core_enqueue_css_js', 9);
+add_action('admin_init', 'shortcodes_fields');
+add_action('page_breadcrumbs', 'add_page_breadcrumbs');
+add_action('pre_get_posts', 'pre_get_posts_in_pages');
+add_action('admin_init', 'image_header_taxonomy_meta_boxes');
+
+add_filter('excerpt_length', 'custom_excerpt_length', 999);
+add_filter('the_excerpt', 'edit_the_post_excerpt', 999);
+add_filter('show_widget_wraper', 'remove_widget_text_wrapper', 3, 10);
+add_filter('template_include', 'redirect_page_to_single_template');
+add_filter('wp_get_attachment_url', 'cdn_images_links');
+add_filter('the_content_each_link', 'use_cdn_file_in_images_content');
+
+
+
+function cdn_file_footdaily($url){
+  if(!is_admin() && IS_PROD){
+    $url = str_replace('//footdaily.com/wp-content/uploads', '//file.footdaily.com/wp-content/uploads', $url);
+  }
+  return $url;
+}
+
+function use_cdn_file_in_images_content($tag_a)
+{
+    return cdn_file_footdaily($tag_a);
+}
+
+function cdn_images_links($url) {
+  return cdn_file_footdaily($url);
+}
+
+
+
+textboxes_metas_seo('post');
+
+function enqueue_theme_styles()
+{
+  // wp_enqueue_style('global_css', TEMPLATE_DIRECTORY_URI . "/assets/stylesheets/global.css");
+  if (is_home()) {
+  //  wp_enqueue_style('home_css', TEMPLATE_DIRECTORY_URI . "/assets/stylesheets/home.css");
+  } elseif (is_single()) {
+  //   wp_enqueue_style('single_css', TEMPLATE_DIRECTORY_URI . "/assets/stylesheets/single.css");
+  }elseif (is_page()) {
+  //  wp_enqueue_style('page_css', TEMPLATE_DIRECTORY_URI . "/assets/stylesheets/page.css");
+  }elseif (is_archive()) {
+  //  wp_enqueue_style('archive_css', TEMPLATE_DIRECTORY_URI . "/assets/stylesheets/archive.css");
+  } elseif (is_search()) {
+  //  wp_enqueue_style('search_css', TEMPLATE_DIRECTORY_URI . "/assets/stylesheets/search.css");
+  } elseif (is_404()) {
+  //  wp_enqueue_style('404_css', TEMPLATE_DIRECTORY_URI . "/assets/stylesheets/404.css");
+  }
+}
+
+
+function core_enqueue_css_js(): void
+{
+  wp_enqueue_script('footdaily-lazyloading', TEMPLATE_DIRECTORY_URI . '/assets/javascripts/lazyload.min.js', array('jquery'), CACHE_VERSION_CDN, true);
+  wp_enqueue_script('core_main_js', TEMPLATE_DIRECTORY_URI . '/assets/javascripts/main.js', array('jquery'), CACHE_VERSION_CDN, true);
+}
+
+
+function get_cache_version_cdn()
+{
+  $cache_version_cdn = get_option('cache_version_cdn', DEFAULT_CACHE_VERSION_CDN);
+  return ($cache_version_cdn >  DEFAULT_CACHE_VERSION_CDN) ? $cache_version_cdn : DEFAULT_CACHE_VERSION_CDN;
+}
+
+
+
+function shortcodes_fields()
+{
+
+  add_settings_section('shortcodes_fields', 'shortcodes fields', null, 'general');
+
+  add_settings_field('newslatter', 'Newslatter', 'social_media_textbox_callback', 'general', 'shortcodes_fields', array('newslatter'));
+
+  register_setting('general', 'newslatter', 'esc_attr');
+}
+
+
+function social_media_textbox_callback($args)
+{
+  $option = get_option($args[0]);
+  echo '<input type="text" id="' . $args[0] . '" name="' . $args[0] . '" value="' . $option . '" class="regular-text ltr" placeholder="' . $args[0] . ' URL" />';
+}
+
+
+function add_page_breadcrumbs()
+{
+  get_breadcrumb();
+}
+
+
+function custom_excerpt_length($length)
+{
+  return 30;
+}
+
+function edit_the_post_excerpt($excerpt)
+{
+  global $post;
+  if (isset($post->ID)) {
+    $custom_excerpt = get_post_meta($post->ID, '_custom_excerpt', true);
+    if (!empty($custom_excerpt)) {
+      $excerpt = $custom_excerpt;
+    }
+  }
+  return strip_tags($excerpt);
+}
+
+
+function remove_widget_text_wrapper($is_visible, $args, $instance)
+{
+  if (isset($args['id']) && $args['id'] == 'in-header') {
+    $is_visible = false;
+  }
+  return $is_visible;
+}
+
+
+function redirect_page_to_single_template($template) {
+  if (is_page()) {
+    $template = locate_template('single.php');
+  }
+  return $template;
+}
+
+
+function pre_get_posts_in_pages($query){
+  if (!is_admin() && is_wp_home() && $query->is_main_query()) {
+    $query->set('post_type',["post"]);
+    $posts_per_page = core_wp_is_mobile() ? 4 : 3;
+    $query->set('posts_per_page', $posts_per_page);
+    $query->set('orderby', 'post_date');
+    $query->set('order', 'DESC');
+  }
+}
+
+function image_header_taxonomy_meta_boxes() {
+    if (!class_exists('WP_Taxonomy_Meta')) {
+      return;
+    }
+    $taxonomies = array('category'); 
+      $meta_section = array('title' => 'Illustration Header', // section title
+        'taxonomies' => $taxonomies,
+        'id' => 'custom-header-image',
+        'fields' => array(
+          array(
+          'name' => 'Image',
+          'desc' => '',
+          'id' => 'custom-header-image',
+          'type' => 'image',
+          'std' => '',
+      ))
+    );
+    new WP_Taxonomy_Meta($meta_section);
+}
