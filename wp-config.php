@@ -67,10 +67,10 @@ if( isset($_SERVER['DEVICE_TYPE']) ) {
 }
 
 
-if(strpos( $_SERVER['HTTP_HOST']  , 'goalina') !== false){
+if(strpos( $_SERVER['HTTP_HOST']  , 'footdaily') !== false){
 
-		// goalina
-		define('UPLOADS', 'wp-content/uploads/goalina');
+		// footdaily
+		define('UPLOADS', 'wp-content/uploads/footdaily');
 
 		/**#@+
 	 * Authentication unique keys and salts.
@@ -83,34 +83,34 @@ if(strpos( $_SERVER['HTTP_HOST']  , 'goalina') !== false){
 	 *
 	 * @since 2.6.0
 	 */
-	define('AUTH_KEY',         'HJh!-#dg29(sw,I`5sO=ki%r({:5i=bwu+D+W7GW-6N%uFoWe:0SgdHQUX)^oT:e');
-	define('SECURE_AUTH_KEY',  'o!vwCe7}US=7!.zJ%&zXbWD#F>o~m!Mpkzw:lMy|U9j%T%i0r1N6jH[5wfk*!lU,');
-	define('LOGGED_IN_KEY',    'U[c,gC1d*ayL+Wx[5eX&!=G8m_k@~*T/{V)&jBn;!NzZjB,7.c{<@h?Z9^g-Dx<z');
-	define('NONCE_KEY',        'l+&RYD~ps_gY+~hLj&[3<L7ovIm%|<2jJ!*#&$G=y0eL@d@?_v!iIU*7$`nxT0R-');
-	define('AUTH_SALT',        'JNE*nPa+3c~o:rTG=BS->bkH89-o}xGO 8sDGF@?wK<3me1yyGIz<_kr>`&)3<HM');
-	define('SECURE_AUTH_SALT', 'brewg0[,?10-Nn1TVg^a&|RFnmU$+o*DZAbuQDAJ)qS1$o1{IH0/yz}bB:f=>d6N');
-	define('LOGGED_IN_SALT',   'E+#on4.:*A4%aM$q],#8q-.?wbR !qqi&*DUQoO]_H</]0mas[qm]?bF`{v. 54Q');
-	define('NONCE_SALT',       '27fE;mdmA2Qd%~tM#|WsYrZgzH6Y`t|tDCS3FL(O!}+P?k7AMaBOiP2~rbJ4w3!X');
+		define('AUTH_KEY',         '%7A:>*p/-TO_v7#:43y$Bu{A!i*NJ7/FzG!{Fa%f-hJc]5T0i^[5klz./ jWm]C)');
+		define('SECURE_AUTH_KEY',  'VTN3+oiRv22MO#Lriqyc=EoZ_Ge}]3:gmM9M+w$~Kt~FSbA!LR~R_>Q~SLG mj|Q');
+		define('LOGGED_IN_KEY',    ']HJ+qAUcrpD|&X7jAS|=F4$>y>zxybHUq4qji}:Fh?/+;teo`hWY>O$y<5^;g6UE');
+		define('NONCE_KEY',        'vHdIp>pdI7`SkobX-?+B6FfK+=F~h%>|z61k4N<,Dy9bx:+XMH<>b~w|XD}~/E|G');
+		define('AUTH_SALT',        'VZz:5ZTRM>Vhh=)Q}oa<ZR-q(4S|@ma)+irnTeR^DDKzdp?+ca|zji2VvW-T!Vd-');
+		define('SECURE_AUTH_SALT', 'w){dB )+dB`ECeNe>s(&h5qE)v(*4u5Z_eI,vOIe|{Xe>J+JwX5d,e,5}z|DZ[9%');
+		define('LOGGED_IN_SALT',   'C_@_KW5|}.5Y|?zY5n=~4b^,x*=vgzFgs}$5&fz=+>**EZ%EHaeL|q6ufxhTT!n/');
+		define('NONCE_SALT',       '-y^g[#Fu?=.%h||vfi%l)H[5J9{oEDScH%QW5g@`gBlmlw#OHh@l~xOCWITyDUwa');
 
-	if ( strpos( $_SERVER['HTTP_HOST']  , 'goalina.env') !== false ) {
+	if ( strpos( $_SERVER['HTTP_HOST']  , 'footdaily.env') !== false ) {
 		define( 'DB_PASSWORD', 'root' );
 		define('DB_HOST', 'db');
-		define( 'WP_HOME', 'http://goalina.env/' );
-		define( 'WP_SITEURL', 'http://goalina.env/' );
+		define( 'WP_HOME', 'http://footdaily.env/' );
+		define( 'WP_SITEURL', 'http://footdaily.env/' );
 		define('WP_DEBUG_DISPLAY', true);
 		define('WP_DEBUG', true);
 		define('IS_PROD', false);
 		define('IS_PREPROD', false);
 		define('IS_LOCAL', true);
 		define( 'DB_NAME', 'nexthours_db' );
-		define('DOMAIN_NAME', "goalina.env");
+		define('DOMAIN_NAME', "footdaily.env");
 	
 	}
-	elseif( strpos( $_SERVER['HTTP_HOST']  , 'pp.goalina.com') !== false ){
+	elseif( strpos( $_SERVER['HTTP_HOST']  , 'pp.footdaily.com') !== false ){
 		define( 'DB_PASSWORD', 'RKs9b23NZ__Eq17zBi9S' );
 		define('DB_HOST', 'localhost');
-		define( 'WP_HOME', 'https://pp.goalina.com/' );
-		define( 'WP_SITEURL', 'https://pp.goalina.com/' );
+		define( 'WP_HOME', 'https://pp.footdaily.com/' );
+		define( 'WP_SITEURL', 'https://pp.footdaily.com/' );
 		define('WP_DEBUG_DISPLAY', true);
 		define('WP_DEBUG', true);
 		define('IS_PROD', false);
@@ -119,19 +119,19 @@ if(strpos( $_SERVER['HTTP_HOST']  , 'goalina') !== false){
 		define( 'DB_NAME', 'nexthourspp_db' );
 		define('DISALLOW_FILE_MODS', true);
 		define('DOMAIN_NAME', "pp.next-hour.net");
-	}elseif( strpos( $_SERVER['HTTP_HOST']  , 'goalina.com') !== false ){
+	}elseif( strpos( $_SERVER['HTTP_HOST']  , 'footdaily.com') !== false ){
 		define( 'DB_PASSWORD', 'RKs9b23NZ__Eq17zBi9S' );
 		define('WP_DEBUG_DISPLAY', false);
 		define('WP_DEBUG', false);
 		define('DB_HOST', 'localhost');
-		define( 'WP_HOME', 'https://www.goalina.com/' );
-		define( 'WP_SITEURL', 'https://www.goalina.com/' );
+		define( 'WP_HOME', 'https://www.footdaily.com/' );
+		define( 'WP_SITEURL', 'https://www.footdaily.com/' );
 		define('IS_PROD', true);
 		define('IS_LOCAL', false);
 		define('IS_PREPROD', false);
 		define( 'DB_NAME', 'nexthours_db' );
 		define('DISALLOW_FILE_MODS', true);
-		define('DOMAIN_NAME', "goalina.com");
+		define('DOMAIN_NAME', "footdaily.com");
 	}
 }
 
