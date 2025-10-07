@@ -2,7 +2,7 @@ version: '3.3'
 
 services:
   php:
-    container_name: tawdife_php
+    container_name: footdaily_php
     build:
       context: ./dockers/php
     ports:
@@ -15,10 +15,10 @@ services:
       - db
       - ollama  # Ensure Ollama is running before PHP
     networks:
-      - tawdife_AI_network
+      - footdaily_AI_network
 
   nginx:
-    container_name: tawdife_nginx
+    container_name: footdaily_nginx
     image: nginx:stable-alpine
     ports:
       - '80:80'
@@ -33,25 +33,25 @@ services:
       - php
       - db
     networks:
-      - tawdife_AI_network
+      - footdaily_AI_network
 
   memcached:
-    container_name: tawdife_memcached
+    container_name: footdaily_memcached
     image: memcached
     networks:
-      - tawdife_AI_network
+      - footdaily_AI_network
 
   mailer:
-    container_name: tawdife_mailer
+    container_name: footdaily_mailer
     image: schickling/mailcatcher
     ports:
       - '1025:1025'
       - '1080:1080'
     networks:
-      - tawdife_AI_network
+      - footdaily_AI_network
 
   db:
-    container_name: tawdife_db
+    container_name: footdaily_db
     image: mariadb:10.7
     environment:
       MARIADB_ROOT_PASSWORD: root
@@ -61,10 +61,10 @@ services:
     volumes:
       - ./volumes/db/data:/var/lib/mysql
     networks:
-      - tawdife_AI_network
+      - footdaily_AI_network
 
   phpmyadmin:
-    container_name: tawdife_phpmyadmin
+    container_name: footdaily_phpmyadmin
     image: phpmyadmin/phpmyadmin
     environment:
       - UPLOAD_LIMIT=1G
@@ -72,10 +72,10 @@ services:
     ports:
       - '8081:80'
     networks:
-      - tawdife_AI_network
+      - footdaily_AI_network
 
   ollama:
-    container_name: tawdife_ollama
+    container_name: footdaily_ollama
     image: ollama/ollama:latest  # Use the official Ollama image
     volumes:
       - ./dockers/ollama:/root/.ollama  # Persist Ollama data
@@ -88,8 +88,8 @@ services:
              sleep 10 &&
              ollama pull gemma2:9b"
     networks:
-      - tawdife_AI_network
+      - footdaily_AI_network
 
 networks:
-  tawdife_AI_network:
+  footdaily_AI_network:
     driver: bridge

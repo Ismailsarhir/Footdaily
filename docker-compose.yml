@@ -2,7 +2,7 @@ version: '3.3'
 
 services:
   php:
-    container_name: tawdife_php
+    container_name: footdaily_php
     build:
       context: ./dockers/php
     ports:
@@ -15,7 +15,7 @@ services:
       - db
 
   nginx:
-    container_name: tawdife_nginx
+    container_name: footdaily_nginx
     image: nginx:stable-alpine
     ports:
       - '80:80'
@@ -31,18 +31,18 @@ services:
       - db
 
   memcached:
-    container_name: tawdife_memcached
+    container_name: footdaily_memcached
     image: memcached
 
   mailer:
-    container_name: tawdife_mailer
+    container_name: footdaily_mailer
     image: schickling/mailcatcher
     ports:
       - '1025:1025'
       - '1080:1080'
 
   db:
-    container_name: tawdife_db
+    container_name: footdaily_db
     image: mariadb:10.7
     environment:
       MARIADB_ROOT_PASSWORD: root
@@ -53,7 +53,7 @@ services:
       - ./volumes/db/data:/var/lib/mysql
 
   phpmyadmin:
-    container_name: tawdife_phpmyadmin
+    container_name: footdaily_phpmyadmin
     image: phpmyadmin/phpmyadmin
     environment:
       - UPLOAD_LIMIT=1G
