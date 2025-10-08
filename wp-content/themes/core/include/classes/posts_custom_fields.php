@@ -76,13 +76,16 @@ class Posts_custom_fields
                     $html .= '<textarea placeholder="'.$placeholder.'" style="width:100%;height: min-content;" id="' . $meta_key . '" name="' . $meta_key . '">' . esc_attr($value) . '</textarea>';
                     $html .= '</div></div>';
                     break;
-                case 'input_int' || 'input_date' || 'input_text':
+                case 'input_int' || 'input_date' || 'input_text' || 'input_datetime':
                     $input_type = 'text';
                     if($custom_field['type'] == 'input_date'){
                         $input_type = 'date';
                     }elseif($custom_field['type'] == 'input_int'){
                         $input_type = 'number';
+                    }elseif($custom_field['type'] == 'input_datetime'){
+                        $input_type = 'datetime-local';
                     }
+
                     $html .= '<div class="post-field">';
                     $placeholder = isset($custom_field['placeholder']) ? $custom_field['placeholder'] : '';
                     $html .= '<div class="field-label">' . $custom_field['label'] . '</div>';

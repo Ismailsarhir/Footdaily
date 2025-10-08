@@ -16,12 +16,15 @@ require_once('include/classes/seo_adaptation.php');
 
 require_once('include/classes/google_tag_manager.php');
 
+require_once(PATH_TEMPLATE_CORE.'/include/classes/post_types/football/matches.php');
+
 
 
 $footdaily_widgets = footdaily_widgets::get_instance();
 $categories_custom_fields = Categories_custom_fields::get_instance();
 $seo_adaptation = Seo_adaptation::get_instance();
 $google_tag_manager = Google_tag_manager::get_instance();
+$class_matches = core_matches::get_instance();
 
 add_action('wp_enqueue_scripts', 'enqueue_theme_styles');
 add_action('wp_enqueue_scripts', 'core_enqueue_css_js', 9);
