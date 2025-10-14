@@ -1,0 +1,24 @@
+@mixin breakpoint($class) {
+  /* --- MIN WIDTH --- */
+
+  // >= 1024
+  @if $class == lg--min-width {
+    @media only screen and (min-width: $breakpoint-lg) {
+      @content;
+    }
+  }
+
+  // >= 768
+  @if $class == md--min-width {
+    @media only screen and (min-width: $breakpoint-md) {
+      @content;
+    }
+  }
+
+  // >= 576
+  @if $class == sm--min-width {
+    @media only screen and (min-width: $breakpoint-sm) {
+      @content;
+    }
+  }
+}
