@@ -64,7 +64,7 @@ textboxes_metas_seo('post');
 
 function enqueue_theme_styles()
 {
-  // wp_enqueue_style('global_css', TEMPLATE_DIRECTORY_URI . "/assets/stylesheets/global.css");
+  wp_enqueue_style('global_css', TEMPLATE_DIRECTORY_URI . "/assets/css/global.css");
   if (is_home()) {
   //  wp_enqueue_style('home_css', TEMPLATE_DIRECTORY_URI . "/assets/stylesheets/home.css");
   } elseif (is_single()) {

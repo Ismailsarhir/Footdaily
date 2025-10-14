@@ -1,0 +1,20 @@
+{
+  "name": "core",
+  "version": "1.0.0",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "main": "index.js",
+  "scripts": {
+    "sass-watch": "sass --watch --source-map assets/sass:assets/css",
+    "sass-build": "sass --no-source-map --quiet --style=compressed assets/sass:assets/css"
+  },
+  "keywords": [],
+  "author": "footdaily",
+  "license": "ISC",
+  "description": "",
+  "devDependencies": {
+    "prettier": "^3.6.2",
+    "sass": "1.70.0"
+  }
+}
