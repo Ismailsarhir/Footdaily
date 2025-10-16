@@ -17,7 +17,7 @@ require_once('include/classes/seo_adaptation.php');
 require_once('include/classes/google_tag_manager.php');
 
 require_once(PATH_TEMPLATE_CORE.'/include/classes/post_types/football/matches.php');
-
+require_once(PATH_TEMPLATE_CORE.'/include/classes/football/api.php');
 
 
 $footdaily_widgets = footdaily_widgets::get_instance();
@@ -184,3 +184,12 @@ function image_header_taxonomy_meta_boxes() {
     );
     new WP_Taxonomy_Meta($meta_section);
 }
+
+/*
+add_action("wp",function(){
+  $football_api = football_api::get_instance();
+  $data = $football_api->get_competitions_by_code("PL");
+  $football_api->insert_competitions($data);
+  die;
+});
+*/
