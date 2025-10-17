@@ -3,6 +3,11 @@
 class football_api {
 
     public static int $pos = 0;
+    public bool $force_update = false;
+    public array $teams_ids = [];
+    public array $matche_ids = [];
+    public array $matche_category_ids = [];
+
     public const API_KEYS = [
         '9d270c7ca39446738a154a6ef9924658',
         '13287a41bd9448e5ab639147b2b4a368'
@@ -88,8 +93,13 @@ class football_api {
     }
 
     function insert_or_get_matche_category($data){
+        if(!empty($this->matche_category_ids[$data['id']])){
+            return $this->matche_category_ids[$data['id']];
+        }
         $term_id = $this->get_matche_category_old_id($data['id'],'fb_v4_matche_category_id');
+        $is_new = false;
         if(empty($term)){
+            $is_new = true;
             $slug = !empty($data['name']) ? $data['name'] : $data['code'];
             $term = wp_insert_term(
                 $data['name'],
@@ -104,12 +114,13 @@ class football_api {
         }
         
         // Save extra metadata
-        if(!empty($term_id) && is_numeric($term_id)){
+        if(!empty($term_id) && is_numeric($term_id) && ($is_new || $this->force_update)){
             update_term_meta($term_id, 'fb_v4_matche_category_id', $data['id']);
             update_term_meta($term_id, '_code', $data['code']);
             update_term_meta($term_id, '_type', $data['type']);
             update_term_meta($term_id, '_emblem', $data['emblem']);
         }
+        $this->matche_category_ids[$data['id']] = $term_id;
         return $term_id;
     }
 
@@ -151,6 +162,9 @@ class football_api {
     }
 
     public function get_matche_by_old_id($id){
+        if(!empty($this->matche_ids[$id])){
+            return $this->matche_ids[$id];
+        }
         $args = array(
             'post_type'  => 'matche',
             'meta_key'   => 'fb_v4_matche_id',
@@ -159,6 +173,7 @@ class football_api {
         );
         $post = get_posts( $args );
         if(!empty($post)){
+            $this->matche_ids[$id] = $post[0];
             return $post[0];
         }
         return false;
@@ -199,7 +214,7 @@ class football_api {
         $score_away = $match['score']['fullTime']['away'];
         $winner = $match['score']['winner'];
 
-        if($is_new){
+        if($is_new || $this->force_update){
             // fields
             update_post_meta($post_id, 'fb_v4_matche_id', $match['id']);
             update_post_meta($post_id, 'home_team', $home);
@@ -227,6 +242,10 @@ class football_api {
             if(!empty($team_id_2)){
                 wp_set_object_terms($post_id, $team_id_2, 'team', true);
             }
+
+            // Keywords
+            update_post_meta($post_id, 'keywords_meta', $this->generate_keywords($match));
+
         }
 
         // ---- Meta fields ----
@@ -237,6 +256,22 @@ class football_api {
         update_post_meta($post_id, 'winner', $winner);
 
         return $post_id;
+    }
+    function generate_keywords($match){
+        $keywords_meta = [$match['homeTeam']['name'] . ' vs ' . $match['awayTeam']['name']];
+        $keywords_meta[] = $match['homeTeam']['home'] . ' vs ' . $match['awayTeam']['name'].' live';
+        $keywords_meta[] = $match['homeTeam']['home'] . ' vs ' . $match['awayTeam']['name'].' online';
+        $keywords_meta[] = $match['homeTeam']['shortName'] . ' vs ' . $match['awayTeam']['shortName'];
+        
+        $keywords_meta[] = 'football ' . $match['homeTeam']['shortName'];
+        $keywords_meta[] =  'match ' . $match['homeTeam']['shortName'];
+        $keywords_meta[] =  'match ' . $match['homeTeam']['shortName'].' live';
+
+        $keywords_meta[] = 'football ' . $match['awayTeam']['shortName'];
+        $keywords_meta[] =  'match ' . $match['awayTeam']['shortName'];
+        $keywords_meta[] =  'match ' . $match['awayTeam']['shortName'].' live';
+        $keywords_meta = implode(',', $keywords_meta);
+        return implode(',', $keywords_meta);
     }
 
     function get_team_by_old_id($old_id) {
@@ -260,8 +295,13 @@ class football_api {
     }
 
     function insert_or_get_team($team_data){
+        if(!empty($this->teams_ids[$team_data['id']])){
+            return $this->teams_ids[$team_data['id']];
+        }
+        $is_new = false;
         $term_id = $this->get_team_by_old_id($team_data['id']);
         if(empty($term)){
+            $is_new = true;
             $slug = !empty($team_data['shortName']) ? $team_data['shortName'] : $team_data['name'];
             $term = wp_insert_term(
                 $team_data['name'],
@@ -276,12 +316,13 @@ class football_api {
         }
         
         // Save extra metadata
-        if(!empty($term_id) && is_numeric($term_id)){
+        if(!empty($term_id) && is_numeric($term_id) && ($is_new || $this->force_update)){
             update_term_meta($term_id, 'fb_v4_team_id', $team_data['id']);
             update_term_meta($term_id, '_short_name', $team_data['shortName']);
             update_term_meta($term_id, '_tla', $team_data['tla']);
             update_term_meta($term_id, '_crest', $team_data['crest']);
         }
+        $this->teams_ids[$team_data['id']] = $term_id;
         return $term_id;
     }
 }
