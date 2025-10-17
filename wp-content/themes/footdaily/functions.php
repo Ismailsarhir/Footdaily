@@ -186,10 +186,16 @@ function image_header_taxonomy_meta_boxes() {
 }
 
 /*
+
 add_action("wp",function(){
   $football_api = football_api::get_instance();
-  $data = $football_api->get_competitions_by_code("PL");
-  $football_api->insert_competitions($data);
+  $competition = $football_api->get_competitions_by_code("PL");
+  $football_api->insert_competitions($competition);
+
+  $matches = $football_api->get_matches_by_competition("PL");
+  $football_api->insert_matches($matches);
+
+  
   die;
 });
 */

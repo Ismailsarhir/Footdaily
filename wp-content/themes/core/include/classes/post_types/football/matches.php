@@ -59,13 +59,13 @@ class core_matches
                 'type' => 'input_int',
                 'default' => 0,
             ),
-            'team2_result' => array(
-                'label' => 'Team 2 result',
-                'key' => 'team2_result',
+            'team1_result' => array(
+                'label' => 'Team 1 result',
+                'key' => 'team1_result',
                 'type' => 'input_int',
                 'default' => 0,
             ),
-            'team_result' => array(
+            'team2_result' => array(
                 'label' => 'Team 2 result',
                 'key' => 'team2_result',
                 'type' => 'input_int',
