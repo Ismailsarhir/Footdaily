@@ -53,35 +53,23 @@ class core_matches
                 'key' => 'keywords_meta',
                 'type' => 'textarea',
             ),
-            'team1_result' => array(
-                'label' => 'Team 1 result',
-                'key' => 'team1_result',
+            'winner' => array(
+                'label' => 'Winner',
+                'key' => 'winner',
                 'type' => 'input_int',
                 'default' => 0,
             ),
-            'team1_result' => array(
-                'label' => 'Team 1 result',
-                'key' => 'team1_result',
-                'type' => 'input_int',
-                'default' => 0,
-            ),
-            'team2_result' => array(
-                'label' => 'Team 2 result',
-                'key' => 'team2_result',
-                'type' => 'input_int',
-                'default' => 0,
-            ),
-            'datetime' => array(
+            'utc_date' => array(
                 'label' => 'Date',
-                'key' => 'datetime',
+                'key' => 'utc_date',
                 'type' => 'input_datetime',
             ),
-            'status' => array(
+            'match_status' => array(
                 'label' => 'Status',
-                'key' => 'status',
+                'key' => 'match_status',
                 'type' => 'select',
                 'options' => [
-                    'coming' => 'Coming',
+                    'Scheduled' => 'Coming',
                     'direct' =>  'Direct',
                     'finished' =>  'Finished',
                 ],
