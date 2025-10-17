@@ -66,7 +66,7 @@ function enqueue_theme_styles()
 {
   wp_enqueue_style('global_css', TEMPLATE_DIRECTORY_URI . "/assets/css/global.css");
   if (is_home()) {
-  //  wp_enqueue_style('home_css', TEMPLATE_DIRECTORY_URI . "/assets/stylesheets/home.css");
+   wp_enqueue_style('home_css', TEMPLATE_DIRECTORY_URI . "/assets/css/home.css");
   } elseif (is_single()) {
   //   wp_enqueue_style('single_css', TEMPLATE_DIRECTORY_URI . "/assets/stylesheets/single.css");
   }elseif (is_page()) {
@@ -199,3 +199,6 @@ add_action("wp",function(){
   die;
 });
 */
+add_action('display_footer', function() {
+  require get_template_directory() . '/include/templates/template_footer.php';
+});

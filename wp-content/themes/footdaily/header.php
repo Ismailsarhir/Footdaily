@@ -20,5 +20,9 @@
 <body <?php body_class(); ?>  >
 	<?php do_action('init_body'); ?>
 	<div class="black-shadow"></div>
+	<div class="cursor-dot" data-cursor-dot></div>
+	<div class="cursor-outline" data-cursor-outline></div>
 	<div id="page">
 		<?php
+		require get_template_directory() . '/include/templates/template_nav_menu.php';
+		?>

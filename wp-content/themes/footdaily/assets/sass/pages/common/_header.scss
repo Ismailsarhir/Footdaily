@@ -1,0 +1,133 @@
+.header {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    padding: 30px 15px;
+    @include breakpoint(md--min-width) {
+        gap: 30px;
+    }
+
+    &.open {
+        .header {
+            &-button {
+                span.open {
+                    transform: translate(-50%, -150%);
+                    opacity: 0;
+                }
+
+                span.close {
+                    transform: translate(-50%, -50%);
+                    opacity: 1;
+                }
+
+                ~.header-navigation {
+                    width: calc(100% - 30px);
+                    max-height: 50vh;
+                    opacity: 1;
+                    transform: translateY(45px);
+                }
+            }
+        }
+    }
+
+    &-logo {
+        @include typographic($title-font, 25px);
+
+        @include breakpoint(md--min-width) {
+            font-size: 30px;
+        }
+    }
+
+    &-button {
+        position: relative;
+        outline: none;
+        border: none;
+        @include typographic($title-font, 13px, 400, $footdaily-light);
+        background-color: $footdaily-deep;
+        border-radius: 5px;
+        padding: 10px;
+        width: 74px;
+        height: 35px;
+        overflow: hidden;
+        cursor: pointer;
+        z-index: 2;
+
+        @include breakpoint(md--min-width) {
+            width: 80px;
+            height: 40px;
+            font-size: 15px;
+        }
+
+        @include breakpoint(lg--min-width) {
+            display: none;
+        }
+
+        span {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            transition: transform 0.4s cubic-bezier(0.68, -0.55, 0.27, 1.55), opacity 0.3s ease;
+
+            &.close {
+                transform: translate(-50%, -150%);
+                opacity: 0;
+            }
+        }
+    }
+
+    &-navigation {
+        position: absolute;
+        top: 35px;
+        right: 15px;
+        width: 74px;
+        max-height: 0;
+        background-color: $footdaily-deep;
+        overflow: hidden;
+        border-radius: 8px;
+        transition: all 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+        opacity: 0;
+        transform: translateY(0);
+        z-index: 1;
+
+        @include breakpoint(lg--min-width) {
+            position: static;
+            top: auto;
+            right: auto;
+            width: auto;
+            max-height: none;
+            opacity: 1;
+            transform: none;
+            flex: 0 0 100%;
+        }
+
+        ul {
+            list-style: none;
+            margin: 0;
+            padding: 10px 0;
+
+            @include breakpoint(lg--min-width) {
+                display: flex;
+                justify-content: center;
+                gap: 20px;
+            }
+
+            li {
+                padding: 10px 20px;
+                @include breakpoint(lg--min-width) {
+                    padding: 0;
+                }
+
+                a {
+                    @include typographic($primary-font, 20px, 900, $footdaily-light);
+
+                    @include breakpoint(lg--min-width) {
+                        font-size: 15px;
+                    }
+                }
+            }
+        }
+    }
+}
