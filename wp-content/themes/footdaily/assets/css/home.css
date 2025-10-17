@@ -1,1 +1,1 @@
-
+.default-title{display:flex;align-items:center;gap:8px;margin-bottom:20px;font-family:"BBH Sans Bogle",sans-serif;font-size:35px;font-weight:400;line-height:normal;letter-spacing:normal;color:#0d0d0d}.default-title::before{content:"";flex:0 0 18px;width:18px;height:18px;background-color:#0d0d0d;-webkit-mask:url("/wp-content/themes/footdaily/assets/images/icons/evenodd.svg") no-repeat center/cover;mask:url("/wp-content/themes/footdaily/assets/images/icons/evenodd.svg") no-repeat center/cover}

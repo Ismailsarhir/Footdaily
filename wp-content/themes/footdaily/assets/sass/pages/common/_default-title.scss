@@ -1,0 +1,17 @@
+.default-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 20px;
+    @include typographic($text-font, 35px, 400, $footdaily-deep);
+
+    &::before {
+        content: '';
+        flex: 0 0 18px;
+        width: 18px;
+        height: 18px;
+        background-color: $footdaily-deep;
+        -webkit-mask: url($path_icons+"/evenodd.svg") no-repeat center / cover;
+        mask: url($path_icons+"/evenodd.svg") no-repeat center / cover;
+    }
+}
