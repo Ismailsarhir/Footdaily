@@ -3,10 +3,12 @@
 class football_api {
 
     public static int $pos = 0;
-    public bool $force_update = false;
+    public bool $force_update = true;
     public array $teams_ids = [];
     public array $matche_ids = [];
     public array $matche_category_ids = [];
+    public array $referees_ids = [];
+    public array $matche_day_ids = [];
 
     public const API_KEYS = [
         '9d270c7ca39446738a154a6ef9924658',
@@ -92,6 +94,56 @@ class football_api {
         return false; // not found
     }
 
+    function get_referees_by_old_id($old_id) {
+        $terms = get_terms(array(
+            'taxonomy'   => 'referees',
+            'hide_empty' => false,
+            'fields'     => 'ids',
+            'meta_query' => array(
+                array(
+                    'key'     => 'fb_v4_referees_id',
+                    'value'   => $old_id,
+                    'compare' => '='
+                )
+            )
+        ));
+
+        if (!is_wp_error($terms) && !empty($terms)) {
+            return $terms[0]; // return term_id
+        }
+        return false; // not found
+    }
+
+    function insert_or_get_referees($data){
+        if(!empty($this->referees_ids[$data['id']])){
+            return $this->referees_ids[$data['id']];
+        }
+        $term_id = $this->get_referees_by_old_id($data['id']);
+        $is_new = false;
+        if(empty($term)){
+            $is_new = true;
+            $term = wp_insert_term(
+                $data['name'],
+                'referees',
+                array(
+                    'slug' => sanitize_title($data['name'])
+                )
+            );
+            if (!is_wp_error($term)) {
+                $term_id = $term['term_id'];
+            }
+        }
+        
+        // Save extra metadata
+        if(!empty($term_id) && is_numeric($term_id) && ($is_new || $this->force_update)){
+            update_term_meta($term_id, 'fb_v4_referees_id', $data['id']);
+            update_term_meta($term_id, 'nationality', $data['nationality']);
+            update_term_meta($term_id, 'type', $data['type']);
+            $this->referees_ids[$data['id']] = $term_id;
+        }
+        return $term_id;
+    }
+
     function insert_or_get_matche_category($data){
         if(!empty($this->matche_category_ids[$data['id']])){
             return $this->matche_category_ids[$data['id']];
@@ -116,11 +168,16 @@ class football_api {
         // Save extra metadata
         if(!empty($term_id) && is_numeric($term_id) && ($is_new || $this->force_update)){
             update_term_meta($term_id, 'fb_v4_matche_category_id', $data['id']);
-            update_term_meta($term_id, '_code', $data['code']);
-            update_term_meta($term_id, '_type', $data['type']);
-            update_term_meta($term_id, '_emblem', $data['emblem']);
+            update_term_meta($term_id, 'code', $data['code']);
+            update_term_meta($term_id, 'type', $data['type']);
+            if(!empty($data['emblem']) && $emblem_id = $this->upload_image_from_url($data['emblem'],['alt' => $data['name']])){
+                update_term_meta($term_id, 'emblem', $emblem_id);
+            }
+            if(!empty($data['area']['flag']) && $flag_id = $this->upload_image_from_url($data['area']['flag'])){
+                update_term_meta($term_id, 'emblem', $flag_id);
+            }
+            $this->matche_category_ids[$data['id']] = $term_id;
         }
-        $this->matche_category_ids[$data['id']] = $term_id;
         return $term_id;
     }
 
@@ -128,9 +185,17 @@ class football_api {
         $matche_category_id = $this->insert_or_get_matche_category($data);
         if (!empty($data['seasons']) && !empty($matche_category_id)) {
             $season = !empty($data['currentSeason']) ? $data['currentSeason'] : $data['seasons'][0];
-            $term = $this->get_matche_category_old_id($season['id'],'fb_v4_seasons_id');
+            $term_id = $this->get_matche_category_old_id($season['id'],'fb_v4_seasons_id');
+            $is_new = false;
             if(empty($term)){
-                $name = 'seasons '.$season['startDate'].' To '.$season['endDate'];
+                $is_new = true;
+                $startDate_Y = date('Y', strtotime($season['startDate']));
+                $endDate_Y = date('Y', strtotime($season['endDate']));
+                if($startDate_Y == $endDate_Y){
+                    $name = 'season '.$startDate_Y;
+                }else{
+                    $name = 'season '.$startDate_Y.'/'.$endDate_Y;
+                }
                 $term = wp_insert_term(
                     $name,
                     'matche_category',
@@ -142,22 +207,25 @@ class football_api {
                 if (!is_wp_error($term)) {
                     $term_id = $term['term_id'];
                 }
+            }else{
+                 $term_id = $term['term_id'];
             }
-            
             // Save extra metadata
-            if(!empty($term_id) && is_numeric($term_id)){
+            if(!empty($term_id) && is_numeric($term_id) && ($is_new || $this->force_update)){
                 update_term_meta($term_id, 'fb_v4_seasons_id', $season['id']);
                 update_term_meta($term_id, 'start_date', $season['startDate']);
                 update_term_meta($term_id, 'end_date', $season['endDate']);
-                update_term_meta($term_id, 'current_matchday', $season['currentMatchday']);
 
                 if(!empty($season['winner']) && $season['winner'] != 'NULL'){
                     $team_id = $this->insert_or_get_team($season['winner']);
                     if(!empty($team_id)){
-                        update_term_meta($post_id, 'winner_team_id', $team_id);
+                        update_term_meta($term_id, 'winner_team_id', $team_id);
                     }
                 }
+                update_term_meta($term_id, 'current_matchday', $season['currentMatchday']);
             }
+
+            return $term_id;
         }
     }
 
@@ -208,40 +276,73 @@ class football_api {
             return false;
         }
 
-        $status = $match['status'];
-        $utc_date = $match['utcDate'];
-        $score_home = $match['score']['fullTime']['home'];
-        $score_away = $match['score']['fullTime']['away'];
-        $winner = $match['score']['winner'];
-
         if($is_new || $this->force_update){
             // fields
             update_post_meta($post_id, 'fb_v4_matche_id', $match['id']);
-            update_post_meta($post_id, 'home_team', $home);
-            update_post_meta($post_id, 'away_team', $away);
-            // Teams taxonomy
-            if(!empty($match['season'])){
-                $term_id = $this->get_matche_category_old_id($match['season']['id'],'fb_v4_seasons_id');
-                if(!empty($term_id)){
-                    wp_set_object_terms($post_id, $term_id, 'matche_category', true);
-                }
-            }
-            // Competition taxonomy (matche_category)
+
+            // Competition taxonomy (matche_category) #1
             if(!empty($match['competition'])){
                 $term_id = $this->get_matche_category_old_id($match['competition']['id'],'fb_v4_matche_category_id');
+                $matche_category_ids = [];
                 if(!empty($term_id)){
-                    wp_set_object_terms($post_id, $term_id, 'matche_category', true);
+                    $matche_category_ids[] = $term_id;
                 }
+
+                // season #2
+                if(!empty($match['season'])){
+                    $term_id = $this->get_matche_category_old_id($match['season']['id'],'fb_v4_seasons_id');
+                    if(!empty($term_id)){
+                        $matche_category_ids[] = $term_id;
+                        // Match day #3
+                        if(!empty($match['matchday'])){
+                            $startDate_Y = date('Y', strtotime($match['season']['startDate']));
+                            $endDate_Y = date('Y', strtotime($match['season']['endDate']));
+                            if($startDate_Y == $endDate_Y){
+                               $slug = $match['competition']['code'] .'-'. $startDate_Y .'-match-day-'.$match['matchday'];
+                            }else{
+                               $slug = $match['competition']['code'] .'-'. $startDate_Y .'-'.$endDate_Y.'-match-day-'.$match['matchday'];
+                            }
+                            $match_day_data = [
+                                'parent' => $term_id,
+                                'name'  => 'Match Day '.$match['matchday'],
+                                'old_id' => $match['season']['id'].'_day_'.$match['matchday'],
+                                'matchday' => $match['matchday'],
+                                'slug' => $slug,
+                            ];
+                            $matche_category_id = $this->insert_or_get_matche_day($match_day_data);
+                            if(!empty($matche_category_id)){
+                                $matche_category_ids[] = $matche_category_id;
+                            }
+                        }
+                    }
+                }
+                wp_set_object_terms($post_id, $matche_category_ids, 'matche_category', false);
             }
-            // Team 
+
+            // Team
+            $team_ids = [];
             $team_id_1 = $this->insert_or_get_team($match['homeTeam']);
             if(!empty($team_id_1)){
-                wp_set_object_terms($post_id, $team_id_1, 'team', true);
+                $team_ids[] = $team_id_1;
+                update_post_meta($post_id, 'home_team', $team_id_1);
             }
             $team_id_2 = $this->insert_or_get_team($match['awayTeam']);
             if(!empty($team_id_2)){
-                wp_set_object_terms($post_id, $team_id_2, 'team', true);
+                $team_ids[] = $team_id_2;
+                update_post_meta($post_id, 'away_team', $team_id_2);
             }
+            wp_set_object_terms($post_id, $team_ids, 'team', false);
+
+            // referees
+            $referees_ids = [];
+            if(!empty($match['referees'])){
+                foreach($match['referees'] as $refere)
+                $term_id = $this->insert_or_get_referees($refere);
+                if(!empty($term_id)){
+                    $referees_ids[] = $term_id;
+                }
+            }
+            wp_set_object_terms($post_id, $referees_ids, 'referees', false);
 
             // Keywords
             update_post_meta($post_id, 'keywords_meta', $this->generate_keywords($match));
@@ -249,18 +350,78 @@ class football_api {
         }
 
         // ---- Meta fields ----
-        update_post_meta($post_id, 'match_status', $status);
-        update_post_meta($post_id, 'utc_date', $utc_date);
-        update_post_meta($post_id, 'score_home', $score_home);
-        update_post_meta($post_id, 'score_away', $score_away);
-        update_post_meta($post_id, 'winner', $winner);
+        update_post_meta($post_id, 'match_status',$match['status']);
+        update_post_meta($post_id, 'utc_date',  $match['utcDate']);
 
+        // ---- Score data ----
+        $this->update_score_matche($match,$post_id);
+        
         return $post_id;
     }
+
+    function insert_or_get_matche_day($data){
+        if(!empty($this->matche_day_ids[$data['old_id']])){
+            return $this->matche_day_ids[$data['old_id']];
+        }
+        $term_id = $this->get_matche_category_old_id($data['old_id'],'old_id');
+        $is_new = false;
+        if(empty($term)){
+            $is_new = true;
+            $term = wp_insert_term(
+                $data['name'],
+                'matche_category',
+                array(
+                    'slug' => sanitize_title($data['slug']),
+                    'parent' => $data['parent']
+                )
+            );
+            if (!is_wp_error($term)) {
+                $term_id = $term['term_id'];
+            }
+        }
+        
+        // Save extra metadata
+        if(!empty($term_id) && is_numeric($term_id) && ($is_new || $this->force_update)){
+            update_term_meta($term_id, 'old_id', $data['old_id']);
+            update_term_meta($term_id, 'matchday', $data['matchday']);
+            $this->matche_day_ids[$data['old_id']] = $term_id;
+        }
+        return $term_id;
+    }
+
+
+    function update_score_matche($match,$post_id){
+        if(!empty($match['score'])){
+            if(!empty($match['score']['winner']) && $match['score']['winner'] != 'NULL'){
+                $winner_team_id = 0;
+                if($match['score']['winner'] == 'HOME_TEAM'){
+                    $winner_team_id = !empty($team_id_1) ? $team_id_1 : $this->insert_or_get_team($match['homeTeam']);
+                }elseif($match['score']['winner'] == 'AWAY_TEAM'){
+                    $winner_team_id = !empty($team_id_2) ? $team_id_2 : $this->insert_or_get_team($match['awayTeam']);
+                }elseif($match['score']['winner'] == 'DRAW'){
+                    $winner_team_id = -1;
+                }
+                if(!empty($winner_team_id)){
+                    update_post_meta($post_id, 'winner',  $winner_team_id);
+                }
+            }
+
+            $duration = !empty($match['score']['duration']) ? $match['score']['duration'] : "";
+            $score = [
+                "half_time" => $match['score']['halfTime'],
+                "full_time" => $match['score']['fullTime'],
+            ];
+
+            update_post_meta($post_id, 'score_data', $score);
+            update_post_meta($post_id, 'duration', $duration);
+
+        }
+    }
+
     function generate_keywords($match){
         $keywords_meta = [$match['homeTeam']['name'] . ' vs ' . $match['awayTeam']['name']];
-        $keywords_meta[] = $match['homeTeam']['home'] . ' vs ' . $match['awayTeam']['name'].' live';
-        $keywords_meta[] = $match['homeTeam']['home'] . ' vs ' . $match['awayTeam']['name'].' online';
+        $keywords_meta[] = $match['homeTeam']['name'] . ' vs ' . $match['awayTeam']['name'].' live';
+        $keywords_meta[] = $match['homeTeam']['name'] . ' vs ' . $match['awayTeam']['name'].' online';
         $keywords_meta[] = $match['homeTeam']['shortName'] . ' vs ' . $match['awayTeam']['shortName'];
         
         $keywords_meta[] = 'football ' . $match['homeTeam']['shortName'];
@@ -270,7 +431,6 @@ class football_api {
         $keywords_meta[] = 'football ' . $match['awayTeam']['shortName'];
         $keywords_meta[] =  'match ' . $match['awayTeam']['shortName'];
         $keywords_meta[] =  'match ' . $match['awayTeam']['shortName'].' live';
-        $keywords_meta = implode(',', $keywords_meta);
         return implode(',', $keywords_meta);
     }
 
@@ -318,11 +478,72 @@ class football_api {
         // Save extra metadata
         if(!empty($term_id) && is_numeric($term_id) && ($is_new || $this->force_update)){
             update_term_meta($term_id, 'fb_v4_team_id', $team_data['id']);
-            update_term_meta($term_id, '_short_name', $team_data['shortName']);
-            update_term_meta($term_id, '_tla', $team_data['tla']);
-            update_term_meta($term_id, '_crest', $team_data['crest']);
+            update_term_meta($term_id, 'short_name', $team_data['shortName']);
+            update_term_meta($term_id, 'tla', $team_data['tla']);
+            if(!empty($team_data['crest']) && $thumbnail_id = $this->upload_image_from_url($team_data['crest'],['alt' => $team_data['shortName']])){
+                update_term_meta($term_id, 'thumbnail_id', $thumbnail_id);
+            }
+            $this->teams_ids[$team_data['id']] = $term_id;
         }
-        $this->teams_ids[$team_data['id']] = $term_id;
         return $term_id;
     }
+    
+    function get_attachment_by_image_url($image_url){
+        $args = array(
+            'post_type'      => 'attachment',
+            'meta_key'       => 'image_url',
+            'meta_value'     => $image_url,
+            'fields'     => 'ids',
+        );
+        $post = get_posts( $args );
+        if(!empty($post)){
+            $this->matche_ids[$post[0]] = $post[0];
+            return $post[0];
+        }
+        return 0;
+    }
+    
+
+    function upload_image_from_url($image_url,$args = []) {
+        if($id = $this->get_attachment_by_image_url($image_url)){
+            return $id;
+        }
+
+        require_once(ABSPATH . 'wp-admin/includes/file.php');
+        require_once(ABSPATH . 'wp-admin/includes/media.php');
+        require_once(ABSPATH . 'wp-admin/includes/image.php');
+
+        $tmp = download_url($image_url);
+        if (is_wp_error($tmp)) {
+            return 0;
+        }
+
+        // Get the filename
+        $file_array = array(
+            'name' => basename($image_url),
+            'tmp_name' => $tmp
+        );
+
+        // Do the sideload (upload to media library)
+        if(!empty($args['alt'])){
+            $args['post_title'] = $args['alt'];
+        }
+        $id = media_handle_sideload($file_array, 0,null,$args);
+
+        // Check for errors
+        if (is_wp_error($id) || empty($id)) {
+            @unlink($file_array['tmp_name']);
+            return 0;
+        }
+
+        update_post_meta($id,"image_url",$image_url);
+        if(!empty($args['alt'])){
+            update_post_meta($id,"_wp_attachment_image_alt",$args['alt']);
+        }
+
+        usleep(500000);
+        return $id;
+    }
+
+
 }

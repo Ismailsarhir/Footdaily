@@ -19,25 +19,47 @@ class core_matches
             ?>
             <script>
             jQuery(document).ready(function($) {
-                var button = $('#team input[type="button"]');
-                var teamBox = $('#team input[id="new-tag-team"]');
-                button.on('click',limit_teams );
-                teamBox.on('keypress', function(e) {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                        limit_teams();
-                    }
-                });
-                function limit_teams(e) {
-                    if ($('#team ul.tagchecklist li').length >= 2) {
-                        teamBox[0].value = '';
-                        alert('You can select only 2 teams.');
-                        e.preventDefault();
+                function setupTagLimit(containerId, inputId, maxCount, alertMessage) {
+                    var container = $(containerId);
+                    var button = container.find('input[type="button"]');
+                    var inputBox = container.find(inputId);
+
+                    button.on('click', limitTags);
+                    inputBox.on('keypress', function(e) {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                            limitTags(e);
+                        }
+                    });
+
+                    function limitTags(e) {
+                        if (container.find('ul.tagchecklist li').length >= maxCount) {
+                            inputBox.val('');
+                            alert(alertMessage);
+                            if (e) e.preventDefault();
+                        }
                     }
                 }
+
+            //    setupTagLimit('#referees', '#new-tag-referees', 1, 'You can select only 1 referee.');
+                setupTagLimit('#team', '#new-tag-team', 2, 'You can select only 2 teams.');
+
             });
             </script>
             <?php
         }
+    }
+
+    function show_team_meta_fields($tag,$tax = 0){
+        $value = "";
+        if(!empty($tag) & !empty($tag->term_id)){
+            $value = get_term_meta($tag->term_id,'tla',true);
+        }
+        ?>
+        <tr class="form-field term-tla-wrap">
+			<th scope="row"><label for="tla">TLA</label></th>
+			<td><input name="tla" id="tla" type="text" value="<?php echo $value; ?>" size="40">
+		</tr>
+        <?php
     }
 
     public function __construct()
@@ -45,8 +67,20 @@ class core_matches
         add_action('init', [$this, 'custom_post_type_matche']);
         add_action('init', [$this, 'create_matche_taxonomies']);
         add_action('init', [$this, 'register_team_taxonomy']);
+        add_action('init', [$this, 'register_referees_taxonomy']);
+        
         add_action('admin_footer', [$this,'limit_team_taxonomy_selection']);
 
+        // permalink
+        add_action('init', [$this,'add_rewrite_rule_to_make_URL']);
+        add_filter('post_type_link',[$this,'modify_the_permalink'] , 10, 4);
+       
+        // tax team
+        add_action('team_add_form_fields', array($this , 'show_team_meta_fields'));
+        add_action('team_edit_form_fields',array($this , 'show_team_meta_fields'), 10, 2);
+        add_action('created_term', array($this , 'show_team_save_taxonomy_meta'));
+        add_action('edited_terms', array($this , 'show_team_save_taxonomy_meta'));
+        
         $fields = [
             'keywords_meta' => array(
                 'label' => 'Tags SEO',
@@ -69,9 +103,10 @@ class core_matches
                 'key' => 'match_status',
                 'type' => 'select',
                 'options' => [
-                    'Scheduled' => 'Coming',
+                    'SCHEDULED' => 'Coming',
                     'direct' =>  'Direct',
-                    'finished' =>  'Finished',
+                    'FINISHED' =>  'Finished',
+                    // TIMED
                 ],
             ),
             'live_link' => array(
@@ -82,6 +117,43 @@ class core_matches
         ];
         $custom_fields = new Posts_custom_fields($fields,'matche','Info');
         $custom_fields->run();
+    }
+
+    function add_rewrite_rule_to_make_URL() {
+        add_rewrite_rule(
+            '^matche/([^/]+)-([0-9]+)\.html/?$',
+            'index.php?post_type=matche&name=$matches[1]',
+            'top'
+        );
+    }
+    
+    function show_team_save_taxonomy_meta($term_id){
+        if (isset($_POST['tla'])) {
+            update_term_meta($term_id, 'tla', $_POST['tla']);
+        }
+    }
+    function modify_the_permalink($post_link, $post, $leavename, $sample) {
+        if ($post->post_type == 'matche') {
+            $slug = $post->post_name;
+            $post_link = home_url("matche/{$slug}-{$post->ID}.html");
+        }
+        return $post_link;
+    }
+
+    function register_referees_taxonomy() {
+        register_taxonomy(
+            'referees',
+            'matche',
+            array(
+                'labels' => array(
+                    'name' => 'Referees',
+                    'singular_name' => 'Refere',
+                ),
+                'rewrite' => array('slug' => 'refere'),
+                'hierarchical' => false,
+                'show_in_rest' => true,
+            )
+        );
     }
 
     function register_team_taxonomy() {
@@ -124,14 +196,14 @@ class core_matches
             'show_ui'            => true,
             'show_in_menu'       => true,
             'query_var'          => true,
-            'rewrite'            => array('slug' => $this->slug),
+            'rewrite'            => false,
             'capability_type'    => 'post',
             'has_archive'        => true,
             'hierarchical'       => false,
             'menu_position'      => 7,
-            'supports'           => array('title', 'editor', 'thumbnail', 'excerpt', 'custom-fields'),
+            'supports'           => array('title', 'editor', 'excerpt', 'custom-fields'),
             'show_in_rest'       => true,
-            'taxonomies'         => array('matche_category','team'),
+            'taxonomies'         => array('matche_category','team','referees'),
             'menu_icon'          => 'dashicons-networking',
         );
 

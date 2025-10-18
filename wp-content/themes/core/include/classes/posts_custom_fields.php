@@ -84,6 +84,8 @@ class Posts_custom_fields
                         $input_type = 'number';
                     }elseif($custom_field['type'] == 'input_datetime'){
                         $input_type = 'datetime-local';
+                        $date = new DateTime($value);
+                        $value = $date->format('Y-m-d\TH:i');
                     }
 
                     $html .= '<div class="post-field">';

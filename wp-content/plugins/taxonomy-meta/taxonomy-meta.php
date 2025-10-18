@@ -171,6 +171,10 @@ class WP_Taxonomy_Meta {
 		// Image upload
 		$this->js .= "
 		\$('body').on('click', '.rwtm-image-upload', function(){
+			if(\$('ul.rwtm-uploaded.rwtm-images li').length != 0){
+				alert('Please delete the image first');
+				return false;
+			}
 			var id = \$(this).data('field');
 
 			var template = '';
@@ -282,12 +286,15 @@ class WP_Taxonomy_Meta {
 	// Show meta fields
 	function show( $tag, $taxonomy ) {
 		// get meta fields from option table
-		$metas = get_option( $this->_meta['id'] );
-		if ( empty( $metas ) ) $metas = array();
-		if ( !is_array( $metas ) ) $metas = (array) $metas;
+					
 
-		// get meta fields for current term
-		$metas = isset( $metas[$tag->term_id] ) ? $metas[$tag->term_id] : array();
+		$metas = get_term_meta($tag->term_id,"thumbnail_id",true);
+		if ( empty( $metas ) ) {
+			$metas = array();
+		}else {
+			$metas = ['custom-header-image' => $metas];
+		}
+		if ( !is_array( $metas ) ) $metas = (array) $metas;
 
 		wp_nonce_field( basename( __FILE__ ), 'rw_taxonomy_meta_nonce' );
 
@@ -458,47 +465,16 @@ class WP_Taxonomy_Meta {
 
 	// Save meta fields
 	function save( $term_id, $tt_id ) {
-		$metas = get_option( $this->_meta['id'] );
-		if ( !is_array( $metas ) )
-			$metas = (array) $metas;
-
-		$meta = isset( $metas[$term_id] ) ? $metas[$term_id] : array();
-
-		foreach ( $this->_fields as $field ) {
-			$name = $field['id'];
-
-			$new = isset( $_POST[$name] ) ? $_POST[$name] : ( $field['multiple'] ? array() : '' );
-			$new = is_array( $new ) ? array_map( 'stripslashes', $new ) : stripslashes( $new );
-			if ( empty( $new ) ) {
-				unset( $meta[$name] );
-			} else {
-				$meta[$name] = $new;
-			}
-		}
-
-		$metas[$term_id] = $meta;
-		update_option( $this->_meta['id'], $metas );
 		if(!empty($term_id)){
 			$thumbnail_id = isset($_POST["custom-header-image"]) ? reset($_POST["custom-header-image"]) : "";
-			$thumbnail_id_2 = isset($_POST["custom-header-image-2"]) ? reset($_POST["custom-header-image-2"]) : "";
-			$cat_image_valide = isset($_POST["cat_image_valide"]) ? $_POST["cat_image_valide"] : "no";
-			$cat_image_2_valide = isset($_POST["cat_image_2_valide"]) ? $_POST["cat_image_2_valide"] : "no";
 			update_term_meta($term_id,"thumbnail_id",$thumbnail_id);
-			update_term_meta($term_id,"thumbnail_id_2",$thumbnail_id_2);
-			update_term_meta($term_id,"cat_image_valide",$cat_image_valide);
-			update_term_meta($term_id,"cat_image_2_valide",$cat_image_2_valide);
 		}
 	}
 
 	/******************** BEGIN META BOX DELETE **********************/
 
 	function delete( $term_id, $tt_id ) {
-		$metas = get_option( $this->_meta['id'] );
-		if ( !is_array( $metas ) ) $metas = (array) $metas;
-
-		unset( $metas[$term_id] );
-
-		update_option( $this->_meta['id'], $metas );
+		delete_term_meta($term_id,"thumbnail_id");
 	}
 
 	/******************** BEGIN HELPER FUNCTIONS **********************/

@@ -35,7 +35,7 @@ class Categories_custom_fields
     function show_category_in_hp_meta_fields($taxonomy)
     { 
         ?>
-        <div class='form-field term-group">
+        <div class='form-field term-group'>
             <label for="show_category_in_hp">
                 <input type="checkbox" id="show_category_in_hp" name="show_category_in_hp" value="yes" />
                 <?php _e('Show Category in home page', 'codilight-lite'); ?>
