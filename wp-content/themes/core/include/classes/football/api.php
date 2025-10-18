@@ -171,7 +171,7 @@ class football_api {
             update_term_meta($term_id, 'code', $data['code']);
             update_term_meta($term_id, 'type', $data['type']);
             if(!empty($data['emblem']) && $emblem_id = $this->upload_image_from_url($data['emblem'],['alt' => $data['name']])){
-                update_term_meta($term_id, 'emblem', $emblem_id);
+                update_term_meta($term_id, 'thumbnail_id', $emblem_id);
             }
             if(!empty($data['area']['flag']) && $flag_id = $this->upload_image_from_url($data['area']['flag'])){
                 update_term_meta($term_id, 'emblem', $flag_id);
