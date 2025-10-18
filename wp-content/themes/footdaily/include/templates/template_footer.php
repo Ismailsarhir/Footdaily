@@ -6,7 +6,7 @@
             </a>
 
             <nav class="footer-navigation" aria-label="Footer Menu">
-                <h4 class="footer-navigation__title">Category</h4>
+                <h4 class="footer-navigation__title">Pages</h4>
                 <?php
                 wp_nav_menu(array(
                     'theme_location' => 'primary-header-menu',
@@ -22,6 +22,18 @@
                 <?php
                 wp_nav_menu(array(
                     'theme_location' => 'primary-footer-menu',
+                    'container'      => false,
+                    'menu_class'     => 'footer-menu',
+                    'fallback_cb'    => false
+                ));
+                ?>
+            </nav>
+
+            <nav class="footer-navigation" aria-label="Footer Menu">
+                <h4 class="footer-navigation__title">Legal</h4>
+                <?php
+                wp_nav_menu(array(
+                    'theme_location' => 'primary-header-menu',
                     'container'      => false,
                     'menu_class'     => 'footer-menu',
                     'fallback_cb'    => false

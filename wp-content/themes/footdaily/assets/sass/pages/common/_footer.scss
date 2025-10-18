@@ -1,12 +1,21 @@
 .footer {
+    margin-top: 60px;
     padding: 30px 15px;
-    background-color: $footdaily-deep;
+    background-color: $footdaily-dark;
+
+    &.container {
+        padding-inline: 0;
+    }
 
     &-logo {
         @include typographic($title-font, 25px, 400, $footdaily-light);
 
         @include breakpoint(md--min-width) {
             font-size: 30px;
+        }
+
+        @include breakpoint(lg--min-width) {
+            flex: 1 1 0%;
         }
     }
 
@@ -23,10 +32,8 @@
     }
 
     &-navigation {
-        &:first-of-type {
-            @include breakpoint(lg--min-width) {
-                margin-left: auto;
-            }
+        @include breakpoint(lg--min-width) {
+            flex: 1 1 0%;
         }
 
         &__title {
@@ -34,17 +41,7 @@
             align-items: center;
             gap: 8px;
             margin-bottom: 20px;
-            @include typographic($title-font, 18px, 400, $footdaily-light);
-
-            &::before {
-                content: '';
-                flex: 0 0 14px;
-                width: 14px;
-                height: 14px;
-                background-color: $footdaily-light;
-                -webkit-mask: url($path_icons+"/evenodd.svg") no-repeat center / cover;
-                mask: url($path_icons+"/evenodd.svg") no-repeat center / cover;
-            }
+            @include typographic($new-font, 20px, 400, $footdaily-light);
         }
 
         ul {
@@ -55,7 +52,14 @@
                 padding-block: 5px;
 
                 a {
-                    @include typographic($primary-font, 15px, 700, $footdaily-gray);
+                    @include typographic($primary-font, 15px, 700, $footdaily-light);
+                    transition: color .25s ease;
+
+                    @include breakpoint(lg--min-width) {
+                        &:hover {
+                            color: $footdaily-medium;
+                        }
+                    }
                 }
             }
         }

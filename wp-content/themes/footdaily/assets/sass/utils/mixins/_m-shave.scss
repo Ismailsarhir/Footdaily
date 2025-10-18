@@ -1,0 +1,8 @@
+@mixin shave($number_lines) {
+  display: -webkit-box;
+  white-space: normal;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: $number_lines;
+}
