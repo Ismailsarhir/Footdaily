@@ -1,0 +1,56 @@
+.article-card {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-bottom: 36px;
+    height: -webkit-fill-available;
+    height: -moz-available;
+
+    &:hover {
+        .card {
+            &-title {
+                color: $footdaily-medium;
+            }
+
+            &-media {
+                .tag {
+                    background-color: $footdaily-gray;
+                    color: $footdaily-light;
+                }
+            }
+        }
+    }
+
+    .card {
+        &-body {
+            margin-top: auto;
+        }
+
+        &-title {
+            @include typographic($new-font, 24px, 400, $footdaily-deep);
+            transition: color .25s ease;
+            @include shave(2);
+
+            @include breakpoint(lg--min-width) {
+                font-size: 34px;
+            }
+        }
+
+        &-media {
+            position: relative;
+
+            .tag {
+                position: absolute;
+                bottom: 8px;
+                left: 8px;
+                display: grid;
+                place-items: center;
+                height: 32px;
+                padding-inline: 10px;
+                background-color: $footdaily-dark;
+                @include typographic($new-font, 20px, 400, $footdaily-gray);
+                transition: background-color .25s ease;
+            }
+        }
+    }
+}

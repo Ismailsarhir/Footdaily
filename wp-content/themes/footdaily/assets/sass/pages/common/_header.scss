@@ -3,10 +3,17 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    flex-wrap: wrap;
     padding: 30px 15px;
+    margin-bottom: 60px;
+
     @include breakpoint(md--min-width) {
         gap: 30px;
+    }
+
+    @include breakpoint(lg--min-width) {
+        padding: 16px 32px;
+        margin-top: 24px;
+        background-color: $footdaily-dark;
     }
 
     &.open {
@@ -34,9 +41,14 @@
 
     &-logo {
         @include typographic($title-font, 25px);
+        transition: color ease .25s;
 
         @include breakpoint(md--min-width) {
             font-size: 30px;
+        }
+
+        @include breakpoint(lg--min-width) {
+            color: $footdaily-light;
         }
     }
 
@@ -44,9 +56,8 @@
         position: relative;
         outline: none;
         border: none;
-        @include typographic($title-font, 13px, 400, $footdaily-light);
-        background-color: $footdaily-deep;
-        border-radius: 5px;
+        @include typographic($new-font, 18px, 400, $footdaily-light);
+        background-color: $footdaily-dark;
         padding: 10px;
         width: 74px;
         height: 35px;
@@ -84,9 +95,8 @@
         right: 15px;
         width: 74px;
         max-height: 0;
-        background-color: $footdaily-deep;
+        background-color: $footdaily-dark;
         overflow: hidden;
-        border-radius: 8px;
         transition: all 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55);
         opacity: 0;
         transform: translateY(0);
@@ -100,7 +110,8 @@
             max-height: none;
             opacity: 1;
             transform: none;
-            flex: 0 0 100%;
+            background-color: transparent;
+            // flex: 0 0 100%;
         }
 
         ul {
@@ -111,20 +122,25 @@
             @include breakpoint(lg--min-width) {
                 display: flex;
                 justify-content: center;
-                gap: 20px;
+                gap: 35px;
             }
 
             li {
                 padding: 10px 20px;
+
                 @include breakpoint(lg--min-width) {
                     padding: 0;
                 }
 
                 a {
-                    @include typographic($primary-font, 20px, 900, $footdaily-light);
+                    @include typographic($new-font, 20px, 400, $footdaily-light, 35px);
+                    transition: color .25s ease;
 
                     @include breakpoint(lg--min-width) {
-                        font-size: 15px;
+                        font-size: 20px;
+                        &:hover {
+                            color: $footdaily-medium;
+                        }
                     }
                 }
             }
