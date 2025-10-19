@@ -1,0 +1,31 @@
+.league {
+    &-header {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+
+    &-logo {
+        height: 50px;
+        padding: 10px 4px;
+
+        img {
+            height: 100%;
+        }
+
+        @include breakpoint(lg--min-width) {
+            height: 80px;
+            padding: 16px 8px;
+        }
+    }
+
+    &-name {
+        padding: 10px 4px;
+        @include typographic($new-font, 16px, 400, $footdaily-light);
+
+        @include breakpoint(lg--min-width) {
+            padding: 16px 8px;
+        }
+    }
+}

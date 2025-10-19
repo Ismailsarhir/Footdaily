@@ -1,0 +1,32 @@
+<div class="match-card">
+    <a href="#" class="match-link"></a>
+    <div class="team team--home">
+        <div class="team-info">
+            <span class="team-name"><?php echo esc_html($match['home_team']); ?></span>
+        </div>
+        <div class="team-logo">
+            <img src="<?php echo esc_url($match['home_logo']); ?>" alt="<?php echo esc_attr($match['home_team']); ?> Logo">
+        </div>
+    </div>
+
+    <div class="match-status">
+        <?php if ($match['status'] === 'upcoming') : ?>
+            <span class="match-time"><?php echo esc_html($match['time']); ?></span>
+
+        <?php elseif ($match['status'] === 'live') : ?>
+            <span class="match-score live"><?php echo esc_html($match['score']); ?></span>
+
+        <?php elseif ($match['status'] === 'finished') : ?>
+            <span class="match-score"><?php echo esc_html($match['score']); ?></span>
+        <?php endif; ?>
+    </div>
+
+    <div class="team team--away">
+        <div class="team-logo">
+            <img src="<?php echo esc_url($match['away_logo']); ?>" alt="<?php echo esc_attr($match['away_team']); ?> Logo">
+        </div>
+        <div class="team-info">
+            <span class="team-name"><?php echo esc_html($match['away_team']); ?></span>
+        </div>
+    </div>
+</div>
