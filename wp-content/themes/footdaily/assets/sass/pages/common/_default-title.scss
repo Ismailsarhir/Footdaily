@@ -10,7 +10,6 @@
     }
 
     @include breakpoint(lg--min-width) {
-        margin-bottom: 35px;
         font-size: 72px;
     }
 }

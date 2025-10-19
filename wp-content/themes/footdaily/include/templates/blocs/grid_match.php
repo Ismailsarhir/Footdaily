@@ -9,6 +9,7 @@ $matches = [
         'score' => '2 - 1',
         'status' => 'finished',
         'league' => 'Ligue 1',
+        'league_slug' => 'ligue-1',
         'league_logo' => 'https://cdn.sportfeeds.io/sdl/images/competition/badge/medium/dm5ka0os1e3dxcp3vh05kmp33.png',
     ],
     [
@@ -20,6 +21,7 @@ $matches = [
         'score' => '1 - 0',
         'status' => 'live',
         'league' => 'Ligue 1',
+        'league_slug' => 'ligue-1',
         'league_logo' => 'https://cdn.sportfeeds.io/sdl/images/competition/badge/medium/dm5ka0os1e3dxcp3vh05kmp33.png',
     ],
     [
@@ -31,6 +33,7 @@ $matches = [
         'score' => '',
         'status' => 'upcoming',
         'league' => 'Premier League',
+        'league_slug' => 'pl',
         'league_logo' => 'https://cdn.sportfeeds.io/sdl/images/competition/badge/medium/2kwbbcootiqqgmrzs6o5inle5.png',
     ],
 ];
@@ -39,6 +42,7 @@ $matches = [
 $leagues = [];
 foreach ($matches as $match) {
     $leagues[$match['league']]['logo'] = $match['league_logo'];
+    $leagues[$match['league']]['slug'] = $match['league_slug'];
     $leagues[$match['league']]['matches'][] = $match;
 }
 ?>
@@ -46,7 +50,7 @@ foreach ($matches as $match) {
 <?php foreach ($leagues as $league_name => $league_data) : ?>
     <div class="matches-container">
         <!-- League Header -->
-        <div class="league-header">
+        <div class="league-header <?php echo esc_attr($league_data['slug']); ?>">
             <div class="league-logo">
                 <img src="<?php echo esc_url($league_data['logo']); ?>" alt="<?php echo esc_attr($league_name); ?> Logo">
             </div>

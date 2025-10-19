@@ -1,0 +1,126 @@
+.date-input {
+    &-wrapper {
+        position: relative;
+        display: flex;
+        background-color: $footdaily-dark;
+        height: 56px;
+        max-width: 456px;
+        padding: 8px;
+        border-radius: 2px;
+        margin-bottom: 50px;
+
+        button {
+            position: absolute;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 2px;
+            border: none;
+            outline: none;
+            background-color: $footdaily-medium;
+            z-index: 1;
+            cursor: pointer;
+
+            &#prev-day,
+            &#next-day {
+                top: 8px;
+            }
+
+            &#prev-day {
+                left: 8px;
+            }
+
+            &#next-day {
+                right: 8px;
+            }
+        }
+
+        input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            outline: none;
+            text-align: center;
+            @include typographic($new-font, 20px, 400, $footdaily-light);
+            cursor: pointer;
+        }
+    }
+}
+
+.flatpickr-calendar {
+    body & {
+        width: fit-content;
+        padding: 16px;
+        background-color: $footdaily-dark;
+        border-color: $footdaily-dark;
+        box-shadow: none;
+
+        &::before,
+        &::after {
+            content: none;
+        }
+
+        .flatpickr {
+            &-current-month {
+                height: initial;
+                padding-top: 0;
+                @include typographic($new-font, 20px, 400, $footdaily-light);
+
+                .numInputWrapper {
+                    .arrowUp,
+                    .arrowDown {
+                        display: none;
+                    }
+                }
+            }
+
+            &-month {
+                display: flex;
+                align-items: center;
+            }
+
+            &-prev-month,
+            &-next-month {
+                position: static;
+                svg path {
+                    fill: $footdaily-medium;
+                }
+            }
+
+            &-weekday {
+                @include typographic($new-font, 16px, 400, #696863);
+            }
+
+            &-day {
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                @include typographic($primary-font, 16px, 300, $footdaily-light);
+
+                &s {
+                    margin-bottom: 10px;
+                }
+
+                &.prevMonthDay,
+                &.nextMonthDay {
+                    color: #444441;
+                }
+
+                &.today {
+                    border-radius: 0;
+                    border-color: $footdaily-medium;
+                }
+
+                &:hover,
+                &.selected {
+                    border: none;
+                    border-radius: 0;
+                    background-color: $footdaily-medium;
+                    color: $footdaily-dark;
+                }
+            }
+        }
+    }
+}
