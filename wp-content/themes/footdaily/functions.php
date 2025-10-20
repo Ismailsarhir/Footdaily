@@ -17,7 +17,6 @@ require_once('include/classes/seo_adaptation.php');
 require_once('include/classes/google_tag_manager.php');
 
 require_once(PATH_TEMPLATE_CORE.'/include/classes/post_types/football/matches.php');
-require_once(PATH_TEMPLATE_CORE.'/include/classes/football/api.php');
 
 
 $footdaily_widgets = footdaily_widgets::get_instance();
@@ -169,7 +168,7 @@ function image_header_taxonomy_meta_boxes() {
     if (!class_exists('WP_Taxonomy_Meta')) {
       return;
     }
-    $taxonomies = array('team','matche_category'); 
+    $taxonomies = array('team','competitions'); 
       $meta_section = array('title' => 'Illustration Header',
         'taxonomies' => $taxonomies,
         'id' => 'custom-header-image',
@@ -185,29 +184,6 @@ function image_header_taxonomy_meta_boxes() {
     new WP_Taxonomy_Meta($meta_section);
 }
 
-
-add_action("wp",function(){
-  if(isset($_GET['script'])){
-    $football_api = football_api::get_instance();
-    /*
-    $competition = $football_api->get_competitions_by_code("PL");
-    $football_api->insert_competitions($competition);
-
-    */
-    foreach(['PL','CL','PPL','DED','BL1','FL1','EC','WC','BSA','ELC','PD','SA'] as $code ){
-      // competition
-      $competition = $football_api->get_competitions_by_code($code);
-      $football_api->insert_competitions($competition);
-      // matches
-      $matches = $football_api->get_matches_by_competition($code);
-      $football_api->insert_matches($matches);
-      sleep(5);
-    }
-
-
-    die;
-  }
-});
 
 add_action('display_footer', function() {
   require get_template_directory() . '/include/templates/template_footer.php';

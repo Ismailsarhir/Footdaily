@@ -77,7 +77,7 @@ class football_api {
 
     function get_matche_category_old_id($old_id,$meta_key){
         $terms = get_terms(array(
-            'taxonomy'   => 'matche_category',
+            'taxonomy'   => 'competitions',
             'hide_empty' => false,
             'fields'     => 'ids',
             'meta_query' => array(
@@ -155,7 +155,7 @@ class football_api {
             $slug = !empty($data['name']) ? $data['name'] : $data['code'];
             $term = wp_insert_term(
                 $data['name'],
-                'matche_category',
+                'competitions',
                 array(
                     'slug' => sanitize_title($slug)
                 )
@@ -198,7 +198,7 @@ class football_api {
                 }
                 $term = wp_insert_term(
                     $name,
-                    'matche_category',
+                    'competitions',
                     array(
                         'slug' => sanitize_title($name),
                         'parent' => $matche_category_id,
@@ -316,7 +316,7 @@ class football_api {
                         }
                     }
                 }
-                wp_set_object_terms($post_id, $matche_category_ids, 'matche_category', false);
+                wp_set_object_terms($post_id, $matche_category_ids, 'competitions', false);
             }
 
             // Team
@@ -369,7 +369,7 @@ class football_api {
             $is_new = true;
             $term = wp_insert_term(
                 $data['name'],
-                'matche_category',
+                'competitions',
                 array(
                     'slug' => sanitize_title($data['slug']),
                     'parent' => $data['parent']
