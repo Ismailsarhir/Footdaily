@@ -3,10 +3,11 @@
     align-items: center;
     gap: 8px;
     margin-bottom: 20px;
-    @include typographic($new-font, 45px, 400, $footdaily-deep);
+    @include typographic($new-font, 45px, 400, $footdaily-deep, 45px);
 
     @include breakpoint(md--min-width) {
         font-size: 60px;
+        line-height: 60px;
     }
 
     @include breakpoint(lg--min-width) {

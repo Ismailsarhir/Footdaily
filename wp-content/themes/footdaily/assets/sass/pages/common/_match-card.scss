@@ -57,7 +57,7 @@
             }
 
             &-name {
-                @include typographic($new-font, 15px, 400, $footdaily-light);
+                @include typographic($new-font, 15px, 400, $footdaily-light, 15px);
 
                 @include breakpoint(lg--min-width) {
                     font-size: 20px;
@@ -91,7 +91,7 @@
 
     &-date,
     &-score {
-        @include typographic($new-font, 20px, 400, $footdaily-gray);
+        @include typographic($new-font, 20px, 400, $footdaily-gray, 20px);
 
         @include breakpoint(lg--min-width) {
             font-size: 25px;
@@ -106,7 +106,7 @@
         span {
             padding: 5px;
             background-color: $footdaily-medium;
-            @include typographic($new-font, 12px, 400, $footdaily-light);
+            @include typographic($new-font, 12px, 400, $footdaily-light, 12px);
         }
     }
 
