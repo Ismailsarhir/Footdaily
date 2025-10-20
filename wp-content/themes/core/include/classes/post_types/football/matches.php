@@ -3,7 +3,7 @@
 class core_matches
 {
     protected $slug = 'matches';
-    protected $tax_slug = 'matche-category'; // Taxonomy slug for matche
+    protected $tax_slug = 'competition'; // Taxonomy slug for matche
     public static $_instance;
 
     static function get_instance(){
@@ -203,7 +203,7 @@ class core_matches
             'menu_position'      => 7,
             'supports'           => array('title', 'editor', 'excerpt', 'custom-fields'),
             'show_in_rest'       => true,
-            'taxonomies'         => array('matche_category','team','referees'),
+            'taxonomies'         => array('competitions','team','referees'),
             'menu_icon'          => 'dashicons-networking',
         );
 
@@ -213,10 +213,10 @@ class core_matches
     // Function to create taxonomy for matche
     function create_matche_taxonomies() {
         register_taxonomy(
-            'matche_category',
+            'competitions',
             'matche',
             array(
-                'label' => __('matche Categories'),
+                'label' => __('Competitions'),
                 'rewrite' => array('slug' => $this->tax_slug),
                 'hierarchical' => true, // Like categories
                 'show_in_rest' => true, // Enable Gutenberg editor
