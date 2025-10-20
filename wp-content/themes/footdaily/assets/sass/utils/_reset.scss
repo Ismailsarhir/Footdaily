@@ -15,7 +15,7 @@ html {
 }
 
 body {
-  @include typographic($primary-font, 16px, var(--body-text-color, $footdaily-deep));
+  @include typographic($primary-font, 16px, var(--body-text-color, $footdaily-deep), 16px);
 }
 
 h1,

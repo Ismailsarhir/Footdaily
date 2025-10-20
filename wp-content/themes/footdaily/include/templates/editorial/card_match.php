@@ -11,7 +11,7 @@
 
     <div class="match-status">
         <?php if ($match['status'] === 'upcoming') : ?>
-            <span class="match-time"><?php echo esc_html($match['time']); ?></span>
+            <span class="match-date"><?php echo esc_html($match['time']); ?></span>
 
         <?php elseif ($match['status'] === 'live') : ?>
             <span class="match-score live"><?php echo esc_html($match['score']); ?></span>
@@ -29,4 +29,9 @@
             <span class="team-name"><?php echo esc_html($match['away_team']); ?></span>
         </div>
     </div>
+    <?php if ($match['status'] === 'live') : ?>
+        <div class="match-time">
+            <span> 43+2'</span>
+        </div>
+    <?php endif; ?>
 </div>

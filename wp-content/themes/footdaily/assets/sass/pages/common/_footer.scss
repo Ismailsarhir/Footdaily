@@ -8,10 +8,11 @@
     }
 
     &-logo {
-        @include typographic($title-font, 25px, 400, $footdaily-light);
+        @include typographic($title-font, 25px, 400, $footdaily-light, 25px);
 
         @include breakpoint(md--min-width) {
             font-size: 30px;
+            line-height: 30px;
         }
 
         @include breakpoint(lg--min-width) {
@@ -41,7 +42,7 @@
             align-items: center;
             gap: 8px;
             margin-bottom: 20px;
-            @include typographic($new-font, 20px, 400, $footdaily-light);
+            @include typographic($new-font, 20px, 400, $footdaily-light, 20px);
         }
 
         ul {
@@ -52,7 +53,7 @@
                 padding-block: 5px;
 
                 a {
-                    @include typographic($primary-font, 15px, 700, $footdaily-light);
+                    @include typographic($primary-font, 15px, 700, $footdaily-light, 15px);
                     transition: color .25s ease;
 
                     @include breakpoint(lg--min-width) {
@@ -67,6 +68,6 @@
 
     &-bottom {
         padding-top: 60px;
-        @include typographic($primary-font, 15px, 400, $footdaily-gray);
+        @include typographic($primary-font, 15px, 400, $footdaily-gray, 15px);
     }
 }
