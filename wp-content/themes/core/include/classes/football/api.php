@@ -254,10 +254,14 @@ class football_api {
     }
 
     public function insert_match($match) {
-        $is_new = false;
-        $post_id = $this->get_matche_by_old_id($match['id']);
         $home = $match['homeTeam']['name'];
         $away = $match['awayTeam']['name'];
+        if(empty($home) || empty($away) || $home == 'null' || $away == 'null' ){
+            return 0;
+        }
+        $is_new = false;
+        $post_id = $this->get_matche_by_old_id($match['id']);
+
         if(empty($post_id)){
             $is_new = true;
             // Prepare post data
@@ -281,18 +285,19 @@ class football_api {
             update_post_meta($post_id, 'fb_v4_matche_id', $match['id']);
 
             // Competition taxonomy (matche_category) #1
+            $season_id = $competition_id = $matche_day_id = false;
             if(!empty($match['competition'])){
-                $term_id = $this->get_matche_category_old_id($match['competition']['id'],'fb_v4_matche_category_id');
+                $competition_id = $this->get_matche_category_old_id($match['competition']['id'],'fb_v4_matche_category_id');
                 $matche_category_ids = [];
-                if(!empty($term_id)){
-                    $matche_category_ids[] = $term_id;
+                if(!empty($competition_id)){
+                    $matche_category_ids[] = $competition_id;
                 }
 
                 // season #2
                 if(!empty($match['season'])){
-                    $term_id = $this->get_matche_category_old_id($match['season']['id'],'fb_v4_seasons_id');
-                    if(!empty($term_id)){
-                        $matche_category_ids[] = $term_id;
+                    $season_id = $this->get_matche_category_old_id($match['season']['id'],'fb_v4_seasons_id');
+                    if(!empty($season_id)){
+                        $matche_category_ids[] = $season_id;
                         // Match day #3
                         if(!empty($match['matchday'])){
                             $startDate_Y = date('Y', strtotime($match['season']['startDate']));
@@ -303,15 +308,15 @@ class football_api {
                                $slug = $match['competition']['code'] .'-'. $startDate_Y .'-'.$endDate_Y.'-match-day-'.$match['matchday'];
                             }
                             $match_day_data = [
-                                'parent' => $term_id,
+                                'parent' => $season_id,
                                 'name'  => 'Match Day '.$match['matchday'],
                                 'old_id' => $match['season']['id'].'_day_'.$match['matchday'],
                                 'matchday' => $match['matchday'],
                                 'slug' => $slug,
                             ];
-                            $matche_category_id = $this->insert_or_get_matche_day($match_day_data);
-                            if(!empty($matche_category_id)){
-                                $matche_category_ids[] = $matche_category_id;
+                            $matche_day_id = $this->insert_or_get_matche_day($match_day_data);
+                            if(!empty($matche_day_id)){
+                                $matche_category_ids[] = $matche_day_id;
                             }
                         }
                     }
@@ -321,12 +326,12 @@ class football_api {
 
             // Team
             $team_ids = [];
-            $team_id_1 = $this->insert_or_get_team($match['homeTeam']);
+            $team_id_1 = $this->insert_or_get_team($match['homeTeam'],$competition_id);
             if(!empty($team_id_1)){
                 $team_ids[] = $team_id_1;
                 update_post_meta($post_id, 'home_team', $team_id_1);
             }
-            $team_id_2 = $this->insert_or_get_team($match['awayTeam']);
+            $team_id_2 = $this->insert_or_get_team($match['awayTeam'],$competition_id);
             if(!empty($team_id_2)){
                 $team_ids[] = $team_id_2;
                 update_post_meta($post_id, 'away_team', $team_id_2);
@@ -454,7 +459,7 @@ class football_api {
         return false; // not found
     }
 
-    function insert_or_get_team($team_data){
+    function insert_or_get_team($team_data,$competition_id = 0){
         if(!empty($this->teams_ids[$team_data['id']])){
             return $this->teams_ids[$team_data['id']];
         }
@@ -484,6 +489,16 @@ class football_api {
                 update_term_meta($term_id, 'thumbnail_id', $thumbnail_id);
             }
             $this->teams_ids[$team_data['id']] = $term_id;
+            if(!empty($competition_id)){
+                $meta_competition_ids = get_term_meta($term_id, 'competition_ids',true);
+                if(is_array($meta_competition_ids) && !in_array($competition_id,$meta_competition_ids)){
+                    $meta_competition_ids[] = $competition_id;
+                    update_term_meta($term_id, 'competition_ids', $meta_competition_ids);
+                }elseif(empty($meta_competition_ids)){
+                    $meta_competition_ids = [$competition_id];
+                    update_term_meta($term_id, 'competition_ids', $meta_competition_ids);
+                }
+            }
         }
         return $term_id;
     }
