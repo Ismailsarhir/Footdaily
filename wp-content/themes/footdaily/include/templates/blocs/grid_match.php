@@ -1,4 +1,4 @@
-<?php
+<?php 
 $matches = [
     [
         'home_team' => 'FC Lorient',

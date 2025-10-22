@@ -1,37 +1,27 @@
 <?php
-// Static data (can later come from ACF, WP_Query, etc.)
-$articles = [
-    [
-        'title' => 'How to design modern, accessible article cards',
-        'image' => 'https://picsum.photos/800/500?random=1',
-        'tag'   => 'Design',
-        'link'  => '#',
-    ],
-    [
-        'title' => 'Small CSS tricks that make big improvements',
-        'image' => 'https://picsum.photos/800/500?random=2',
-        'tag'   => 'CSS',
-        'link'  => '#',
-    ],
-    [
-        'title' => 'Mastering PHP Loops for Dynamic Content',
-        'image' => 'https://picsum.photos/800/500?random=3',
-        'tag'   => 'PHP',
-        'link'  => '#',
-    ],
-    [
-        'title' => '10 Tips for Faster Frontend Development',
-        'image' => 'https://picsum.photos/800/500?random=4',
-        'tag'   => 'Frontend',
-        'link'  => '#',
-    ],
-];
-?>
+global $wp_query,$placeholders;
 
-<div class="row">
-    <?php foreach ($articles as $article): ?>
-        <div class="col-xs-12 col-md-6">
-            <?php get_template_part('include/templates/editorial/card', null, ['article' => $article]); ?>
-        </div>
-    <?php endforeach; ?>
-</div>
+$articles = $wp_query->posts;
+
+if(!empty($articles)){     
+    ?> 
+    <div class="row">
+        <?php foreach ($articles as $article): 
+                $article->permalink = get_permalink($article);
+
+                $image_size = 'post-thumbnail';
+                $image_url = get_the_post_thumbnail_url($article,$image_size);
+                $article->image_url = $image_url ? $image_url : $placeholders[$image_size];
+
+                $cats = get_the_category($article->ID);
+                if(!empty($cats)){
+                    $article->category_name = $cats[0]->name;
+                    $article->category_link = get_category_link($cats[0]);
+                }
+            ?>
+            <div class="col-xs-12 col-md-6">
+                <?php get_template_part('include/templates/editorial/card', null, ['article' => $article]); ?>
+            </div>
+        <?php endforeach; ?>
+    </div>
+<?php } ?>

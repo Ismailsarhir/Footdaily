@@ -3,7 +3,11 @@ define('PATH_TEMPLATE_CORE' , get_theme_root() . '/core');
 define('PATH_URI_TEMPLATE_CORE', get_theme_root_uri() . '/core');
 define('TEMPLATE_DIRECTORY_URI_CDN', str_replace('//footdaily.com/wp-content','//file.footdaily.com/wp-content',get_template_directory_uri()));
 
-global $footdaily_widgets,$categories_custom_fields,$seo_adaptation;
+global $footdaily_widgets,$categories_custom_fields,$seo_adaptation,$placeholders;
+
+$placeholders = [
+  'post-thumbnail' => '',  // TODO ISMAIL
+];
 
 require_once PATH_TEMPLATE_CORE . '/core_functions.php';
 
@@ -159,7 +163,7 @@ function redirect_page_to_single_template($template) {
 function pre_get_posts_in_pages($query){
   if (!is_admin() && is_wp_home() && $query->is_main_query()) {
     $query->set('post_type',["post"]);
-    $posts_per_page = core_wp_is_mobile() ? 4 : 3;
+    $posts_per_page = 4;
     $query->set('posts_per_page', $posts_per_page);
     $query->set('orderby', 'post_date');
     $query->set('order', 'DESC');

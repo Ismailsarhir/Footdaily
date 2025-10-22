@@ -198,7 +198,7 @@ class core_matches
             'query_var'          => true,
             'rewrite'            => false,
             'capability_type'    => 'post',
-            'has_archive'        => true,
+            'has_archive'        => false,
             'hierarchical'       => false,
             'menu_position'      => 7,
             'supports'           => array('title', 'editor', 'excerpt', 'custom-fields'),
@@ -218,9 +218,8 @@ class core_matches
             array(
                 'label' => __('Competitions'),
                 'rewrite' => array('slug' => $this->tax_slug),
-                'hierarchical' => false, // Like categories
+                'hierarchical' => true, // Like categories
                 'show_in_rest' => true, // Enable Gutenberg editor
-                
             )
         );
     }

@@ -3,7 +3,7 @@
 class football_api {
 
     public static int $pos = 0;
-    public bool $force_update = true;
+    public bool $force_update = false;
     public array $teams_ids = [];
     public array $matche_ids = [];
     public array $matche_category_ids = [];
@@ -75,7 +75,13 @@ class football_api {
         return $data;
     }
 
-    function get_matche_category_old_id($old_id,$meta_key){
+    public function get_matches_by_status($code,$status ){
+        $api_url = self::API_URL . '/competitions/'.$code.'/matches?status='.$status;
+        $data = $this->curl_exec($api_url);
+        return $data;
+    }
+
+    function get_competitions_by_old_id($old_id,$meta_key){
         $terms = get_terms(array(
             'taxonomy'   => 'competitions',
             'hide_empty' => false,
@@ -120,7 +126,7 @@ class football_api {
         }
         $term_id = $this->get_referees_by_old_id($data['id']);
         $is_new = false;
-        if(empty($term)){
+        if(empty($term_id)){
             $is_new = true;
             $term = wp_insert_term(
                 $data['name'],
@@ -148,9 +154,9 @@ class football_api {
         if(!empty($this->matche_category_ids[$data['id']])){
             return $this->matche_category_ids[$data['id']];
         }
-        $term_id = $this->get_matche_category_old_id($data['id'],'fb_v4_matche_category_id');
+        $term_id = $this->get_competitions_by_old_id($data['id'],'fb_v4_matche_category_id');
         $is_new = false;
-        if(empty($term)){
+        if(empty($term_id)){
             $is_new = true;
             $slug = !empty($data['name']) ? $data['name'] : $data['code'];
             $term = wp_insert_term(
@@ -185,9 +191,9 @@ class football_api {
         $matche_category_id = $this->insert_or_get_matche_category($data);
         if (!empty($data['seasons']) && !empty($matche_category_id)) {
             $season = !empty($data['currentSeason']) ? $data['currentSeason'] : $data['seasons'][0];
-            $term_id = $this->get_matche_category_old_id($season['id'],'fb_v4_seasons_id');
+            $term_id = $this->get_competitions_by_old_id($season['id'],'fb_v4_seasons_id');
             $is_new = false;
-            if(empty($term)){
+            if(empty($term_id)){
                 $is_new = true;
                 $startDate_Y = date('Y', strtotime($season['startDate']));
                 $endDate_Y = date('Y', strtotime($season['endDate']));
@@ -287,15 +293,15 @@ class football_api {
             // Competition taxonomy (matche_category) #1
             $season_id = $competition_id = $matche_day_id = false;
             if(!empty($match['competition'])){
-                $competition_id = $this->get_matche_category_old_id($match['competition']['id'],'fb_v4_matche_category_id');
                 $matche_category_ids = [];
+                $competition_id = $this->get_competitions_by_old_id($match['competition']['id'],'fb_v4_matche_category_id');
                 if(!empty($competition_id)){
                     $matche_category_ids[] = $competition_id;
                 }
 
                 // season #2
                 if(!empty($match['season'])){
-                    $season_id = $this->get_matche_category_old_id($match['season']['id'],'fb_v4_seasons_id');
+                    $season_id = $this->get_competitions_by_old_id($match['season']['id'],'fb_v4_seasons_id');
                     if(!empty($season_id)){
                         $matche_category_ids[] = $season_id;
                         // Match day #3
@@ -368,9 +374,9 @@ class football_api {
         if(!empty($this->matche_day_ids[$data['old_id']])){
             return $this->matche_day_ids[$data['old_id']];
         }
-        $term_id = $this->get_matche_category_old_id($data['old_id'],'old_id');
+        $term_id = $this->get_competitions_by_old_id($data['old_id'],'old_id');
         $is_new = false;
-        if(empty($term)){
+        if(empty($term_id)){
             $is_new = true;
             $term = wp_insert_term(
                 $data['name'],
@@ -465,7 +471,7 @@ class football_api {
         }
         $is_new = false;
         $term_id = $this->get_team_by_old_id($team_data['id']);
-        if(empty($term)){
+        if(empty($term_id)){
             $is_new = true;
             $slug = !empty($team_data['shortName']) ? $team_data['shortName'] : $team_data['name'];
             $term = wp_insert_term(
