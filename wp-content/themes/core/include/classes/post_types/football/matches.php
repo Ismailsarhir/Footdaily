@@ -65,7 +65,7 @@ class core_matches
     public function __construct()
     {        
         add_action('init', [$this, 'custom_post_type_matche']);
-        add_action('init', [$this, 'create_matche_taxonomies']);
+        add_action('init', [$this, 'create_competitions_taxonomies']);
         add_action('init', [$this, 'register_team_taxonomy']);
         add_action('init', [$this, 'register_referees_taxonomy']);
         
@@ -211,15 +211,16 @@ class core_matches
     }
 
     // Function to create taxonomy for matche
-    function create_matche_taxonomies() {
+    function create_competitions_taxonomies() {
         register_taxonomy(
             'competitions',
             'matche',
             array(
                 'label' => __('Competitions'),
                 'rewrite' => array('slug' => $this->tax_slug),
-                'hierarchical' => true, // Like categories
+                'hierarchical' => false, // Like categories
                 'show_in_rest' => true, // Enable Gutenberg editor
+                
             )
         );
     }
