@@ -3,8 +3,7 @@
     flex-direction: column;
     gap: 16px;
     margin-bottom: 36px;
-    height: -webkit-fill-available;
-    height: -moz-available;
+    height: 100%;
 
     &:hover {
         .card {
