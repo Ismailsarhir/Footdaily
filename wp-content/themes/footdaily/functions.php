@@ -77,7 +77,7 @@ function enqueue_theme_styles()
   }elseif (is_page()) {
   //  wp_enqueue_style('page_css', TEMPLATE_DIRECTORY_URI . "/assets/stylesheets/page.css");
   }elseif (is_archive()) {
-  //  wp_enqueue_style('archive_css', TEMPLATE_DIRECTORY_URI . "/assets/stylesheets/archive.css");
+   wp_enqueue_style('archive_css', TEMPLATE_DIRECTORY_URI . "/assets/css/archive.css", ["global_css"]);
   } elseif (is_search()) {
   //  wp_enqueue_style('search_css', TEMPLATE_DIRECTORY_URI . "/assets/stylesheets/search.css");
   } elseif (is_404()) {
@@ -194,3 +194,38 @@ function image_header_taxonomy_meta_boxes() {
 add_action('display_footer', function() {
   require get_template_directory() . '/include/templates/template_footer.php';
 });
+
+// Add fields to taxonomy edit form
+function competition_add_color_fields($term) {
+    $primary_color = get_term_meta($term->term_id, 'primary-color', true);
+    $secondary_color = get_term_meta($term->term_id, 'secondary-color', true);
+    ?>
+    <tr class="form-field">
+        <th scope="row"><label for="primary-color">Primary Color</label></th>
+        <td>
+            <input type="color" name="primary-color" id="primary-color" value="<?php echo esc_attr($primary_color); ?>" />
+            <p class="description">Select the primary color for this competition.</p>
+        </td>
+    </tr>
+
+    <tr class="form-field">
+        <th scope="row"><label for="secondary-color">Secondary Color</label></th>
+        <td>
+            <input type="color" name="secondary-color" id="secondary-color" value="<?php echo esc_attr($secondary_color); ?>" />
+            <p class="description">Select the secondary color for this competition.</p>
+        </td>
+    </tr>
+    <?php
+}
+add_action('competitions_edit_form_fields', 'competition_add_color_fields');
+
+// Save color meta fields
+function competition_save_color_fields($term_id) {
+    if (isset($_POST['primary-color'])) {
+        update_term_meta($term_id, 'primary-color', sanitize_hex_color($_POST['primary-color']));
+    }
+    if (isset($_POST['secondary-color'])) {
+        update_term_meta($term_id, 'secondary-color', sanitize_hex_color($_POST['secondary-color']));
+    }
+}
+add_action('edited_competitions', 'competition_save_color_fields');

@@ -1,1 +1,118 @@
+@charset "UTF-8";
+/* --- BREAKPOINTS --- */
+/* La liste PX est à utiliser que pour des fonctions SASS */
+/* Path*/
+/* Colors */
+/* Fonts */
+/* Grid breakpoints */
+/* Do nothing */
+/* Grid columns */
+/* Set the number of columns and specify the width of the gutters. */
+.breadcrumbs-list {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 16px;
+  list-style: none;
+}
+.breadcrumbs-list li a,
+.breadcrumbs-list li span {
+  font-family: "bold-condensed", sans-serif;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 15px;
+  letter-spacing: normal;
+  color: #a7a6a1;
+}
+.breadcrumbs-list li.parent a span {
+  color: #161616;
+}
 
+.archive-banner {
+  display: flex;
+  align-items: center;
+  margin-bottom: 32px;
+  height: 100px;
+  padding: 20px;
+  background-image: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+  /* --- MIN WIDTH --- */
+  /* --- MIN WIDTH --- */
+}
+.archive-banner * {
+  transition: all 0.25s ease;
+}
+@media only screen and (min-width: 768px) {
+  .archive-banner {
+    height: 150px;
+    padding: 40px 48px;
+  }
+}
+@media only screen and (min-width: 1024px) {
+  .archive-banner {
+    height: 283px;
+    padding: 40px 48px;
+  }
+}
+.archive-banner_content {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+.archive-banner_image {
+  flex: 0 0 75px;
+  width: 75px;
+  height: 75px;
+  /* --- MIN WIDTH --- */
+  /* --- MIN WIDTH --- */
+}
+@media only screen and (min-width: 768px) {
+  .archive-banner_image {
+    flex-basis: 90px;
+    width: 90px;
+    height: 90px;
+  }
+}
+@media only screen and (min-width: 1024px) {
+  .archive-banner_image {
+    flex-basis: 120px;
+    width: 120px;
+    height: 120px;
+  }
+}
+.archive-banner_title {
+  font-family: "bold-condensed", sans-serif;
+  font-size: 25px;
+  font-weight: 400;
+  line-height: 28px;
+  letter-spacing: normal;
+  color: #F2F2F2;
+  /* --- MIN WIDTH --- */
+  /* --- MIN WIDTH --- */
+}
+@media only screen and (min-width: 768px) {
+  .archive-banner_title {
+    font-size: 30px;
+    line-height: 35px;
+  }
+}
+@media only screen and (min-width: 1024px) {
+  .archive-banner_title {
+    font-size: 72px;
+    line-height: 97px;
+  }
+}
+
+.col-12 {
+  flex: 0 0 100%;
+  max-width: 100%;
+}
+
+/* --- MIN WIDTH --- */
+@media only screen and (min-width: 768px) {
+  .col-md-6 {
+    flex: 0 0 50%;
+    max-width: 50%;
+  }
+}
+
+/*# sourceMappingURL=archive.css.map */
