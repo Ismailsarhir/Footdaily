@@ -1,12 +1,16 @@
 <?php
-
-global  $wp_query, $posts_exclude;
 get_header();
-$posts = $wp_query->posts;
 
-do_action('before_page_content')
 ?>
-
-
+<section class="section">
+    <main class="container">
+        <?php 
+        get_breadcrumb('Footdaily');
+        ?>
+        <?php get_template_part('include/templates/archive/archive_banner'); ?>
+    </main>
+</section>
 <?php
+do_action('before_footer');
 get_footer();
+?>

@@ -33,7 +33,7 @@ $matches = [
         'score' => '',
         'status' => 'upcoming',
         'league' => 'Premier League',
-        'league_slug' => 'pl',
+        'league_slug' => 'premier-league',
         'league_logo' => 'https://cdn.sportfeeds.io/sdl/images/competition/badge/medium/2kwbbcootiqqgmrzs6o5inle5.png',
     ],
 ];
@@ -47,8 +47,17 @@ foreach ($matches as $match) {
 }
 ?>
 
-<?php foreach ($leagues as $league_name => $league_data) : ?>
-    <div class="matches-container">
+<?php foreach ($leagues as $league_name => $league_data) : 
+    // Get the term object by slug
+    $term = get_term_by('slug', $league_data['slug'], 'competitions');
+    $primary_color = $term ? get_term_meta($term->term_id, 'primary-color', true) : '';
+    $secondary_color = $term ? get_term_meta($term->term_id, 'secondary-color', true) : '';
+?>
+    <div class="matches-container" 
+         style="<?php 
+            if ($primary_color) echo '--primary-color:' . esc_attr($primary_color) . ';'; 
+            if ($secondary_color) echo '--secondary-color:' . esc_attr($secondary_color) . ';'; 
+         ?>">
         <!-- League Header -->
         <div class="league-header <?php echo esc_attr($league_data['slug']); ?>">
             <div class="league-logo">
