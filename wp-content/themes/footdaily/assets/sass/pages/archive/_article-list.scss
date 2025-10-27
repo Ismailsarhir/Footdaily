@@ -1,0 +1,52 @@
+.article-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-bottom: 20px;
+
+    &:hover {
+        .list {
+            &-title {
+                color: $footdaily-medium;
+            }
+
+            &-media {
+                .tag {
+                    background-color: $footdaily-gray;
+                    color: $footdaily-light;
+                }
+            }
+        }
+    }
+
+    .list {
+        &-title {
+            @include typographic($new-font, 24px, 400, $footdaily-deep, 24px);
+            transition: color .25s ease;
+            @include shave(2);
+        }
+
+        &-media {
+            position: relative;
+            
+            img {
+                width: 100%;
+                aspect-ratio: 16/9;
+                object-fit: cover;
+            }
+
+            .tag {
+                position: absolute;
+                bottom: 8px;
+                left: 8px;
+                display: grid;
+                place-items: center;
+                height: 32px;
+                padding-inline: 10px;
+                background-color: $footdaily-dark;
+                @include typographic($new-font, 20px, 400, $footdaily-gray, 20px);
+                transition: background-color .25s ease;
+            }
+        }
+    }
+}

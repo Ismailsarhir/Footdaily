@@ -11,7 +11,7 @@ $teams = [
         'goals_against' => $ga = rand(0, 20),
         'diff' => $gf - $ga,
         'points' => $win * 3 + $draw,
-        'logo' => 'https://upload.wikimedia.org/wikipedia/en/0/0c/Liverpool_FC.svg'
+        'logo' => 'https://upload.wikimedia.org/wikipedia/fr/thumb/e/ef/Logo_Liverpool_FC_2012.svg/langfr-250px-Logo_Liverpool_FC_2012.svg.png'
     ],
     [
         'rank' => 2,

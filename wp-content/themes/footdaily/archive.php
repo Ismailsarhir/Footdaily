@@ -15,9 +15,12 @@ get_header();
                 <?php get_template_part('include/templates/archive/game_week'); ?>
                 <?php get_template_part('include/templates/archive/grid_match'); ?>
                 <?php get_template_part('include/templates/archive/team_table'); ?>
+                <?php get_template_part('include/templates/blocs/list_card'); ?>
+
             </div>
-            <div class="col-xs-12 col-md-4">
-            </div>
+            <aside class="col-xs-12 col-md-4">
+                <?php get_template_part('include/templates/archive/top_performers'); ?>
+            </aside>
         </div>
     </main>
 </section>
