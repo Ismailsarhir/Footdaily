@@ -1,0 +1,7 @@
+
+@include generate-custom-grid(
+  (
+    "xs": (12),
+    "md": (8, 4)
+  )
+);

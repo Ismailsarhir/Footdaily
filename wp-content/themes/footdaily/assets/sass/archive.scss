@@ -4,5 +4,10 @@
 @import "libs/bootstrap_grid/generate-custom-grid";
 
 @import "pages/common/breadcrumb";
+@import "pages/common/default-title";
+@import "pages/common/card";
+@import "pages/common/match-card";
 
-@import "pages/home/index";
+@import "pages/archive/index";
+@import "pages/archive/game-week";
+@import "pages/archive/team-table";

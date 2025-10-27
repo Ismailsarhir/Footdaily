@@ -39,6 +39,12 @@
         &-media {
             position: relative;
 
+            img {
+                width: 100%;
+                aspect-ratio: 16/9;
+                object-fit: cover;
+            }
+
             .tag {
                 position: absolute;
                 bottom: 8px;

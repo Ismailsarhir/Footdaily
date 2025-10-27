@@ -1,0 +1,60 @@
+.team-table {
+    overflow-x: scroll;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+
+    &::-webkit-scrollbar {
+        display: none;
+    }
+
+    table {
+        border-collapse: collapse;
+        width: 100%;
+        max-width: 100%;
+
+        th,
+        td {
+            padding: 5px 10px;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        thead {
+            background-color: $footdaily-deep;
+
+            th {
+                @include typographic($new-font, 12px, 400, $footdaily-gray, 20px);
+            }
+        }
+
+        tbody {
+            &>tr {
+                background-color: $footdaily-dark;
+                border-bottom: 1px solid #000000;
+                transition: opacity .25s ease;
+
+                &:hover {
+                    opacity: .9;
+                }
+
+                td {
+                    padding-block: 8px;
+                    @include typographic($new-font, 16px, 400, $footdaily-light, 20px);
+
+                    &.team {
+                        display: flex;
+                        align-items: center;
+                        gap: 5px;
+
+                        img {
+                            flex: 0 0 24px;
+                            width: 24px;
+                            height: 24px;
+                            object-fit: contain;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
