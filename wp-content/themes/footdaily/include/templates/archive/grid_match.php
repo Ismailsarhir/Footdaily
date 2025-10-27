@@ -2,7 +2,7 @@
 $matches = [
     [
         'home_team' => 'Liverpool',
-        'home_logo' => 'https://upload.wikimedia.org/wikipedia/en/0/0c/Liverpool_FC.svg',
+        'home_logo' => 'https://upload.wikimedia.org/wikipedia/fr/thumb/e/ef/Logo_Liverpool_FC_2012.svg/langfr-250px-Logo_Liverpool_FC_2012.svg.png',
         'away_team' => 'Real Madrid',
         'away_logo' => 'https://upload.wikimedia.org/wikipedia/en/5/56/Real_Madrid_CF.svg',
         'time' => '20H00',
