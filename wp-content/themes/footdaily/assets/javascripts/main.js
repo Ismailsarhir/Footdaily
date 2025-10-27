@@ -78,3 +78,54 @@ function updateMonthHeader(instance) {
         monthNav.textContent = instance.l10n.months.longhand[instance.currentMonth];
     }
 }
+
+
+
+jQuery(document).ready(function($) {
+
+    // Toggle dropdown on wrapper click
+    $('.game-week-wrapper').click(function(e) {
+        // Only toggle if not clicking on li or buttons
+        if (!$(e.target).closest('li, button').length) {
+            $('.game-week-dropdown').toggleClass('hiddenb');
+            $('.game-week-dropdown').toggleClass('open');
+        }
+    });
+
+    // Click on a matchweek item
+    $('#game-week-dropdown li').click(function(e) {
+        e.stopPropagation(); // prevent triggering wrapper click
+        $('#game-week-dropdown li').removeClass('active');
+        $(this).addClass('active');
+
+        // Update label text
+        $('#game-week-toggle').text($(this).text());
+        $('.game-week-wrapper').removeClass('open');
+        $('#game-week-dropdown').addClass('hiddenb');
+    });
+
+    // Next button click
+    $('#next-day').click(function(e) {
+        e.stopPropagation();
+        var current = $('#game-week-dropdown li.active');
+        var next = current.next('li');
+        if (next.length) {
+            current.removeClass('active');
+            next.addClass('active');
+            $('#game-week-toggle').text(next.text());
+        }
+    });
+
+    // Prev button click
+    $('#prev-day').click(function(e) {
+        e.stopPropagation();
+        var current = $('#game-week-dropdown li.active');
+        var prev = current.prev('li');
+        if (prev.length) {
+            current.removeClass('active');
+            prev.addClass('active');
+            $('#game-week-toggle').text(prev.text());
+        }
+    });
+
+});

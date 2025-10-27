@@ -1,0 +1,124 @@
+.game-week {
+    &-wrapper {
+        position: relative;
+        display: flex;
+        align-items: center;
+        background-color: $footdaily-dark;
+        height: 56px;
+        max-width: 456px;
+        padding: 8px;
+        border-radius: 2px;
+        margin-bottom: 50px;
+        cursor: pointer;
+
+        button {
+            position: absolute;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 2px;
+            border: none;
+            outline: none;
+            background-color: $footdaily-medium;
+            z-index: 1;
+            cursor: pointer;
+
+            &#prev-day,
+            &#next-day {
+                top: 8px;
+            }
+
+            &#prev-day {
+                left: 8px;
+            }
+
+            &#next-day {
+                right: 8px;
+            }
+        }
+
+        label {
+            flex: 1;
+            background: transparent;
+            border: none;
+            outline: none;
+            text-align: center;
+            @include typographic($new-font, 20px, 400, $footdaily-light, 20px);
+            cursor: pointer;
+        }
+    }
+
+    &-dropdown {
+        position: absolute;
+        top: 100%;
+        left: 50%;
+        right: 0px;
+        width: 265px;
+        max-width: 100%;
+        max-height: 300px;
+        padding: 24px 16px;
+        margin-top: 8px;
+        border-radius: 2px;
+        background-color: $footdaily-dark;
+        list-style: none;
+        z-index: 2;
+        transform: translate(-50%, -10px);
+        transition: all .25s ease;
+        opacity: 0;
+        overflow-y: scroll;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+        &::-webkit-scrollbar {
+            display: none;
+        }
+
+        &.open {
+            transform: translate(-50%, 0);
+            opacity: 1;
+        }
+
+        li {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            @include typographic($primary-font, 16px, 700, $footdaily-gray, 20px);
+            transition: all .25s ease;
+            cursor: pointer;
+
+            &:not(:last-child) {
+                margin-bottom: 15px;
+            }
+
+            .checkbox {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                flex: 0 0 20px;
+                width: 20px;
+                height: 20px;
+                border: 1px solid $footdaily-gray;
+                border-radius: 50%;
+
+                svg {
+                    opacity: 0;
+                    visibility: hidden;
+                }
+            }
+
+            &.active {
+                color: $footdaily-light;
+
+                .checkbox {
+                    background-color: $footdaily-medium;
+
+                    svg {
+                        opacity: 1;
+                        visibility: visible;
+                    }
+                }
+            }
+        }
+    }
+}

@@ -13,4 +13,20 @@
     @include breakpoint(lg--min-width) {
         font-size: 72px;
     }
+
+    &.small {
+        margin-top: 30px;
+        font-size: 30px;
+        line-height: 40px;
+
+        @include breakpoint(md--min-width) {
+            font-size: 40px;
+            line-height: 50px;
+        }
+
+        @include breakpoint(lg--min-width) {
+            font-size: 55px;
+            line-height: 60px;
+        }
+    }
 }
