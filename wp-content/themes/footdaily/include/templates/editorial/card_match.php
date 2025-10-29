@@ -1,5 +1,5 @@
 <div class="match-card">
-    <a href="#" class="match-link"></a>
+    <a href="<?= $match['permalink'] ?>" class="match-link"></a>
     <div class="team team--home">
         <div class="team-info">
             <span class="team-name"><?php echo esc_html($match['home_team']); ?></span>
@@ -10,13 +10,13 @@
     </div>
 
     <div class="match-status">
-        <?php if ($match['status'] === 'upcoming') : ?>
+        <?php if ($match['status'] == 'SCHEDULED' || $match['status'] == 'TIMED') : ?>
             <span class="match-date"><?php echo esc_html($match['time']); ?></span>
 
-        <?php elseif ($match['status'] === 'live') : ?>
+        <?php elseif ($match['status'] == 'LIVE') : ?>
             <span class="match-score live"><?php echo esc_html($match['score']); ?></span>
 
-        <?php elseif ($match['status'] === 'finished') : ?>
+        <?php elseif ($match['status'] == 'FINISHED') : ?>
             <span class="match-score"><?php echo esc_html($match['score']); ?></span>
         <?php endif; ?>
     </div>

@@ -229,3 +229,43 @@ function competition_save_color_fields($term_id) {
     }
 }
 add_action('edited_competitions', 'competition_save_color_fields');
+
+
+
+function get_thumbnail_by_term($term_id,$size = 'full'){
+
+  $thumb_url = '';
+  $thumb_id = get_term_meta($term_id, 'thumbnail_id', true);
+  if(!empty($thumb_id)){
+    $thumb_url = wp_get_attachment_image_url($thumb_id, 'full');
+  }
+
+  if(empty($thumb_url)){
+    // TODOO 
+    // NEED TO ADD PLACEHOLDER IF THUMB IS NULL
+  }
+  return $thumb_url;
+}
+
+function get_categories_by_matche( $match_id ) {
+    $competitions = wp_get_post_terms( $match_id, 'competitions' );
+
+    if ( is_wp_error( $competitions ) || empty( $competitions ) ) {
+        return array();
+    }
+
+    $data = [];
+    foreach($competitions as $competition){
+      if($competition->parent == 0){
+        $competition->logo = get_thumbnail_by_term($competition->term_id);
+        $permalink = get_term_link($competition,'competitions');
+        $competition->permalink = is_wp_error($permalink) || empty($permalink) ? '' : $permalink;
+        $data['competition'] = $competition;
+      }elseif(strpos($competition->parent,'Match Day') !== false){
+        $data['matchday'] = $competition;
+      }else{
+        $data['season'] = $competition;
+      }
+    }
+    return $data;
+}

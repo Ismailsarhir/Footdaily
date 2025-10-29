@@ -290,7 +290,7 @@ class football_api {
             // fields
             update_post_meta($post_id, 'fb_v4_matche_id', $match['id']);
 
-            // Competition taxonomy (matche_category) #1
+            // Competition taxonomy #1
             $season_id = $competition_id = $matche_day_id = false;
             if(!empty($match['competition'])){
                 $matche_category_ids = [];
