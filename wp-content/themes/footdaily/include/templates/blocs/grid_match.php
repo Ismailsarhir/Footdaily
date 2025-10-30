@@ -13,10 +13,13 @@ $args = array(
             'compare' => 'LIKE',
         ),
     ),
+    'meta_key' => 'utc_date',
+    'orderby'  => 'meta_value',
+    'order'    => 'ASC',
 );
 $matches_data = get_posts($args);
-if(!empty($matches_data)){
-    foreach($matches_data as $matche){
+if (!empty($matches_data)) {
+    foreach ($matches_data as $matche) {
         $time = new DateTime($matche->utc_date);
         $time = $time->format('H:i');
         $score_home = $matche->score_home ?? '0';
@@ -25,10 +28,10 @@ if(!empty($matches_data)){
         $home_team_id = $matche->home_team ?? 0;
         $away_team = $home_team = false;
         $match_status =  $matche->match_status;
-        if($away_team_id && $home_team_id){
-            $away_team = get_term($away_team_id,'team');
-            $home_team = get_term($home_team_id,'team');
-            if(is_null($away_team) || is_null($home_team) || is_wp_error($away_team) || is_wp_error($home_team)){
+        if ($away_team_id && $home_team_id) {
+            $away_team = get_term($away_team_id, 'team');
+            $home_team = get_term($home_team_id, 'team');
+            if (is_null($away_team) || is_null($home_team) || is_wp_error($away_team) || is_wp_error($home_team)) {
                 continue;
             }
         }
@@ -39,7 +42,7 @@ if(!empty($matches_data)){
             'away_team' => $away_team->name,
             'away_logo' => get_thumbnail_by_term($away_team_id),
             'time' => $time,
-            'score' => $score_home.' - '.$score_away,
+            'score' => $score_home . ' - ' . $score_away,
             'status' => $match_status,
             'league' => !empty($categories['competition']) ? $categories['competition']->name : '',
             'league_permalink' => !empty($categories['competition']) ? $categories['competition']->permalink : '',
@@ -59,17 +62,17 @@ foreach ($matches as $match) {
 }
 ?>
 
-<?php foreach ($leagues as $league_name => $league_data) : 
+<?php foreach ($leagues as $league_name => $league_data) :
     // Get the term object by ID
     $term = get_term_by('id', $league_data['league_id'], 'competitions');
     $primary_color = $term ? get_term_meta($term->term_id, 'primary-color', true) : '';
     $secondary_color = $term ? get_term_meta($term->term_id, 'secondary-color', true) : '';
 ?>
-    <div class="matches-container" 
-         style="<?php 
-            if ($primary_color) echo '--primary-color:' . esc_attr($primary_color) . ';'; 
-            if ($secondary_color) echo '--secondary-color:' . esc_attr($secondary_color) . ';'; 
-         ?>">
+    <div class="matches-container"
+        style="<?php
+                if ($primary_color) echo '--primary-color:' . esc_attr($primary_color) . ';';
+                if ($secondary_color) echo '--secondary-color:' . esc_attr($secondary_color) . ';';
+                ?>">
         <!-- League Header -->
         <div class="league-header <?php echo esc_attr($term->slug); ?>">
             <div class="league-logo">

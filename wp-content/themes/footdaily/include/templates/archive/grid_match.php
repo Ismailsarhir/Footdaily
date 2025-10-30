@@ -1,120 +1,111 @@
 <?php
-$matches = [
-    [
-        'home_team' => 'Liverpool',
-        'home_logo' => 'https://upload.wikimedia.org/wikipedia/fr/thumb/e/ef/Logo_Liverpool_FC_2012.svg/langfr-250px-Logo_Liverpool_FC_2012.svg.png',
-        'away_team' => 'Real Madrid',
-        'away_logo' => 'https://upload.wikimedia.org/wikipedia/en/5/56/Real_Madrid_CF.svg',
-        'time' => '20H00',
-        'score' => '',
-        'status' => 'upcoming',
-        'league' => 'Champions League',
-        'league_slug' => 'champions-league',
-        'league_logo' => 'https://cdn.sportfeeds.io/sdl/images/competition/badge/medium/5mta1l2z8wl9ymn3.png',
-    ],
-    [
-        'home_team' => 'Barcelona',
-        'home_logo' => 'https://upload.wikimedia.org/wikipedia/en/4/47/FC_Barcelona_%28crest%29.svg',
-        'away_team' => 'Bayern Munich',
-        'away_logo' => 'https://upload.wikimedia.org/wikipedia/fr/thumb/8/8d/FC_Bayern_M%C3%BCnchen_logo_%282024%29.svg/langfr-330px-FC_Bayern_M%C3%BCnchen_logo_%282024%29.svg.png',
-        'time' => '21H00',
-        'score' => '',
-        'status' => 'upcoming',
-        'league' => 'Champions League',
-        'league_slug' => 'champions-league',
-        'league_logo' => 'https://cdn.sportfeeds.io/sdl/images/competition/badge/medium/5mta1l2z8wl9ymn3.png',
-    ],
-    [
-        'home_team' => 'Chelsea',
-        'home_logo' => 'https://upload.wikimedia.org/wikipedia/en/c/cc/Chelsea_FC.svg',
-        'away_team' => 'Juventus',
-        'away_logo' => 'https://upload.wikimedia.org/wikipedia/fr/thumb/c/c5/Logo_Juventus_FC_2020.svg/langfr-250px-Logo_Juventus_FC_2020.svg.png',
-        'time' => '19H45',
-        'score' => '',
-        'status' => 'upcoming',
-        'league' => 'Champions League',
-        'league_slug' => 'champions-league',
-        'league_logo' => 'https://cdn.sportfeeds.io/sdl/images/competition/badge/medium/5mta1l2z8wl9ymn3.png',
-    ],
-    [
-        'home_team' => 'Manchester City',
-        'home_logo' => 'https://upload.wikimedia.org/wikipedia/en/e/eb/Manchester_City_FC_badge.svg',
-        'away_team' => 'Paris Saint-Germain',
-        'away_logo' => 'https://upload.wikimedia.org/wikipedia/en/a/a7/Paris_Saint-Germain_F.C..svg',
-        'time' => '22H00',
-        'score' => '',
-        'status' => 'upcoming',
-        'league' => 'Champions League',
-        'league_slug' => 'champions-league',
-        'league_logo' => 'https://cdn.sportfeeds.io/sdl/images/competition/badge/medium/5mta1l2z8wl9ymn3.png',
-    ],
-    [
-        'home_team' => 'Atletico Madrid',
-        'home_logo' => 'https://upload.wikimedia.org/wikipedia/fr/thumb/f/fc/Logo_ATM_2024.svg/langfr-330px-Logo_ATM_2024.svg.png',
-        'away_team' => 'Inter Milan',
-        'away_logo' => 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/05/FC_Internazionale_Milano_2021.svg/langfr-330px-FC_Internazionale_Milano_2021.svg.png',
-        'time' => '20H45',
-        'score' => '',
-        'status' => 'upcoming',
-        'league' => 'Champions League',
-        'league_slug' => 'champions-league',
-        'league_logo' => 'https://cdn.sportfeeds.io/sdl/images/competition/badge/medium/5mta1l2z8wl9ymn3.png',
-    ],
-    [
-        'home_team' => 'Borussia Dortmund',
-        'home_logo' => 'https://upload.wikimedia.org/wikipedia/commons/6/67/Borussia_Dortmund_logo.svg',
-        'away_team' => 'AC Milan',
-        'away_logo' => 'https://upload.wikimedia.org/wikipedia/commons/d/d0/Logo_of_AC_Milan.svg',
-        'time' => '19H00',
-        'score' => '',
-        'status' => 'upcoming',
-        'league' => 'Champions League',
-        'league_slug' => 'champions-league',
-        'league_logo' => 'https://cdn.sportfeeds.io/sdl/images/competition/badge/medium/5mta1l2z8wl9ymn3.png',
-    ],
-    [
-        'home_team' => 'Napoli',
-        'home_logo' => 'http://footdaily.env/wp-content/uploads/footdaily/2025/10/113.png',
-        'away_team' => 'Benfica',
-        'away_logo' => 'https://upload.wikimedia.org/wikipedia/fr/thumb/3/3f/Logo_SL_Benfica_%283_Stars%29.svg/langfr-330px-Logo_SL_Benfica_%283_Stars%29.svg.png',
-        'time' => '21H30',
-        'score' => '',
-        'status' => 'upcoming',
-        'league' => 'Champions League',
-        'league_slug' => 'champions-league',
-        'league_logo' => 'https://cdn.sportfeeds.io/sdl/images/competition/badge/medium/5mta1l2z8wl9ymn3.png',
-    ],
-];
+// Récupère le terme courant (compétition) de l'archive
+$term = get_queried_object();
+if (! $term || is_wp_error($term)) {
+    return;
+}
 
+$term_id   = (int) $term->term_id;
+$term_slug = $term->slug;
+$term_name = $term->name;
 
-// Filter matches only for Champions League
-$champions_league_matches = array_filter($matches, function($match) {
-    return $match['league_slug'] === 'champions-league';
-});
+$today = gmdate('Y-m-d');
+$today = "2025-11-01";
 
-// Group matches by league
-$leagues = [];
-foreach ($champions_league_matches as $match) {
-    $leagues[$match['league']]['logo'] = $match['league_logo'];
-    $leagues[$match['league']]['slug'] = $match['league_slug'];
-    $leagues[$match['league']]['matches'][] = $match;
+// Prépare la requête : récupère tous les matches attachés à cette compétition
+$args = array(
+    'post_type'      => 'matche',
+    'post_status'    => 'publish',
+    'posts_per_page' => -1,
+    'tax_query'      => array(
+        array(
+            'taxonomy'         => 'competitions',
+            'field'            => 'term_id',
+            'terms'            => $term_id,
+            'include_children' => true,
+        ),
+    ),
+    'meta_query'  => array(
+        array(
+            'key'     => 'utc_date',
+            'value'   => $today,
+            'compare' => 'LIKE',
+        ),
+    ),
+    'meta_key' => 'utc_date',
+    'orderby'  => 'meta_value',
+    'order'    => 'ASC',
+);
+
+// Exécute la requête
+$matches_query = new WP_Query($args);
+$matches = [];
+
+if ($matches_query->have_posts()) {
+    while ($matches_query->have_posts()) {
+        $matches_query->the_post();
+        $post_id = get_the_ID();
+
+        // Récupère la date UTC
+        $utc_date_meta = get_post_meta($post_id, 'utc_date', true);
+        if (empty($utc_date_meta)) {
+            $time = '';
+        } else {
+            $dt = DateTime::createFromFormat('Y-m-d H:i:s', $utc_date_meta, new DateTimeZone('UTC'));
+            if (!$dt) {
+                try {
+                    $dt = new DateTime($utc_date_meta, new DateTimeZone('UTC'));
+                } catch (Exception $e) {
+                    $dt = null;
+                }
+            }
+            $time = $dt ? $dt->format('H:i') : '';
+        }
+
+        // Scores
+        $score_home = get_post_meta($post_id, 'score_home', true);
+        $score_away = get_post_meta($post_id, 'score_away', true);
+        $score_home = ($score_home !== '' && $score_home !== null) ? $score_home : '';
+        $score_away = ($score_away !== '' && $score_away !== null) ? $score_away : '';
+
+        // Équipes
+        $away_team_id = (int) get_post_meta($post_id, 'away_team', true);
+        $home_team_id = (int) get_post_meta($post_id, 'home_team', true);
+
+        $away_team = $away_team_id ? get_term($away_team_id, 'team') : false;
+        $home_team = $home_team_id ? get_term($home_team_id, 'team') : false;
+
+        $home_name = $home_team && !is_wp_error($home_team) ? $home_team->name : (get_post_meta($post_id, 'home_name', true) ?: 'Home');
+        $away_name = $away_team && !is_wp_error($away_team) ? $away_team->name : (get_post_meta($post_id, 'away_name', true) ?: 'Away');
+
+        // Logos (si helper dispo)
+        $home_logo = $home_team_id ? get_thumbnail_by_term($home_team_id) : '';
+        $away_logo = $away_team_id ? get_thumbnail_by_term($away_team_id) : '';
+
+        // Statut
+        $status = get_post_meta($post_id, 'match_status', true) ?: 'upcoming';
+
+        // Ajout du match
+        $matches[] = [
+            'home_team'   => $home_name,
+            'home_logo'   => $home_logo,
+            'away_team'   => $away_name,
+            'away_logo'   => $away_logo,
+            'time'        => $time,
+            'score'       => ($score_home !== '' || $score_away !== '') ? ($score_home . ' - ' . $score_away) : '',
+            'status'      => $status,
+            'league'      => $term_name,
+            'league_slug' => $term_slug,
+            'post_id'     => $post_id,
+            'permalink'   => get_permalink($post_id),
+        ];
+    }
+    wp_reset_postdata();
 }
 ?>
 
-<?php foreach ($leagues as $league_name => $league_data) : 
-    $term = get_term_by('slug', $league_data['slug'], 'competitions');
-    $primary_color = $term ? get_term_meta($term->term_id, 'primary-color', true) : '';
-    $secondary_color = $term ? get_term_meta($term->term_id, 'secondary-color', true) : '';
-?>
-    <div class="matches-container" 
-         style="<?php 
-            if ($primary_color) echo '--primary-color:' . esc_attr($primary_color) . ';'; 
-            if ($secondary_color) echo '--secondary-color:' . esc_attr($secondary_color) . ';'; 
-         ?>">
-
-        <!-- Matches of this league -->
-        <?php foreach ($league_data['matches'] as $match) : ?>
-            <?php include locate_template('include/templates/editorial/card_match.php'); ?>
-        <?php endforeach; ?>
-    </div>
-<?php endforeach; ?>
+<div class="matches-container">
+    <?php foreach ($matches as $match) : ?>
+        <?php include locate_template('include/templates/editorial/card_match.php'); ?>
+    <?php endforeach; ?>
+</div>
