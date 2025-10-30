@@ -17,6 +17,7 @@ if ($term && !is_wp_error($term)) {
         <?php if ($secondary_color) echo '--secondary-color:' . esc_attr($secondary_color) . ';'; ?>
     ">
     <div class="archive-banner_content">
+        <?php if(!empty($thumb_url)): ?>
             <img src="<?php echo esc_url($thumb_url); ?>" alt="<?php echo esc_attr($term->name); ?>" class="archive-banner_image">
         <?php endif; ?>
 
