@@ -24,15 +24,19 @@
             cursor: pointer;
 
             &#prev-day,
-            &#next-day {
+            &#prev-week,
+            &#next-day,
+            &#next-week {
                 top: 8px;
             }
 
-            &#prev-day {
+            &#prev-day,
+            &#prev-week {
                 left: 8px;
             }
 
-            &#next-day {
+            &#next-day,
+            &#next-week {
                 right: 8px;
             }
         }

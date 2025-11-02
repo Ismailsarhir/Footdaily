@@ -1,6 +1,8 @@
 <?php
 get_header();
-
+$term = get_queried_object();
+$current_matchday = get_term_meta($term->term_id, 'current_matchday', true);
+$current_matchday = !empty($current_matchday) ? $current_matchday : 1;
 ?>
 <section class="section">
     <main class="container">
@@ -12,9 +14,12 @@ get_header();
     <main class="container">
         <div class="row">
             <div class="col-xs-12 col-md-8">
-                <?php get_template_part('include/templates/archive/game_week'); ?>
-                <?php get_template_part('include/templates/archive/grid_match'); ?>
-                <?php get_template_part('include/templates/archive/team_table'); ?>
+                <input type='hidden' value='<?= $term->term_id; ?>' id='term_id'/>
+                <?php get_template_part('include/templates/archive/game_week',null,['term' => $term,'current_matchday' => $current_matchday]); ?>
+                <div id="matches-container">
+                    <?php get_template_part('include/templates/archive/grid_match',null,['term' => $term]); ?>
+                </div>
+                <?php ('include/templates/archive/team_table'); ?>
                 <?php get_template_part('include/templates/blocs/list_card'); ?>
 
             </div>

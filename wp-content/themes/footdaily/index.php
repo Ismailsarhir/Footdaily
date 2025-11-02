@@ -5,7 +5,9 @@ get_header();
     <main class="container">
         <h2 class="default-title">Calendar</h2>
         <?php get_template_part('include/templates/datepicker'); ?>
-        <?php get_template_part('include/templates/blocs/grid_match'); ?>
+        <div id="matches-container">
+            <?php get_template_part('include/templates/blocs/grid_match'); ?>
+        </div>
     </main>
     <main class="container">
         <h2 class="default-title">Articles</h2>

@@ -1,0 +1,126 @@
+<?php
+
+function get_thumbnail_by_term($term_id,$size = 'full'){
+
+  $thumb_url = '';
+  $thumb_id = get_term_meta($term_id, 'thumbnail_id', true);
+  if(!empty($thumb_id)){
+    $thumb_url = wp_get_attachment_image_url($thumb_id, 'full');
+  }
+
+  if(empty($thumb_url)){
+    // TODOO 
+    // NEED TO ADD PLACEHOLDER IF THUMB IS NULL
+  }
+  return $thumb_url;
+}
+
+function get_categories_by_matche( $match_id ,$just_parent = false) {
+    $competitions = wp_get_post_terms( $match_id, 'competitions' );
+
+    if ( is_wp_error( $competitions ) || empty( $competitions ) ) {
+        return array();
+    }
+
+    $data = [];
+    foreach($competitions as $competition){
+      if($competition->parent == 0){
+        $competition->logo = get_thumbnail_by_term($competition->term_id);
+        $permalink = get_term_link($competition,'competitions');
+        $competition->permalink = is_wp_error($permalink) || empty($permalink) ? '' : $permalink;
+        $data['competition'] = $competition;
+        if($just_parent){
+          break;
+        }
+      }elseif(strpos($competition->parent,'Match Day') !== false){
+        $data['matchday'] = $competition;
+      }else{
+        $data['season'] = $competition;
+      }
+    }
+    return $data;
+}
+
+function get_metaches_by_filters($date = '',$matchweek_id = 0) {
+    $date = !empty($date) ? $date : gmdate('Y-m-d');
+    $leagues = [];
+    $args = array(
+        'post_type'   => 'matche',
+        'post_status' => 'publish',
+        'numberposts' => -1,
+        'meta_key' => 'utc_date',
+        'orderby'  => 'meta_value',
+        'order'    => 'ASC',
+    );
+    if($matchweek_id){
+      $args['tax_query'] = array(
+        array(
+            'taxonomy'         => 'competitions',
+            'field'            => 'term_id',
+            'terms'            => $matchweek_id,
+            'include_children' => true,
+        ),
+      );
+    }else{
+      $args['meta_query'] = array(
+        array(
+            'key'         => 'utc_date',
+            'value'            => $date,
+            'compare' => 'LIKE',
+        ),
+      );
+    }
+  
+    $matches_data = get_posts($args);
+    if (!empty($matches_data)) {
+        foreach ($matches_data as $matche) {
+            $time = new DateTime($matche->utc_date);
+            $time = $time->format('H:i');
+            $score_home = $matche->score_home ?? '0';
+            $score_away = $matche->score_away ?? '0';
+            $away_team_id = $matche->away_team ?? 0;
+            $home_team_id = $matche->home_team ?? 0;
+            $away_team = $home_team = false;
+            $match_status =  $matche->match_status;
+            if ($away_team_id && $home_team_id) {
+                $away_team = get_term($away_team_id, 'team');
+                $home_team = get_term($home_team_id, 'team');
+                if (is_null($away_team) || is_null($home_team) || is_wp_error($away_team) || is_wp_error($home_team)) {
+                    continue;
+                }
+            }else{
+              continue;
+            }
+            // TODO 
+            // need cache function get_categories_by_matche
+            $categories = get_categories_by_matche($matche->ID,true);
+            $m = [
+                'home_team' => $home_team->name,
+                'home_logo' => get_thumbnail_by_term($home_team_id),
+                'away_team' => $away_team->name,
+                'away_logo' => get_thumbnail_by_term($away_team_id),
+                'time' => $time,
+                'score' => $score_home . ' - ' . $score_away,
+                'status' => $match_status,
+                'league' => !empty($categories['competition']) ? $categories['competition']->name : '',
+                'league_permalink' => !empty($categories['competition']) ? $categories['competition']->permalink : '',
+                'league_id' => !empty($categories['competition']) ? $categories['competition']->term_id : 0,
+                'league_logo' => !empty($categories['competition']) ? $categories['competition']->logo : '',
+                'permalink' => get_permalink($matche),
+            ];
+            if(isset($leagues[$m['league']])){
+                $leagues[$m['league']]['matches'][] = $m;
+            }else{
+                $leagues[$m['league']]['logo'] = $m['league_logo'];
+                $leagues[$m['league']]['league_id'] = $m['league_id'];
+                $leagues[$m['league']]['matches'] = [$m];
+                $leagues[$m['league']]['term'] = $categories['competition'];
+                $leagues[$m['league']]['primary_color'] = get_term_meta($m['league_id'], 'primary-color', true);
+                $leagues[$m['league']]['secondary_color'] = get_term_meta($m['league_id'], 'secondary-color', true);
+            }
+        }
+    }
+    return array(
+        'leagues' => $leagues,
+    );
+}
