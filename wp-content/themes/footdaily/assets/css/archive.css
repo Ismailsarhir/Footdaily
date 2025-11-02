@@ -413,13 +413,13 @@
   z-index: 1;
   cursor: pointer;
 }
-.game-week-wrapper button#prev-day, .game-week-wrapper button#next-day {
+.game-week-wrapper button#prev-day,.game-week-wrapper button#prev-week, .game-week-wrapper button#next-day,.game-week-wrapper button#next-week {
   top: 8px;
 }
-.game-week-wrapper button#prev-day {
+.game-week-wrapper button#prev-day,.game-week-wrapper button#prev-week {
   left: 8px;
 }
-.game-week-wrapper button#next-day {
+.game-week-wrapper button#next-day,.game-week-wrapper button#next-week {
   right: 8px;
 }
 .game-week-wrapper label {
