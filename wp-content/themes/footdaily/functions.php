@@ -241,7 +241,17 @@ function competition_save_color_fields($term_id) {
 
 add_action('wp_enqueue_scripts', 'matches_calendar_enqueue');
 function matches_calendar_enqueue() {
+  
     wp_enqueue_script('matches_calendar-script', TEMPLATE_DIRECTORY_URI. '/assets/javascripts/matches_calendar.js', array('jquery'), CACHE_VERSION_CDN, true);
+    // Capture output of your placeholder template
+    ob_start();
+    get_template_part('include/templates/blocs/grid_match_placeholder');
+    $placeholder_html = ob_get_clean();
+
+    // Pass it safely to JS
+    wp_localize_script('matches_calendar-script', 'matches_data', [
+        'placeholder_html' => $placeholder_html,
+    ]);
 }
 
 add_action('init', 'ajax_get_data_calendar_by_day');

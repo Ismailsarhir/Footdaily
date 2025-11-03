@@ -155,7 +155,7 @@ function reload_matches(term_id = 0){
         dataType: 'json',
         data: data_,
         beforeSend: function() {
-            $('#matches-container').html('<p>Loading...</p>');
+            $('#matches-container').html(matches_data.placeholder_html);
         },
         success: function(response) {
             if (response.success) {
