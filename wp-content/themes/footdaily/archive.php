@@ -19,7 +19,7 @@ $current_matchday = !empty($current_matchday) ? $current_matchday : 1;
                 <div id="matches-container">
                     <?php get_template_part('include/templates/archive/grid_match',null,['term' => $term]); ?>
                 </div>
-                <?php ('include/templates/archive/team_table'); ?>
+                <?php get_template_part('include/templates/archive/team_table'); ?>
                 <?php get_template_part('include/templates/blocs/list_card'); ?>
 
             </div>
