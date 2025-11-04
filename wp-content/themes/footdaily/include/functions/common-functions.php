@@ -95,8 +95,10 @@ function get_metaches_by_filters($date = '',$matchweek_id = 0) {
             // need cache function get_categories_by_matche
             $categories = get_categories_by_matche($matche->ID,true);
             $m = [
+                'home_id' => $home_team_id,
                 'home_team' => $home_team->name,
                 'home_logo' => get_thumbnail_by_term($home_team_id),
+                'away_id' => $away_team_id,
                 'away_team' => $away_team->name,
                 'away_logo' => get_thumbnail_by_term($away_team_id),
                 'time' => $time,
