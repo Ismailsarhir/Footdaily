@@ -76,8 +76,12 @@ function get_metaches_by_filters($date = '',$matchweek_id = 0) {
         foreach ($matches_data as $matche) {
             $time = new DateTime($matche->utc_date);
             $time = $time->format('H:i');
-            $score_home = $matche->score_home ?? '0';
-            $score_away = $matche->score_away ?? '0';
+            $score_home = $score_away = 0;
+            $score_data =  $matche->score_data;
+            if(!empty($score_data) && is_array($score_data) && $score_data['full_time']){
+              $score_home = !empty($score_data['full_time']['home']) ? $score_data['full_time']['home'] : '0';
+              $score_away = !empty($score_data['full_time']['away']) ? $score_data['full_time']['away'] : '0';
+            }
             $away_team_id = $matche->away_team ?? 0;
             $home_team_id = $matche->home_team ?? 0;
             $away_team = $home_team = false;
