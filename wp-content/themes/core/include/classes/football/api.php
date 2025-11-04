@@ -221,16 +221,15 @@ class football_api {
                 update_term_meta($term_id, 'fb_v4_seasons_id', $season['id']);
                 update_term_meta($term_id, 'start_date', $season['startDate']);
                 update_term_meta($term_id, 'end_date', $season['endDate']);
-
-                if(!empty($season['winner']) && $season['winner'] != 'NULL'){
-                    $team_id = $this->insert_or_get_team($season['winner']);
-                    if(!empty($team_id)){
-                        update_term_meta($term_id, 'winner_team_id', $team_id);
-                    }
-                }
-                update_term_meta($term_id, 'current_matchday', $season['currentMatchday']);
             }
-
+            if(!empty($season['winner']) && $season['winner'] != 'NULL'){
+                $team_id = $this->insert_or_get_team($season['winner']);
+                if(!empty($team_id)){
+                    update_term_meta($term_id, 'winner_team_id', $team_id);
+                }
+            }
+            update_term_meta($term_id, 'current_matchday', $season['currentMatchday']);
+            
             return $term_id;
         }
     }
