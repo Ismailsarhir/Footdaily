@@ -10,21 +10,26 @@ class football_api {
     public array $referees_ids = [];
     public array $matche_day_ids = [];
 
-    public const API_KEYS = [
+    public const API_KEYS_PRIMARY = [
         '9d270c7ca39446738a154a6ef9924658',
+    ];
+
+    public const API_KEYS_FREE = [
         '13287a41bd9448e5ab639147b2b4a368'
     ];
+
     public const API_URL = "https://api.football-data.org/v4";
     public static $_instance;
 
-    public static function  get_api_key(){
+    public static function  get_api_key($user_premium = false){
+        $keys = $user_premium ? self::API_KEYS_PRIMARY : self::API_KEYS_FREE;
         $key = "";
-        if(isset(self::API_KEYS[self::$pos])){
-            $key = self::API_KEYS[self::$pos];
+        if(isset($keys[self::$pos])){
+            $key = $keys[self::$pos];
             self::$pos++;
         }else{
             self::$pos = 0;
-            $key = self::API_KEYS[self::$pos];
+            $key = $keys[self::$pos];
         }
         return $key;
     }
@@ -36,12 +41,12 @@ class football_api {
         return self::$_instance;
     }
 
-    public function curl_exec($url){
+    public function curl_exec($url, $user_premium = false){
         $ch = curl_init($url);
         curl_setopt_array($ch, [
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_HTTPHEADER => [
-                'X-Auth-Token: ' . self::get_api_key(),
+                'X-Auth-Token: ' . self::get_api_key($user_premium),
                 'Accept: application/json'
             ],
             CURLOPT_TIMEOUT => 10,
@@ -71,13 +76,23 @@ class football_api {
 
     public function get_matches_by_competition($code){
         $api_url = self::API_URL . '/competitions/'.$code.'/matches';
-        $data = $this->curl_exec($api_url);
+        $data = $this->curl_exec($api_url,true);
         return $data;
     }
 
-    public function get_matches_by_status($code,$status ){
-        $api_url = self::API_URL . '/competitions/'.$code.'/matches?status='.$status;
-        $data = $this->curl_exec($api_url);
+    public function get_matches_by_filters($code,$status = false,$date = false){
+        $api_url = self::API_URL . '/competitions/'.$code.'/matches';
+        $query_params = [];
+        if($date){
+            $query_params[] = 'date='.$date;
+        }
+        if($status){
+            $query_params[] = 'status='.$status;
+        }
+        if(!empty($query_params)){
+            $api_url .= '?'.implode('&', $query_params);
+        }
+        $data = $this->curl_exec($api_url,true);
         return $data;
     }
 
