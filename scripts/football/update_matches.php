@@ -2,7 +2,7 @@
 /*
 clear && php update_matches.php --host=footdaily.env
 */
-require(dirname(__FILE__) . '/init_script.php');
+require(dirname(__FILE__) . '../../init_script.php');
 
 log_with_time("Start Script to Update all matches \n");
 
