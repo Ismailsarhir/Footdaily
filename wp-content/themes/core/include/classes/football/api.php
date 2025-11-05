@@ -80,9 +80,16 @@ class football_api {
         return $data;
     }
 
-    public function get_matches_by_filters($code,$status = false,$date = false){
-        $api_url = self::API_URL . '/competitions/'.$code.'/matches';
+    public function get_matches_by_filters($code = false,$status = false,$date = false){
+        $api_url = self::API_URL;
         $query_params = [];
+
+        if($code){
+            $api_url .= '/competitions/'.$code;
+        }
+
+        $api_url .= '/matches';
+        
         if($date){
             $query_params[] = 'date='.$date;
         }
