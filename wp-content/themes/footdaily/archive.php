@@ -38,7 +38,7 @@ if(!empty($matchweeks[(int)$current_matchday-1])){
                 <div id="matches-container">
                     <?php get_template_part('include/templates/archive/grid_match',null,['term' => $term,'matchweek_id' => $matchweek_id]); ?>
                 </div>
-                <?php get_template_part('include/templates/archive/team_table'); ?>
+                <?php get_template_part('include/templates/archive/team_table',null,['term_id' => $term->term_id]); ?>
                 <?php get_template_part('include/templates/blocs/list_card'); ?>
 
             </div>

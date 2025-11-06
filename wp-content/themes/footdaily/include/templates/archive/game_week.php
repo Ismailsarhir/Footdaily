@@ -3,10 +3,6 @@ if (empty($args['matchweeks'])) {
     return;
 }
 
-
-
-
-
 ?>
 <div class="game-week-wrapper">
     <button type="button" id="prev-week" class="p-1">
