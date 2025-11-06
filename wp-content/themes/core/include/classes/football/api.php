@@ -262,22 +262,24 @@ class football_api {
                 if (!is_wp_error($term)) {
                     $term_id = $term['term_id'];
                 }
-            }else{
-                 $term_id = $term['term_id'];
             }
+
             // Save extra metadata
-            if(!empty($term_id) && is_numeric($term_id) && ($is_new || $this->force_update)){
-                update_term_meta($term_id, 'fb_v4_seasons_id', $season['id']);
-                update_term_meta($term_id, 'start_date', $season['startDate']);
-                update_term_meta($term_id, 'end_date', $season['endDate']);
+            if(!empty($term_id) && is_numeric($term_id)){
+                if(($is_new || $this->force_update)){
+                    update_term_meta($term_id, 'fb_v4_seasons_id', $season['id']);
+                    update_term_meta($term_id, 'start_date', $season['startDate']);
+                    update_term_meta($term_id, 'end_date', $season['endDate']);
+                }
+                update_term_meta($term_id, 'current_matchday', $season['currentMatchday']);
             }
+
             if(!empty($season['winner']) && $season['winner'] != 'NULL'){
                 $team_id = $this->insert_or_get_team($season['winner']);
                 if(!empty($team_id)){
                     update_term_meta($term_id, 'winner_team_id', $team_id);
                 }
             }
-            update_term_meta($term_id, 'current_matchday', $season['currentMatchday']);
             
             return $term_id;
         }
@@ -307,10 +309,38 @@ class football_api {
         }
     }
 
+    public function prepare_post_status_and_date($match){
+        $utc = new DateTimeZone('UTC');
+        $match_date = new DateTime($utcDate, $utc);
+        $now = new DateTime('now', $utc);
+
+        $interval = $now->diff($match_date);
+        $days_diff = (int)$interval->format('%r%a');
+
+        if($days_diff < -10){
+            return [
+                'post_status' => 'private',
+                'post_date'   => $match_date->format('Y-m-d H:i:s')
+            ];
+        } elseif ($days_diff <= 10) {
+            return [
+                'post_status' => 'publish',
+                'post_date'   => $match_date->format('Y-m-d H:i:s')
+            ];
+        } else {
+            $scheduled_date = clone $match_date;
+            $scheduled_date->modify('-10 days');
+            return [
+                'post_status' => 'future',
+                'post_date'   => $scheduled_date->format('Y-m-d H:i:s')
+            ];
+        }
+    }
+
     public function insert_match($match) {
         $home = $match['homeTeam']['name'];
         $away = $match['awayTeam']['name'];
-        if(empty($home) || empty($away) || $home == 'null' || $away == 'null' ){
+        if(empty($home) || empty($away) || $home == 'null' || $away == 'null' || empty($match['utcDate']) ){
             return 0;
         }
         $is_new = false;
@@ -320,10 +350,13 @@ class football_api {
             $is_new = true;
             // Prepare post data
 
+            $post_status_and_date = $this->prepare_post_status_and_date($match['utcDate']);
+
             $post_data = array(
                 'post_title'   => $home . ' vs ' . $away,
                 'post_type'    => 'matche',
-                'post_status'  => 'publish',
+                'post_status'  => $post_status_and_date['post_status'],
+                'post_date'  => $post_status_and_date['post_date'],
             );
 
             // Insert post

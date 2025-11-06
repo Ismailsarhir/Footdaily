@@ -46,7 +46,7 @@ function get_metaches_by_filters($date = '',$matchweek_id = 0) {
     $leagues = [];
     $args = array(
         'post_type'   => 'matche',
-        'post_status' => 'publish',
+        'post_status' => ['publish','private','future'],
         'numberposts' => -1,
         'meta_key' => 'utc_date',
         'orderby'  => 'meta_value',
@@ -98,6 +98,10 @@ function get_metaches_by_filters($date = '',$matchweek_id = 0) {
             // TODO 
             // need cache function get_categories_by_matche
             $categories = get_categories_by_matche($matche->ID,true);
+
+            // permalink
+            $permalink = $matche->post_status == 'publish' ? get_permalink($matche) : '';
+            
             $m = [
                 'home_id' => $home_team_id,
                 'home_team' => $home_team->name,
@@ -112,8 +116,15 @@ function get_metaches_by_filters($date = '',$matchweek_id = 0) {
                 'league_permalink' => !empty($categories['competition']) ? $categories['competition']->permalink : '',
                 'league_id' => !empty($categories['competition']) ? $categories['competition']->term_id : 0,
                 'league_logo' => !empty($categories['competition']) ? $categories['competition']->logo : '',
-                'permalink' => get_permalink($matche),
+                'permalink' => $permalink,
             ];
+            
+            // Match live
+            if($match_status == 'live' || $match_status == 'IN_PLAY'){
+              $time = get_post_meta('dd','utcDate',true);
+              $m['utcDate'] = $time;
+            }
+
             if(isset($leagues[$m['league']])){
                 $leagues[$m['league']]['matches'][] = $m;
             }else{

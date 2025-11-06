@@ -5,7 +5,9 @@ $match['home_team'] = get_term_meta($match['home_id'], $meta_key, true);
 $match['away_team'] = get_term_meta($match['away_id'], $meta_key, true);
 ?>
 <div class="match-card">
-    <a href="<?= $match['permalink'] ?>" class="match-link"></a>
+    <?php if(!empty($match['permalink'])) : ?>
+        <a href="<?= $match['permalink'] ?>" class="match-link"></a>
+    <?php endif; ?>
     <div class="team team--home">
         <div class="team-info">
             <span class="team-name"><?php echo esc_html($match['home_team']); ?></span>
@@ -35,8 +37,8 @@ $match['away_team'] = get_term_meta($match['away_id'], $meta_key, true);
             <span class="team-name"><?php echo esc_html($match['away_team']); ?></span>
         </div>
     </div>
-    <?php if ($match['status'] === 'live') : ?>
-        <div class="match-time">
+    <?php if ($match['status'] == 'LIVE' || $match['status'] == 'IN_PLAY') : ?>
+        <div class="match-time" data-utcdate="<?= $match['utcDate']; ?>" >
             <span> 43+2'</span>
         </div>
     <?php endif; ?>
