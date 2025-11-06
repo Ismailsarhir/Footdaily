@@ -507,8 +507,8 @@ class football_api {
 
             $duration = !empty($match['score']['duration']) ? $match['score']['duration'] : "";
             $score = [
-                "half_time" => $match['score']['halfTime'],
-                "full_time" => $match['score']['fullTime'],
+                "half_time" => !empty($match['score']['halfTime']) : $match['score']['halfTime'] : 0,
+                "full_time" => !empty($match['score']['fullTime']) : $match['score']['fullTime'] : 0,
             ];
 
             update_post_meta($post_id, 'score_data', $score);

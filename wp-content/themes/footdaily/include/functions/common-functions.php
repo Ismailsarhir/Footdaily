@@ -85,23 +85,23 @@ function get_metaches_by_filters($date = '',$matchweek_id = 0) {
             $away_team_id = $matche->away_team ?? 0;
             $home_team_id = $matche->home_team ?? 0;
             $away_team = $home_team = false;
-            $match_status =  $matche->match_status;
             if ($away_team_id && $home_team_id) {
-                $away_team = get_term($away_team_id, 'team');
-                $home_team = get_term($home_team_id, 'team');
-                if (is_null($away_team) || is_null($home_team) || is_wp_error($away_team) || is_wp_error($home_team)) {
-                    continue;
-                }
+              $away_team = get_term($away_team_id, 'team');
+              $home_team = get_term($home_team_id, 'team');
+              if (is_null($away_team) || is_null($home_team) || is_wp_error($away_team) || is_wp_error($home_team)) {
+                continue;
+              }
             }else{
               continue;
             }
             // TODO 
             // need cache function get_categories_by_matche
             $categories = get_categories_by_matche($matche->ID,true);
-
-            // permalink
-            $permalink = $matche->post_status == 'publish' ? get_permalink($matche) : '';
             
+            // permalink / status
+            $permalink = $matche->post_status == 'publish' ? get_permalink($matche) : '';
+            $status = get_match_status($matche->match_status);
+
             $m = [
                 'home_id' => $home_team_id,
                 'home_team' => $home_team->name,
@@ -111,7 +111,7 @@ function get_metaches_by_filters($date = '',$matchweek_id = 0) {
                 'away_logo' => get_thumbnail_by_term($away_team_id),
                 'time' => $time,
                 'score' => $score_home . ' - ' . $score_away,
-                'status' => $match_status,
+                'status' => $status,
                 'league' => !empty($categories['competition']) ? $categories['competition']->name : '',
                 'league_permalink' => !empty($categories['competition']) ? $categories['competition']->permalink : '',
                 'league_id' => !empty($categories['competition']) ? $categories['competition']->term_id : 0,
@@ -120,9 +120,9 @@ function get_metaches_by_filters($date = '',$matchweek_id = 0) {
             ];
             
             // Match live
-            if($match_status == 'live' || $match_status == 'IN_PLAY'){
-              $time = get_post_meta('dd','utcDate',true);
-              $m['utcDate'] = $time;
+            if($status == 'LIVE'){
+              $time = get_post_meta($matche->ID,'utc_date',true);
+              $m['utc_date'] = $time;
             }
 
             if(isset($leagues[$m['league']])){
@@ -140,4 +140,15 @@ function get_metaches_by_filters($date = '',$matchweek_id = 0) {
     return array(
         'leagues' => $leagues,
     );
+}
+
+function get_match_status($status){
+    if($status == 'FINISHED'){
+        $status = 'FINISHED';
+    }elseif(in_array($status, ['LIVE', 'IN_PLAY', 'PAUSED'])){
+        $status = 'LIVE';
+    }elseif(in_array($status, ['TIMED', 'SCHEDULED'])){
+        $status = 'TIMED';
+    }
+    return $status;
 }

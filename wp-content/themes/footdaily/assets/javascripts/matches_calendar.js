@@ -1,4 +1,4 @@
-var matches_data_cache = [];
+var matches_data_cache = [],today_cached = '';
 jQuery(document).ready(function($) {
 
     // Initialize Flatpickr and store instance
@@ -20,7 +20,7 @@ jQuery(document).ready(function($) {
             }
         },
         onReady: updateAll,
-        onChange: updateAll,
+        onChange: updateAll_and_Relaod,
         onMonthChange: updateMonthHeader
     });
 
@@ -91,16 +91,56 @@ jQuery(document).ready(function($) {
         var term_id = $(this).data('term-id');
         reload_matches(term_id);
     });
-
-
+    
+    matches_cron_time();
 });
 
 // Combine friendly label + month header updates
 function updateAll(selectedDates, dateStr, instance) {
     updateFriendlyLabel(selectedDates, instance);
     updateMonthHeader(instance);
+}
+
+function updateAll_and_Relaod(selectedDates, dateStr, instance){
+    updateAll(selectedDates, dateStr, instance);
     reload_matches();
 }
+
+function matches_cron_time() {
+    $('#matches-container .match-time').each(function() {
+        var $el = $(this);
+        var utcDateStr = $el.data('utcdate');
+        var matchDate = new Date(utcDateStr);
+
+        // Assume normal match duration 45*2 = 90 minutes
+        var totalMinutes = 90;
+
+        // Start the cron exactly at match start time
+        var diffMs = matchDate - new Date();
+        if (diffMs < 0) diffMs = 0;
+
+        function updateMatchTime() {
+            var now = new Date();
+            var diffMinutes = Math.floor((now - matchDate) / 60000);
+
+            if (diffMinutes < 0) {
+                $el.find('span').text("0'"); // not started yet
+            } else if (diffMinutes <= totalMinutes) {
+                $el.find('span').text(diffMinutes + "'");
+            } else {
+                // Extra time or match finished
+                $el.find('span').text(totalMinutes + "+"); // you can show '+' or actual extra minutes
+            }
+        }
+
+        setTimeout(function() {
+            updateMatchTime(); // run immediately at start
+            var intervalId = setInterval(updateMatchTime, 1000); // update every second
+        }, diffMs);
+    });
+}
+
+
 
 // Friendly input labels: Yesterday / Today / Tomorrow / Full date
 function updateFriendlyLabel(selectedDates, instance) {
@@ -132,17 +172,35 @@ function updateMonthHeader(instance) {
     }
 }
 
+function getTodayFormatted() {
+    if(today_cached){
+        return today_cached;
+    }
+    const today = new Date();
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, '0');
+    const day = String(today.getDate()).padStart(2, '0');
+    today_cached = `${year}-${month}-${day}`;
+    return today_cached;
+}
+
 function reload_matches(term_id = 0){
+    let = today_key = '';
     let data_ = {
         action: 'get_data_calendar_by_day',
     };
     let date = $('#match-date').val();
     if(term_id != 0)
         data_.term_id = cache_key = term_id;
-    else
+    else{
         data_.date = cache_key = date;
+        today_key = getTodayFormatted();
+    }
     
     if(matches_data_cache[cache_key]){
+        if(cache_key == today_key){
+            matches_cron_time();
+        }
         $('#matches-container').html(matches_data_cache[cache_key]);
         return;
     }
@@ -161,6 +219,9 @@ function reload_matches(term_id = 0){
             if (response.success) {
                 $('#matches-container').html(response.data.html);
                 matches_data_cache[cache_key] = response.data.html;
+                if(cache_key == today_key){
+                    matches_cron_time();
+                }
             } else {
                 $('#matches-container').html('<p>Error loading matches.</p>');
                 matches_data_cache[cache_key] = '<p>Error loading matches.</p>';
