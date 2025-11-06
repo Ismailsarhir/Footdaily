@@ -39,12 +39,12 @@ class football_api {
         $utc = new DateTimeZone('UTC');
         $now = new DateTime('now', $utc);
 
-        $before_2h = clone $now;
-        $before_2h->modify('-2 hours');
+        $before_3h = clone $now;
+        $before_3h->modify('-3 hours');
         $after_1h = clone $now;
         $after_1h->modify('+1 hours');
 
-        $now_before_2h = $before_2h->format('Y-m-d\TH:i:s\Z');
+        $now_before_3h = $before_3h->format('Y-m-d\TH:i:s\Z');
         $now_after_1h  = $after_1h->format('Y-m-d\TH:i:s\Z');
 
 
@@ -54,7 +54,7 @@ class football_api {
             WHERE meta_key = 'utc_date'
             AND meta_value BETWEEN %s AND %s
             LIMIT 1
-        ", $now_before_2h, $now_after_1h);
+        ", $now_before_3h, $now_after_1h);
 
         $is_live = $wpdb->get_var($sql);
 
