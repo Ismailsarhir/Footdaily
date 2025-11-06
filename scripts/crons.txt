@@ -1,0 +1,5 @@
+*/30 * * * * php /home/ayoub/footdaily.com/scripts/football/import_all_matches.php --host=www.footdaily.com >> /home/ayoub/scripts/import_all_matches.logs 2>&1
+0 * * * * /home/ayoub/scripts/nginx_reload.sh
+*/15 * * * * /home/ayoub/footdaily.com/deploy_footdaily.sh
+*/1 * * * * php /home/ayoub/footdaily.com/scripts/football/update_matches.php --host=www.footdaily.com >> /home/ayoub/scripts/update_matches.log 2>&1
+0 0 * * * php /home/ayoub/footdaily.com/scripts/football/import_competitions.php --host=www.footdaily.com >> /home/ayoub/scripts/import_competitions.log 2>&1
