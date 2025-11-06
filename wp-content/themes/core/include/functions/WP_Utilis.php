@@ -486,3 +486,9 @@ function get_the_post_thumbnail_core( $post = null, $size = 'post-thumbnail', $a
     }
     return get_the_post_thumbnail($post,$size,$attr);
 }
+
+
+function log_with_time($message) {
+    $time = date('Y-m-d H:i:s');
+    print("[$time] $message\n");
+}

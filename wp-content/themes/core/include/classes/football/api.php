@@ -328,10 +328,16 @@ class football_api {
 
             // Insert post
             $post_id = wp_insert_post($post_data);
-        }
-
-        if (is_wp_error($post_id) && empty($post_id)) {
-            return false;
+            if(is_wp_error($post_id)){
+                log_with_time("Failed to insert match post for match ID {$match['id']}");
+                return false;
+            }else{
+                log_with_time('*** START INSERT MATCH  ***');
+                log_with_time("Inserted new match post: '{$post_data['post_title']}' (ID: $post_id)");
+            }
+            
+        }else{
+            log_with_time('*** START INSERT MATCH  ***');
         }
 
         if($is_new || $this->force_update){
@@ -406,6 +412,7 @@ class football_api {
             // Keywords
             update_post_meta($post_id, 'keywords_meta', $this->generate_keywords($match));
 
+            log_with_time("Updated competitions/season/Team/matchday/Keywords/referees to post ID $post_id");
         }
 
         // ---- Meta fields ----
@@ -414,7 +421,7 @@ class football_api {
 
         // ---- Score data ----
         $this->update_score_matche($match,$post_id);
-        
+        log_with_time('*** END INSERT MATCH ***');
         return $post_id;
     }
 
@@ -473,7 +480,7 @@ class football_api {
 
             update_post_meta($post_id, 'score_data', $score);
             update_post_meta($post_id, 'duration', $duration);
-
+            log_with_time("Score updated for post ID $post_id");
         }
     }
 

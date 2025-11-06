@@ -162,10 +162,4 @@ function lock_required_file( $file ) {
 function date_system($format){
 	exec('date +"'. $format .'"', $output) ;
 	return $output[0] ;
-
-}
-
-function log_with_time($message) {
-    $time = date('Y-m-d H:i:s');
-    print("[$time] $message\n");
 }
