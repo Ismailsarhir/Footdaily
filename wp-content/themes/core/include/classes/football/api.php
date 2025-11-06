@@ -34,6 +34,33 @@ class football_api {
         return $key;
     }
 
+    public function is_live_now(){
+        global $wpdb;
+        $utc = new DateTimeZone('UTC');
+        $now = new DateTime('now', $utc);
+
+        $before_2h = clone $now;
+        $before_2h->modify('-2 hours');
+        $after_1h = clone $now;
+        $after_1h->modify('+1 hours');
+
+        $now_before_2h = $before_2h->format('Y-m-d\TH:i:s\Z');
+        $now_after_1h  = $after_1h->format('Y-m-d\TH:i:s\Z');
+
+
+        $sql = $wpdb->prepare("
+            SELECT meta_value
+            FROM {$wpdb->postmeta}
+            WHERE meta_key = 'utc_date'
+            AND meta_value BETWEEN %s AND %s
+            LIMIT 1
+        ", $now_before_2h, $now_after_1h);
+
+        $is_live = $wpdb->get_var($sql);
+
+        return is_null($is_live) ? false : $is_live;
+    }
+
     public static function get_instance(){
         if(is_null(self::$_instance)){
             self::$_instance = new self();
