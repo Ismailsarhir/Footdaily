@@ -7,7 +7,7 @@ $seasons = get_terms([
 ]);
 $seasons = end($seasons);
 
-$current_matchday = get_term_meta($term->term_id, 'current_matchday', true);
+$current_matchday = get_term_meta($seasons->term_id, 'current_matchday', true);
 $current_matchday = !empty($current_matchday) ? $current_matchday : 1;
 
 $matchweeks = get_terms([
