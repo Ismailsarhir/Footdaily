@@ -9,6 +9,9 @@ class football_api {
     public array $matche_category_ids = [];
     public array $referees_ids = [];
     public array $matche_day_ids = [];
+    public static array $competition_codes_has_change_status = [];
+    public static bool $find_competitions_has_change_status = false;
+    
 
     public const API_KEYS_PRIMARY = [
         '9d270c7ca39446738a154a6ef9924658',
@@ -131,6 +134,9 @@ class football_api {
     }
 
     function get_competitions_by_old_id($old_id,$meta_key){
+        // TODO 
+        // ADD varible cache  
+        // AND get/insert
         $terms = get_terms(array(
             'taxonomy'   => 'competitions',
             'hide_empty' => false,
@@ -337,6 +343,48 @@ class football_api {
         }
     }
 
+    public function lock_api($type,$key){
+        if(empty($type) || empty($key)){
+            return true;
+        }
+        $time = time();
+        $is_lecked = false;
+        $lockDuration = 60;
+        if($type == 'standings'){
+            $lockDuration = 600;
+        }
+        $transient_key = $type.'_lock_' . $key;
+        $lastRequestTime = get_transient($transient_key);
+        if ($lastRequestTime && ($time - $lastRequestTime < $lockDuration)) {
+            $remaining = $lockDuration - ($time - $lastRequestTime);
+            log_with_time("Skipping API request for {$type} {$key}. Next allowed in {$remaining}s.");
+            return false;
+        }
+        set_transient($transient_key, $time, $lockDuration);
+        log_with_time("API request executed for {$type} {$key}. Next allowed after 10 minutes.");
+        return true;
+    }
+    
+    public function get_competition_standings_by_code($code){
+        $data = [];
+        if($this->lock_api('standings',$code)){
+            $api_url = self::API_URL . '/competitions/'.$code.'/standings';
+            $data = $this->curl_exec($api_url,true);
+        }
+        return $data;
+    }
+
+    public function update_standings_by_competition($data,$competition_id = 0){
+        if(empty($data['competition']['id']) || empty($data['standings'][0])){
+            return;
+        }
+        $competition_id = $competition_id != 0 ? $competition_id : $this->get_competitions_by_old_id($data['competition']['id'],'fb_v4_matche_category_id') ;
+        if(empty($competition_id)){
+            return;
+        }
+        update_term_meta($competition_id,'standings',$data['standings'][0]);
+    }
+
     public function insert_match($match) {
         $home = $match['homeTeam']['name'];
         $away = $match['awayTeam']['name'];
@@ -448,14 +496,30 @@ class football_api {
             log_with_time("Updated competitions/season/Team/matchday/Keywords/referees to post ID $post_id");
         }
 
+        $this->update_meta_match_status($post_id,$match['status'],$match['competition']['id']);
+
         // ---- Meta fields ----
-        update_post_meta($post_id, 'match_status',$match['status']);
+        
         update_post_meta($post_id, 'utc_date',  $match['utcDate']);
 
         // ---- Score data ----
         $this->update_score_matche($match,$post_id);
         log_with_time('*** END INSERT MATCH ***');
         return $post_id;
+    }
+
+    public function update_meta_match_status($post_id,$new_status,$competition_old_id){
+        $old_status = get_post_meta($post_id, 'match_status',true);
+        if($old_status != $new_status){
+            update_post_meta($post_id, 'match_status',$new_status);
+            if((self::$find_competitions_has_change_status || self::$force_update) && $new_status == 'FINISHED'){
+                $competition_id = $this->get_competitions_by_old_id($competition_old_id,'fb_v4_matche_category_id');
+                if(!empty($competition_id) && empty(self::$competition_codes_has_change_status[$competition_id])){
+                    $code = get_term_meta($competition_id,'code',true);
+                    self::$competition_codes_has_change_status[$competition_id] = $code;
+                }
+            }
+        }
     }
 
     function insert_or_get_matche_day($data){

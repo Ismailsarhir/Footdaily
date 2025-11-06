@@ -91,9 +91,14 @@ jQuery(document).ready(function($) {
         var term_id = $(this).data('term-id');
         reload_matches(term_id);
     });
-    
+    matches_local_times();
     matches_cron_time();
 });
+
+function convert_to_local_time(utcTime){
+    const localTime = new Date(utcTime);
+    return localTime.toLocaleString();
+}
 
 // Combine friendly label + month header updates
 function updateAll(selectedDates, dateStr, instance) {
@@ -106,12 +111,27 @@ function updateAll_and_Relaod(selectedDates, dateStr, instance){
     reload_matches();
 }
 
-function matches_cron_time() {
+
+function matches_local_times() {
+    $('#matches-container .match-status .match-date').each(function() {
+        var $el = $(this);
+        var localDate = new Date(convert_to_local_time($el.data('utcdate')));
+        var hours = localDate.getHours().toString().padStart(2, '0');
+        var minutes = localDate.getMinutes().toString().padStart(2, '0');
+        $el.text(hours + ':' + minutes);
+    });
+}
+
+function sleep(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+async function matches_cron_time() {
+    await sleep(250);
     $('#matches-container .match-time').each(function() {
         var $el = $(this);
-        var utcDateStr = $el.data('utcdate');
+        var utcDateStr = convert_to_local_time($el.data('utcdate'));
         var matchDate = new Date(utcDateStr);
-
         // Assume normal match duration 45*2 = 90 minutes
         var totalMinutes = 90;
 
@@ -163,7 +183,6 @@ function updateFriendlyLabel(selectedDates, instance) {
     }
 }
 
-// Month header text: show "October 2025"
 function updateMonthHeader(instance) {
     if (!instance || !instance.monthNav) return;
     const monthNav = instance.monthNav.querySelector(".cur-month");
@@ -185,7 +204,7 @@ function getTodayFormatted() {
 }
 
 function reload_matches(term_id = 0){
-    let = today_key = '';
+    let today_key = '';
     let data_ = {
         action: 'get_data_calendar_by_day',
     };
@@ -202,6 +221,7 @@ function reload_matches(term_id = 0){
         if(cache_key == today_key || term_id){
             matches_cron_time();
         }
+        matches_local_times();
         return;
     }
     if(!date && !term_id){
@@ -222,6 +242,7 @@ function reload_matches(term_id = 0){
                 if(cache_key == today_key || term_id){
                     matches_cron_time();
                 }
+                matches_local_times();
             } else {
                 $('#matches-container').html('<p>Error loading matches.</p>');
                 matches_data_cache[cache_key] = '<p>Error loading matches.</p>';

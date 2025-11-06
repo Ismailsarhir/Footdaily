@@ -120,7 +120,7 @@ function get_metaches_by_filters($date = '',$matchweek_id = 0) {
             ];
             
             // Match live
-            if($status == 'LIVE'){
+            if($status == 'LIVE' || $status == 'TIMED'){
               $time = get_post_meta($matche->ID,'utc_date',true);
               $m['utc_date'] = $time;
             }

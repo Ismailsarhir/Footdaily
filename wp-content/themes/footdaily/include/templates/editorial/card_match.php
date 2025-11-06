@@ -19,11 +19,9 @@ $match['away_team'] = get_term_meta($match['away_id'], $meta_key, true);
 
     <div class="match-status">
         <?php if ($match['status'] == 'TIMED') : ?>
-            <span class="match-date"><?php echo esc_html($match['time']); ?></span>
-
+            <span class="match-date" data-utcdate="<?= $match['utc_date'];?>" >00:00</span>
         <?php elseif ($match['status'] == 'LIVE') : ?>
             <span class="match-score live"><?php echo esc_html($match['score']); ?></span>
-
         <?php elseif ($match['status'] == 'FINISHED') : ?>
             <span class="match-score"><?php echo esc_html($match['score']); ?></span>
         <?php endif; ?>
