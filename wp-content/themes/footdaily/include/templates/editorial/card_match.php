@@ -19,7 +19,7 @@ $match['away_team'] = get_term_meta($match['away_id'], $meta_key, true);
         <?php if ($match['status'] == 'SCHEDULED' || $match['status'] == 'TIMED') : ?>
             <span class="match-date"><?php echo esc_html($match['time']); ?></span>
 
-        <?php elseif ($match['status'] == 'LIVE') : ?>
+        <?php elseif ($match['status'] == 'LIVE' || $match['status'] == 'IN_PLAY' || || $match['status'] == 'PAUSED') : ?>
             <span class="match-score live"><?php echo esc_html($match['score']); ?></span>
 
         <?php elseif ($match['status'] == 'FINISHED') : ?>
