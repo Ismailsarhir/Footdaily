@@ -65,7 +65,7 @@ function get_metaches_by_filters($date = '',$matchweek_id = 0) {
       $args['meta_query'] = array(
         array(
             'key'         => 'utc_date',
-            'value'            => $date,
+            'value'       => $date,
             'compare' => 'LIKE',
         ),
       );

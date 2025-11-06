@@ -198,10 +198,10 @@ function reload_matches(term_id = 0){
     }
     
     if(matches_data_cache[cache_key]){
-        if(cache_key == today_key){
+        $('#matches-container').html(matches_data_cache[cache_key]);
+        if(cache_key == today_key || term_id){
             matches_cron_time();
         }
-        $('#matches-container').html(matches_data_cache[cache_key]);
         return;
     }
     if(!date && !term_id){
@@ -219,7 +219,7 @@ function reload_matches(term_id = 0){
             if (response.success) {
                 $('#matches-container').html(response.data.html);
                 matches_data_cache[cache_key] = response.data.html;
-                if(cache_key == today_key){
+                if(cache_key == today_key || term_id){
                     matches_cron_time();
                 }
             } else {
