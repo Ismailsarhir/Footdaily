@@ -1,0 +1,11 @@
+<?php
+require_once($_SERVER['DOCUMENT_ROOT'] . '/wp-load.php');
+$type = !empty($_GET['type']) ? $_GET['type'] : 'home';
+if($type == 'home'){
+    get_template_part('include/templates/blocs/grid_match'); 
+}elseif($type == 'archive'){
+    $matchweek_id = !empty($_GET['matchweek_id']) ? $_GET['matchweek_id'] : 0;
+    get_template_part('include/templates/archive/grid_match',null,['matchweek_id' => $matchweek_id]);
+}
+
+?>
