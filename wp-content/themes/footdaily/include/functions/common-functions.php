@@ -152,3 +152,96 @@ function get_match_status($status){
     }
     return $status;
 }
+
+function get_match_by_id( $match_id ) {
+    $match_id = intval( $match_id );
+    if ( $match_id <= 0 ) {
+        return null;
+    }
+
+    $matche = get_post( $match_id );
+    if ( ! $matche || $matche->post_type !== 'matche' ) {
+        return null;
+    }
+
+    // récupérer champs accessibles depuis l'objet si présents (ton code original utilisait $matche->utc_date etc.)
+    // sinon fallback sur post meta
+    $utc_date = isset( $matche->utc_date ) ? $matche->utc_date : get_post_meta( $matche->ID, 'utc_date', true );
+    $score_data = isset( $matche->score_data ) ? $matche->score_data : get_post_meta( $matche->ID, 'score_data', true );
+    $away_team_id = isset( $matche->away_team ) ? intval( $matche->away_team ) : intval( get_post_meta( $matche->ID, 'away_team', true ) );
+    $home_team_id = isset( $matche->home_team ) ? intval( $matche->home_team ) : intval( get_post_meta( $matche->ID, 'home_team', true ) );
+    $match_status_raw = isset( $matche->match_status ) ? $matche->match_status : get_post_meta( $matche->ID, 'match_status', true );
+
+    // time formatting
+    $time = '';
+    if ( $utc_date ) {
+        try {
+            $dt = new DateTime( $utc_date );
+            $time = $dt->format( 'H:i' );
+        } catch ( Exception $e ) {
+            $time = '';
+        }
+    }
+
+    // score parsing
+    $score_home = '0';
+    $score_away = '0';
+    if ( ! empty( $score_data ) && is_array( $score_data ) && ! empty( $score_data['full_time'] ) ) {
+        $score_home = isset( $score_data['full_time']['home'] ) ? (string) $score_data['full_time']['home'] : '0';
+        $score_away = isset( $score_data['full_time']['away'] ) ? (string) $score_data['full_time']['away'] : '0';
+    }
+
+    // teams terms
+    if ( ! $home_team_id || ! $away_team_id ) {
+        return null; // on ne peut pas construire l'élément
+    }
+
+    $home_team = get_term( $home_team_id, 'team' );
+    $away_team = get_term( $away_team_id, 'team' );
+    if ( ! $home_team || ! $away_team || is_wp_error( $home_team ) || is_wp_error( $away_team ) ) {
+        return null;
+    }
+
+    // categories / competition
+    $categories = function_exists( 'get_categories_by_matche' ) ? get_categories_by_matche( $matche->ID, true ) : [];
+    $competition = ! empty( $categories['competition'] ) ? $categories['competition'] : null;
+
+    // permalink and human status
+    $permalink = $matche->post_status === 'publish' ? get_permalink( $matche ) : '';
+    $status = function_exists( 'get_match_status' ) ? get_match_status( $match_status_raw ) : ( $match_status_raw ? $match_status_raw : '' );
+
+    // build payload
+    $m = [
+        'id' => $matche->ID,
+        'home_id' => $home_team_id,
+        'home_team' => $home_team->name,
+        'home_logo' => function_exists( 'get_thumbnail_by_term' ) ? get_thumbnail_by_term( $home_team_id ) : '',
+        'away_id' => $away_team_id,
+        'away_team' => $away_team->name,
+        'away_logo' => function_exists( 'get_thumbnail_by_term' ) ? get_thumbnail_by_term( $away_team_id ) : '',
+        'time' => $time,
+        'score' => $score_home . ' - ' . $score_away,
+        'status' => $status,
+        'league' => $competition ? ( isset( $competition->name ) ? $competition->name : '' ) : '',
+        'league_permalink' => $competition ? ( isset( $competition->permalink ) ? $competition->permalink : '' ) : '',
+        'league_id' => $competition ? ( isset( $competition->term_id ) ? intval( $competition->term_id ) : 0 ) : 0,
+        'league_logo' => $competition ? ( isset( $competition->logo ) ? $competition->logo : '' ) : '',
+        'permalink' => $permalink,
+    ];
+
+    // add utc_date for live/timed states to be consistent avec ton code
+    if ( in_array( $status, array( 'LIVE', 'TIMED' ), true ) ) {
+        $m['utc_date'] = $utc_date ? $utc_date : get_post_meta( $matche->ID, 'utc_date', true );
+    }
+
+    // add term meta colors if competition exists
+    if ( $m['league_id'] ) {
+        $m['primary_color'] = get_term_meta( $m['league_id'], 'primary-color', true );
+        $m['secondary_color'] = get_term_meta( $m['league_id'], 'secondary-color', true );
+    } else {
+        $m['primary_color'] = '';
+        $m['secondary_color'] = '';
+    }
+
+    return $m;
+}
