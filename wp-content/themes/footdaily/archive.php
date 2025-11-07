@@ -36,14 +36,13 @@ if(!empty($matchweeks[(int)$current_matchday-1])){
                 <input type='hidden' value='<?= $term->term_id; ?>' id='term_id'/>
                 <?php get_template_part('include/templates/archive/game_week',null,['matchweeks' => $matchweeks,'current_matchday' => $current_matchday]); ?>
                 <div id="matches-container">
-                    <?php get_template_part('include/templates/archive/grid_match',null,['term' => $term,'matchweek_id' => $matchweek_id]); ?>
+                    <!--# include virtual="/grid-match?type=archive&matchweek_id=<?= $matchweek_id ?>" -->
                 </div>
                 <?php get_template_part('include/templates/archive/team_table',null,['term_id' => $term->term_id]); ?>
                 <?php get_template_part('include/templates/blocs/list_card'); ?>
-
             </div>
             <aside class="col-xs-12 col-md-4">
-                <?php get_template_part('include/templates/archive/top_performers'); ?>
+                <?php get_template_part('include/templates/archive/top_performers',null,['term_id' => $term->term_id]); ?>
             </aside>
         </div>
     </main>

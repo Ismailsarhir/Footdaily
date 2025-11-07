@@ -6,7 +6,7 @@ get_header();
         <h2 class="default-title">Calendar</h2>
         <?php get_template_part('include/templates/datepicker'); ?>
         <div id="matches-container">
-            <?php get_template_part('include/templates/blocs/grid_match'); ?>
+            <!--# include virtual="/grid-match?type=home" -->
         </div>
     </main>
     <main class="container">

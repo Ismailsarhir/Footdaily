@@ -1,51 +1,35 @@
 <?php
-$articles = [
-    [
-        'permalink'     => 'https://example.com/article-1',
-        'post_title'    => 'Les arbitres de la 10e journée de Ligue 1 McDonald\'s',
-        'image_url'     => 'http://footdaily.env/wp-content/uploads/footdaily/2025/10/wp_dummy_content_generator_9888.jpg',
-        'category_link' => 'https://example.com/category/travel',
-        'category_name' => 'Travel'
-    ],
-    [
-        'permalink'     => 'https://example.com/article-2',
-        'post_title'    => 'Retrouvez votre rendez-vous Fantasy Ligue 1 avec le podcast Mon Petit Débrief qui revient sur la 9e journée de Ligue 1 McDonald\'s.',
-        'image_url'     => 'http://footdaily.env/wp-content/uploads/footdaily/2025/10/wp_dummy_content_generator_9878.jpg',
-        'category_link' => 'https://example.com/category/food',
-        'category_name' => 'Food'
-    ],
-    [
-        'permalink'     => 'https://example.com/article-3',
-        'post_title'    => 'Rongier, Hateboer, Weah... Incollable sur les jokers ?',
-        'image_url'     => 'http://footdaily.env/wp-content/uploads/footdaily/2025/10/wp_dummy_content_generator_9864.jpg',
-        'category_link' => 'https://example.com/category/technology',
-        'category_name' => 'Technology'
-    ],
-    [
-        'permalink'     => 'https://example.com/article-1',
-        'post_title'    => 'Les arbitres de la 10e journée de Ligue 1 McDonald\'s',
-        'image_url'     => 'http://footdaily.env/wp-content/uploads/footdaily/2025/10/wp_dummy_content_generator_9888.jpg',
-        'category_link' => 'https://example.com/category/travel',
-        'category_name' => 'Travel'
-    ],
-];
+global $wp_query,$placeholders;
+
+$articles = $wp_query->posts;
+
+if(empty($articles)){
+    return;
+}
+
 ?>
 <h2 class="default-title small">Articles</h2>
 <div class="row">
     <?php
 
-    // Loop through articles to render cards
     foreach ($articles as $article):
-        $permalink     = esc_url($article['permalink']);
-        $title         = esc_html($article['post_title']);
-        $image_url     = esc_url($article['image_url']);
-        $category_link = esc_attr($article['category_link']);
-        $category_name = esc_html($article['category_name']);
+
+        $article->permalink = get_permalink($article);
+
+        $image_size = 'post-thumbnail';
+        $image_url = get_the_post_thumbnail_url($article,$image_size);
+        $article->image_url = $image_url ? $image_url : $placeholders[$image_size];
+
+        $cats = get_the_category($article->ID);
+        if(!empty($cats)){
+            $article->category_name = $cats[0]->name;
+            $article->category_link = get_category_link($cats[0]);
+        }
     ?>
         <div class="col-xs-12 col-md-6">
-            <a class="article-list" href="<?= $permalink ?>" role="article">
+            <a class="article-list" href="<?= $article->permalink; ?>" role="article">
                 <div class="list-body">
-                    <h3 class="list-title"><?= $title ?></h3>
+                    <h3 class="list-title"><?= $title; ?></h3>
                 </div>
                 <figure class="list-media">
                     <img
@@ -53,7 +37,9 @@ $articles = [
                         alt="<?= $title ?>"
                         loading="lazy"
                         decoding="async">
-                    <span data-href="<?= $category_link ?>" class="tag"><?= $category_name ?></span>
+                    <?php if(!empty( $article->category_link) && !empty( $article->category_name)){ ?>
+                        <span data-href="<?= $article->category_link ?>" class="tag"><?= $article->category_name; ?></span>
+                    <?php } ?>
                 </figure>
             </a>
         </div>
