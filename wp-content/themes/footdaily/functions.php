@@ -80,6 +80,8 @@ function enqueue_theme_styles()
   if (is_home()) {
    $has_flatpickr = true;
    wp_enqueue_style('home_css', TEMPLATE_DIRECTORY_URI . "/assets/css/home.css", ["global_css"]);   
+  }elseif (! is_admin() && is_singular( 'matche' )) {
+    wp_enqueue_style('single_css', TEMPLATE_DIRECTORY_URI . "/assets/css/single-matche.css", ["global_css"]);
   } elseif (is_single()) {
   //   wp_enqueue_style('single_css', TEMPLATE_DIRECTORY_URI . "/assets/stylesheets/single.css");
   }elseif (is_page()) {
@@ -273,3 +275,28 @@ function ajax_get_data_calendar_by_day(){
       'html' => $html,
   ));
 }
+
+// Add Primary Color field to Team taxonomy edit screen
+function footdaily_add_team_color_field($term) {
+    $color = get_term_meta($term->term_id, 'primary_color', true);
+    ?>
+    <tr class="form-field">
+        <th scope="row" valign="top">
+            <label for="primary_color"><?php _e('Primary Color', 'textdomain'); ?></label>
+        </th>
+        <td>
+            <input type="color" name="primary_color" id="primary_color" value="<?php echo esc_attr($color); ?>" />
+            <p class="description"><?php _e('Select the team’s primary color.', 'textdomain'); ?></p>
+        </td>
+    </tr>
+    <?php
+}
+add_action('team_edit_form_fields', 'footdaily_add_team_color_field');
+
+// Save Primary Color when updated
+function footdaily_save_team_color_meta($term_id) {
+    if (isset($_POST['primary_color'])) {
+        update_term_meta($term_id, 'primary_color', sanitize_hex_color($_POST['primary_color']));
+    }
+}
+add_action('edited_team', 'footdaily_save_team_color_meta');

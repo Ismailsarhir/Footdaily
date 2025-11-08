@@ -144,3 +144,11 @@
         left: 100%;
     }
 }
+
+.matches {
+    &-container {
+        &:not(:last-child) {
+            margin-bottom: 40px;
+        }
+    }
+}

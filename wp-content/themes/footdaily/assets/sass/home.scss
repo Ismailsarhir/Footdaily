@@ -10,12 +10,3 @@
 @import "pages/common/league";
 
 @import "pages/home/index";
-
-// Just to see how we gona make it
-.matches {
-    &-container {
-        &:not(:last-child) {
-            margin-bottom: 40px;
-        }
-    }
-}
