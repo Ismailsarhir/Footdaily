@@ -19,17 +19,23 @@ else :
     $display_date     = date_i18n( 'j F Y', strtotime( $match['utc_date'] ) );
     $home_logo   = $match['home_logo'];
     $away_logo   = $match['away_logo'];
+    $meta_key  = core_wp_is_mobile() ? 'tla' : 'short_name';
+    $match['home_team'] = get_term_meta($match['home_id'], $meta_key, true);
+    $match['away_team'] = get_term_meta($match['away_id'], $meta_key, true);
     $home_url    = get_term_link( intval( $match['home_id'] ), 'team' );
     $away_url    = get_term_link( intval( $match['away_id'] ), 'team' );
-
+    $home_color = get_term_meta($match['home_id'], 'primary_color', true);
+    $away_color = get_term_meta($match['away_id'], 'primary_color', true);
 ?>
 
-<section class="section">
-    <main class="container">
+    <section class="section">
+        <main class="container">
 
-        <?php if ( function_exists( 'get_breadcrumb' ) ) { get_breadcrumb( 'Footdaily' ); } ?>
+            <?php if (function_exists('get_breadcrumb')) {
+                get_breadcrumb('Footdaily');
+            } ?>
 
-        <div class="match-info" <?php if ( $match['primary_color'] ) : ?>style="border-left:4px solid <?= esc_attr( $match['primary_color'] ); ?>; padding-left:12px"<?php endif; ?>>
+        <div class="match-info">
             <h1 id="match-title"><?= esc_html( $post->post_title ); ?></h1>
             <?php if ( $display_date ) : ?><p class="match-date"><?= esc_html( $display_date ); ?></p><?php endif; ?>
             <?php if ( $competition_name ) : ?>
@@ -41,10 +47,10 @@ else :
             <?php endif; ?>
         </div>
 
-        <div class="score" role="region" aria-labelledby="match-title" style="<?= $match['secondary_color'] ? 'background: linear-gradient(90deg,'.esc_attr($match['secondary_color']).'22, transparent); padding:12px; border-radius:8px;' : ''; ?>">
+        <div class="single-match-banner" role="region" aria-labelledby="match-title">
             
             <!-- Home team -->
-            <article class="team team-home" aria-labelledby="team-home-name">
+            <article class="team team-home" aria-labelledby="team-home-name" style="<?php if ($home_color) echo '--team-color:' . esc_attr($home_color) . ';'; ?>">
                 <a href="<?= esc_url( $home_url ); ?>">
                     <figure>
                         <img src="<?= esc_url( $home_logo ); ?>" alt="<?= esc_attr( $match['home_team'] ); ?> logo" width="80" height="80">
@@ -54,7 +60,7 @@ else :
             </article>
 
             <!-- Status / Score -->
-            <div class="center-score" role="status" aria-live="polite" style="text-align:center; padding:8px;">
+            <div class="center-score" role="status" aria-live="polite">
                 <?php if ( $match['status'] === 'TIMED') : ?>
                     <span class="match-date" data-utcdate="<?= esc_attr($match['utc_date']); ?>">00:00</span>
                 <?php elseif ( $match['status'] === 'LIVE' ) : ?>
@@ -65,7 +71,7 @@ else :
             </div>
 
             <!-- Away team -->
-            <article class="team team-away" aria-labelledby="team-away-name">
+            <article class="team team-away" aria-labelledby="team-away-name" style="<?php if ($away_color) echo '--team-color:' . esc_attr($away_color) . ';'; ?>">>
                 <a href="<?= esc_url( $away_url ); ?>">
                     <figure>
                         <img src="<?= esc_url( $away_logo ); ?>" alt="<?= esc_attr( $match['away_team'] ); ?> logo" width="80" height="80">
@@ -74,9 +80,9 @@ else :
                 </a>
             </article>
 
-        </div>
+            </div>
 
-        <div class="match-content" style="margin-top:16px;">
+        <div class="match-content">
             <?php
             if (!empty($post->post_content)) {
                 echo $post->post_content;
