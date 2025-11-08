@@ -67,7 +67,10 @@ else :
                     <span class="match-score live"><?= esc_html( $match['score'] ); ?></span>
                 <?php elseif ( $match['status'] === 'FINISHED' ) : ?>
                     <span class="match-score"><?= esc_html( $match['score'] ); ?></span>
+                <?php elseif ( $match['status'] === 'CANCELLED' ) : ?>
+                    <span class="match-score"><?= "CANCELLED"; ?></span>
                 <?php endif; ?>
+                
             </div>
 
             <!-- Away team -->

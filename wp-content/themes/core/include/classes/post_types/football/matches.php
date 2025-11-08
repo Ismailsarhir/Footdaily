@@ -104,8 +104,11 @@ class core_matches
                 'type' => 'select',
                 'options' => [
                     'SCHEDULED' => 'Coming',
-                    'direct' =>  'Direct',
+                    'TIMED' => 'Timed',
+                    'LIVE' =>  'Live',
+                    'IN_PLAY' =>  'Direct',
                     'FINISHED' =>  'Finished',
+                    'CANCELLED' =>  'CANCELLED',
                     // TIMED
                 ],
             ),

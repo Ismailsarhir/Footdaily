@@ -29,12 +29,12 @@ if(empty($articles)){
         <div class="col-xs-12 col-md-6">
             <a class="article-list" href="<?= $article->permalink; ?>" role="article">
                 <div class="list-body">
-                    <h3 class="list-title"><?= $title; ?></h3>
+                    <h3 class="list-title"><?= $article->post_title; ?></h3>
                 </div>
                 <figure class="list-media">
                     <img
                         src="<?= $image_url ?>"
-                        alt="<?= $title ?>"
+                        alt="<?= $article->post_title; ?>"
                         loading="lazy"
                         decoding="async">
                     <?php if(!empty( $article->category_link) && !empty( $article->category_name)){ ?>

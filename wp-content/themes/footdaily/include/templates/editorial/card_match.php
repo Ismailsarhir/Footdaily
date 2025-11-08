@@ -24,6 +24,8 @@ $match['away_team'] = get_term_meta($match['away_id'], $meta_key, true);
             <span class="match-score live"><?php echo esc_html($match['score']); ?></span>
         <?php elseif ($match['status'] == 'FINISHED') : ?>
             <span class="match-score"><?php echo esc_html($match['score']); ?></span>
+        <?php elseif ( $match['status'] === 'CANCELLED' ) : ?>
+            <span class="match-score"><?= "CANCELLED"; ?></span>
         <?php endif; ?>
     </div>
 

@@ -10,37 +10,7 @@ if(empty($standings['table'])){
 require_once(PATH_TEMPLATE_CORE.'/include/classes/football/api.php');
 $football_api = football_api::get_instance();
 
-$teams = [
-    [
-        'rank' => 1,
-        'club' => 'Liverpool',
-        'played' => $played = rand(0, 10),
-        'win' => $win = rand(0, $played),
-        'draw' => $draw = rand(0, $played - $win),
-        'lose' => $played - $win - $draw,
-        'goals_for' => $gf = rand(0, 20),
-        'goals_against' => $ga = rand(0, 20),
-        'diff' => $gf - $ga,
-        'points' => $win * 3 + $draw,
-        'logo' => 'https://upload.wikimedia.org/wikipedia/fr/thumb/e/ef/Logo_Liverpool_FC_2012.svg/langfr-250px-Logo_Liverpool_FC_2012.svg.png'
-    ],
-    [
-        'rank' => 2,
-        'club' => 'Real Madrid',
-        'played' => $played = rand(0, 10),
-        'win' => $win = rand(0, $played),
-        'draw' => $draw = rand(0, $played - $win),
-        'lose' => $played - $win - $draw,
-        'goals_for' => $gf = rand(0, 20),
-        'goals_against' => $ga = rand(0, 20),
-        'diff' => $gf - $ga,
-        'points' => $win * 3 + $draw,
-        'logo' => 'https://upload.wikimedia.org/wikipedia/en/5/56/Real_Madrid_CF.svg'
-    ]
-];
 ?>
-
-
 
 <h2 class="default-title small">Standings</h2>
 <div class="team-table">

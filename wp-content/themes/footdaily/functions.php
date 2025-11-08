@@ -177,12 +177,18 @@ function redirect_page_to_single_template($template) {
 
 
 function pre_get_posts_in_pages($query){
-  if (!is_admin() && is_wp_home() && $query->is_main_query()) {
-    $query->set('post_type',["post"]);
-    $posts_per_page = 4;
-    $query->set('posts_per_page', $posts_per_page);
-    $query->set('orderby', 'post_date');
-    $query->set('order', 'DESC');
+  if (!is_admin() && $query->is_main_query()) {
+    if(is_wp_home()){
+      $query->set('post_type',["post"]);
+      $posts_per_page = 4;
+      $query->set('posts_per_page', $posts_per_page);
+      $query->set('orderby', 'post_date');
+      $query->set('order', 'DESC');
+    }elseif(is_tax('team')){
+      $team = get_queried_object();
+      $team_id = $team->term_id;
+      $query->set('post_type',["matche"]);
+    }
   }
 }
 
@@ -243,17 +249,18 @@ function competition_save_color_fields($term_id) {
 
 add_action('wp_enqueue_scripts', 'matches_calendar_enqueue');
 function matches_calendar_enqueue() {
-  
-    wp_enqueue_script('matches_calendar-script', TEMPLATE_DIRECTORY_URI. '/assets/javascripts/matches_calendar.js', array('jquery'), CACHE_VERSION_CDN, true);
-    // Capture output of your placeholder template
-    ob_start();
-    get_template_part('include/templates/blocs/grid_match_placeholder');
-    $placeholder_html = ob_get_clean();
+    if(is_wp_home() || is_tax('team')){
+      wp_enqueue_script('matches_calendar-script', TEMPLATE_DIRECTORY_URI. '/assets/javascripts/matches_calendar.js', array('jquery'), CACHE_VERSION_CDN, true);
+      // Capture output of your placeholder template
+      ob_start();
+      get_template_part('include/templates/blocs/grid_match_placeholder');
+      $placeholder_html = ob_get_clean();
 
-    // Pass it safely to JS
-    wp_localize_script('matches_calendar-script', 'matches_data', [
-        'placeholder_html' => $placeholder_html,
-    ]);
+      // Pass it safely to JS
+      wp_localize_script('matches_calendar-script', 'matches_data', [
+          'placeholder_html' => $placeholder_html,
+      ]);
+    }
 }
 
 add_action('init', 'ajax_get_data_calendar_by_day');

@@ -91,14 +91,8 @@ jQuery(document).ready(function($) {
         var term_id = $(this).data('term-id');
         reload_matches(term_id);
     });
-    matches_local_times();
     matches_cron_time();
 });
-
-function convert_to_local_time(utcTime){
-    const localTime = new Date(utcTime);
-    return localTime.toLocaleString();
-}
 
 // Combine friendly label + month header updates
 function updateAll(selectedDates, dateStr, instance) {
@@ -111,17 +105,6 @@ function updateAll_and_Relaod(selectedDates, dateStr, instance){
     reload_matches();
 }
 
-
-function matches_local_times() {
-    $('#matches-container .match-status .match-date').each(function() {
-        var $el = $(this);
-        var localDate = new Date(convert_to_local_time($el.data('utcdate')));
-        var hours = localDate.getHours().toString().padStart(2, '0');
-        var minutes = localDate.getMinutes().toString().padStart(2, '0');
-        $el.text(hours + ':' + minutes);
-    });
-}
-
 function sleep(ms) {
     return new Promise(resolve => setTimeout(resolve, ms));
 }
@@ -132,10 +115,8 @@ async function matches_cron_time() {
         var $el = $(this);
         var utcDateStr = convert_to_local_time($el.data('utcdate'));
         var matchDate = new Date(utcDateStr);
-        // Assume normal match duration 45*2 = 90 minutes
         var totalMinutes = 90;
 
-        // Start the cron exactly at match start time
         var diffMs = matchDate - new Date();
         if (diffMs < 0) diffMs = 0;
 
@@ -144,18 +125,36 @@ async function matches_cron_time() {
             var diffMinutes = Math.floor((now - matchDate) / 60000);
 
             if (diffMinutes < 0) {
-                $el.find('span').text("0'"); // not started yet
-            } else if (diffMinutes <= totalMinutes) {
+                $el.find('span').text("0'");
+                return;
+            }
+
+            // First half
+            if (diffMinutes < 45) {
                 $el.find('span').text(diffMinutes + "'");
-            } else {
-                // Extra time or match finished
-                $el.find('span').text(totalMinutes + "+"); // you can show '+' or actual extra minutes
+            } 
+            // Half-time pause (15 min)
+            else if (diffMinutes >= 45 && diffMinutes < 60) {
+                $el.find('span').text("45' (HT)");
+            } 
+            // Second half
+            else if (diffMinutes >= 60 && diffMinutes <= 90 + 15) {
+                var secondHalfMinute = diffMinutes - 15; // skip 15min halftime
+                if (secondHalfMinute <= totalMinutes)
+                    $el.find('span').text(secondHalfMinute + "'");
+                else
+                    $el.find('span').text(totalMinutes + "+");
+            } 
+            // After match
+            else {
+                var extra = diffMinutes - 105; // after 90+15
+                $el.find('span').text("90+" + (extra > 0 ? extra : 0) + "'");
             }
         }
 
         setTimeout(function() {
-            updateMatchTime(); // run immediately at start
-            var intervalId = setInterval(updateMatchTime, 1000); // update every second
+            updateMatchTime();
+            setInterval(updateMatchTime, 60000); // every 1 minute
         }, diffMs);
     });
 }

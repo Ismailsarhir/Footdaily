@@ -41,8 +41,7 @@ function get_categories_by_matche( $match_id ,$just_parent = false) {
     return $data;
 }
 
-function get_metaches_by_filters($date = '',$matchweek_id = 0) {
-    $date = !empty($date) ? $date : gmdate('Y-m-d');
+function get_metaches_by_filters($date = '',$matchweek_id = 0,$team_id = 0) {
     $leagues = [];
     $args = array(
         'post_type'   => 'matche',
@@ -52,7 +51,7 @@ function get_metaches_by_filters($date = '',$matchweek_id = 0) {
         'orderby'  => 'meta_value',
         'order'    => 'ASC',
     );
-    if($matchweek_id){
+    if(!empty($matchweek_id)){
       $args['tax_query'] = array(
         array(
             'taxonomy'         => 'competitions',
@@ -61,7 +60,17 @@ function get_metaches_by_filters($date = '',$matchweek_id = 0) {
             'include_children' => true,
         ),
       );
-    }else{
+    }
+    if(!empty($team_id)){
+      $args['tax_query'] = array(
+        array(
+            'taxonomy'         => 'team',
+            'field'            => 'term_id',
+            'terms'            => $team_id,
+        ),
+      );
+    }
+    if(!empty($date)){
       $args['meta_query'] = array(
         array(
             'key'         => 'utc_date',
@@ -72,10 +81,9 @@ function get_metaches_by_filters($date = '',$matchweek_id = 0) {
     }
   
     $matches_data = get_posts($args);
+ 
     if (!empty($matches_data)) {
         foreach ($matches_data as $matche) {
-            $time = new DateTime($matche->utc_date);
-            $time = $time->format('H:i');
             $score_home = $score_away = 0;
             $score_data =  $matche->score_data;
             if(!empty($score_data) && is_array($score_data) && $score_data['full_time']){
@@ -109,7 +117,6 @@ function get_metaches_by_filters($date = '',$matchweek_id = 0) {
                 'away_id' => $away_team_id,
                 'away_team' => $away_team->name,
                 'away_logo' => get_thumbnail_by_term($away_team_id),
-                'time' => $time,
                 'score' => $score_home . ' - ' . $score_away,
                 'status' => $status,
                 'league' => !empty($categories['competition']) ? $categories['competition']->name : '',
