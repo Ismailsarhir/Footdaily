@@ -37,7 +37,6 @@ else :
 
         <div class="match-info">
             <h1 id="match-title"><?= esc_html( $post->post_title ); ?></h1>
-            <?php if ( $display_date ) : ?><p class="match-date"><?= esc_html( $display_date ); ?></p><?php endif; ?>
             <?php if ( $competition_name ) : ?>
                 <p class="competition">
                     <?php if ( $match['league_permalink'] ) : ?><a href="<?= esc_url( $match['league_permalink'] ); ?>"><?php endif; ?>
@@ -45,6 +44,7 @@ else :
                     <?php if ( $match['league_permalink'] ) : ?></a><?php endif; ?>
                 </p>
             <?php endif; ?>
+            <?php if ( $display_date ) : ?><p class="match-date"><?= esc_html( $display_date ); ?></p><?php endif; ?>
         </div>
 
         <div class="single-match-banner" role="region" aria-labelledby="match-title">
@@ -71,7 +71,7 @@ else :
             </div>
 
             <!-- Away team -->
-            <article class="team team-away" aria-labelledby="team-away-name" style="<?php if ($away_color) echo '--team-color:' . esc_attr($away_color) . ';'; ?>">>
+            <article class="team team-away" aria-labelledby="team-away-name" style="<?php if ($away_color) echo '--team-color:' . esc_attr($away_color) . ';'; ?>">
                 <a href="<?= esc_url( $away_url ); ?>">
                     <figure>
                         <img src="<?= esc_url( $away_logo ); ?>" alt="<?= esc_attr( $match['away_team'] ); ?> logo" width="80" height="80">

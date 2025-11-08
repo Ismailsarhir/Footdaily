@@ -48,7 +48,7 @@ $teams = [
         <thead>
             <tr>
                 <th>#</th>
-                <th>Club</th>
+                <th class="team-head">Club</th>
                 <th>Points</th>
                 <th>Played</th>
                 <th>W</th>
