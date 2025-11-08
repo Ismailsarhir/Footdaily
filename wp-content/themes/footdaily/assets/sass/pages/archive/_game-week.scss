@@ -67,6 +67,7 @@
         transform: translate(-50%, -10px);
         transition: all .25s ease;
         opacity: 0;
+        visibility: hidden;
         overflow-y: scroll;
         scrollbar-width: none;
         -ms-overflow-style: none;
@@ -77,6 +78,7 @@
         &.open {
             transform: translate(-50%, 0);
             opacity: 1;
+            visibility: visible;
         }
 
         li {
