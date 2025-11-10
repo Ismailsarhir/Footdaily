@@ -104,6 +104,12 @@ class football_api {
         return $data;
     }
 
+    public function get_team_data_by_id($id){
+        $api_url = self::API_URL . '/teams/'.$id;
+        $data = $this->curl_exec($api_url);
+        return $data;
+    }
+
     public function get_matches_by_competition($code){
         $api_url = self::API_URL . '/competitions/'.$code.'/matches';
         $data = $this->curl_exec($api_url,true);
@@ -615,6 +621,33 @@ class football_api {
             return $terms[0]; // return term_id
         }
         return false; // not found
+    }
+
+    function update_taem_data($team_data,$term_id){
+        $lastUpdated = get_term_meta($term_id, 'last_updated', true);
+        if($lastUpdated == $team_data['lastUpdated'] && !$this->force_update){
+            return false;
+        }
+
+        update_term_meta($term_id, 'last_updated', $team_data['lastUpdated']);
+        
+        if(!empty($team_data['clubColors'])){
+            update_term_meta($term_id, 'club_colors', $team_data['clubColors']);
+        }
+
+        $competition_ids = [];
+        if(!empty($team_data['runningCompetitions'])){
+            foreach($team_data['runningCompetitions'] as $competition){
+                $competition_ids[] = $competition['id'];
+            }
+        }
+
+        unset($team_data['coach']['contract']);
+        update_term_meta($term_id, 'coach', $team_data['coach']);
+
+        update_term_meta($term_id, 'squad', $team_data['squad']);
+        
+        return true;
     }
 
     function insert_or_get_team($team_data,$competition_id = 0){
