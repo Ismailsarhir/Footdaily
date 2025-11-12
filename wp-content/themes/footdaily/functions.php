@@ -87,7 +87,9 @@ function enqueue_theme_styles()
   }elseif (is_page()) {
   //  wp_enqueue_style('page_css', TEMPLATE_DIRECTORY_URI . "/assets/stylesheets/page.css");
   }elseif (is_archive()) {
-   $has_flatpickr = true;
+   if(is_tax(['team','competitions'])){
+      $has_flatpickr = true;
+   }
    wp_enqueue_style('archive_css', TEMPLATE_DIRECTORY_URI . "/assets/css/archive.css", ["global_css"]);
   } elseif (is_search()) {
   //  wp_enqueue_style('search_css', TEMPLATE_DIRECTORY_URI . "/assets/stylesheets/search.css");
@@ -249,7 +251,7 @@ function competition_save_color_fields($term_id) {
 
 add_action('wp_enqueue_scripts', 'matches_calendar_enqueue');
 function matches_calendar_enqueue() {
-    if(is_wp_home() || is_tax('team')){
+    if(is_wp_home() || is_tax(['team','competitions'])){
       wp_enqueue_script('matches_calendar-script', TEMPLATE_DIRECTORY_URI. '/assets/javascripts/matches_calendar.js', array('jquery'), CACHE_VERSION_CDN, true);
       // Capture output of your placeholder template
       ob_start();

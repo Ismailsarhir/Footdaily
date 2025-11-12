@@ -379,6 +379,15 @@ class football_api {
         }
         return $data;
     }
+        
+    public function get_competition_scorers_by_code($code){
+        $data = [];
+        if($this->lock_api('scorers',$code)){
+            $api_url = self::API_URL . '/competitions/'.$code.'/scorers?limit=10';
+            $data = $this->curl_exec($api_url,true);
+        }
+        return $data;
+    }
 
     public function update_standings_by_competition($data,$competition_id = 0){
         if(empty($data['competition']['id']) || empty($data['standings'][0])){
@@ -390,6 +399,35 @@ class football_api {
         }
         update_term_meta($competition_id,'standings',$data['standings'][0]);
     }
+
+    public function update_scorers_by_competition($data,$competition_id = 0){
+        if(empty($data['scorers'])){
+            return;
+        }
+
+        $competition_id = $competition_id != 0 ? $competition_id : $this->get_competitions_by_old_id($data['competition']['id'],'fb_v4_matche_category_id') ;
+        if(empty($competition_id)){
+            return;
+        }
+
+        $scorers = [];
+        foreach($data['scorers'] as $scorer){
+            $scorers[] = [
+                'player_name' => $scorer['player']['name'],
+                'player_dateofbirth' => $scorer['player']['dateOfBirth'],
+                'player_nationality' => $scorer['player']['nationality'],
+                'player_goals' => !empty($scorer['goals']) && $scorer['goals'] != 'null' ? $scorer['goals'] : 0,
+                'player_assists' => !empty($scorer['assists']) && $scorer['assists'] != 'null' ? $scorer['assists'] : 0,
+                'player_penalties' => !empty($scorer['penalties']) && $scorer['penalties'] != 'null' ? $scorer['penalties'] : 0,
+                'player_team_id' => $this->insert_or_get_team($scorer['team']),
+            ];
+        }
+        if(empty($scorers)){
+            return;
+        }
+        update_term_meta($competition_id,'scorers',$scorers);
+    }
+    
 
     public function insert_match($match) {
         $home = $match['homeTeam']['name'];

@@ -24,12 +24,19 @@ try {
             foreach(football_api::$competition_codes_has_change_status as $competition_code){
                 log_with_time("Processing standings update for competition: {$competition_code}\n");
                 $tandings = $football_api->get_competition_standings_by_code($competition_code);
-                if(empty($tandings)){
-                    continue;
+                if(!empty($tandings)){
+                    $football_api->update_standings_by_competition($tandings);
+                    log_with_time("Standings successfully updated for {$competition_code}.\n");
+                    sleep(10);
                 }
-                $football_api->update_standings_by_competition($tandings);
-                log_with_time("Standings successfully updated for {$competition_code}.\n");
-                sleep(5);
+                
+                $scorers = $football_api->get_competition_scorers_by_code($competition_code);
+                if(!empty($scorers)){
+                    log_with_time("Processing scorers update for competition: {$competition_code}\n");
+                    $football_api->update_scorers_by_competition($tandings);
+                    log_with_time("Scorers successfully updated for {$competition_code}.\n");
+                    sleep(5);
+                }
             }
             football_api::$competition_codes_has_change_status = [];
             log_with_time("All competitions processed. Status change list has been cleared.\n");
