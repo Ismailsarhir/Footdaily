@@ -8,8 +8,8 @@ if(empty($scorers)){
 <section class="top-performers">
     <h2>Top Performers</h2>
     <div class="performers-grid">
-        <h3>Best Player</h3>
-        <?php foreach($scorers as $scorer){ 
+        <?php foreach($scorers as $key => $scorer){
+            echo $key == 'assists' ? '<h3>Best Player</h3>' : '<h3>Best Assist</h3>';
             $thumbnail = get_thumbnail_by_term($scorer['player_team_id']);
             ?>
             <div class="performer-card">

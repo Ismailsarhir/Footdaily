@@ -411,8 +411,22 @@ class football_api {
         }
 
         $scorers = [];
-        foreach($data['scorers'] as $scorer){
-            $scorers[] = [
+        $key_top_assists = $key_top_goals = 0;
+        foreach($data['scorers'] as $key => $scorer){
+            $player_goals = !empty($scorer['goals']) && $scorer['goals'] != 'null' ? (int)$scorer['goals'] : 0;
+            $player_goals_ = !empty($data['scorers'][$key_top_assists]['goals']) && $data['scorers'][$key_top_assists]['goals'] != 'null' ? (int)$data['scorers'][$key_top_assists]['goals'] : 0;
+            if($player_goals_ > $player_goals){
+                $key_top_goals = $key;
+            }
+
+            $player_assists = !empty($scorer['assists']) && $scorer['assists'] != 'null' ? (int)$scorer['assists'] : 0;
+            $player_assists_ = !empty($data['scorers'][$key_top_assists]['assists']) && $data['scorers'][$key_top_assists]['assists'] != 'null' ? (int)$data['scorers'][$key_top_assists]['assists'] : 0;
+            if($player_assists_ > $player_assists){
+                $key_top_assists = $key;
+            }
+        }
+        foreach(['assists' => $data['scorers'][$key_top_assists],'goals' => $data['scorers'][$key_top_goals]] as $key => $scorer){
+            $scorers[$key] = [
                 'player_name' => $scorer['player']['name'],
                 'player_dateofbirth' => $scorer['player']['dateOfBirth'],
                 'player_nationality' => $scorer['player']['nationality'],
@@ -421,9 +435,6 @@ class football_api {
                 'player_penalties' => !empty($scorer['penalties']) && $scorer['penalties'] != 'null' ? $scorer['penalties'] : 0,
                 'player_team_id' => $this->insert_or_get_team($scorer['team']),
             ];
-        }
-        if(empty($scorers)){
-            return;
         }
         update_term_meta($competition_id,'scorers',$scorers);
     }
