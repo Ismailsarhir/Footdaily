@@ -109,53 +109,89 @@ function sleep(ms) {
     return new Promise(resolve => setTimeout(resolve, ms));
 }
 
+// Store intervals to prevent duplicates
+var matchTimeIntervals = {};
+
 async function matches_cron_time() {
     await sleep(250);
+    
+    // Clear all existing intervals first
+    Object.keys(matchTimeIntervals).forEach(function(key) {
+        if (matchTimeIntervals[key]) {
+            clearInterval(matchTimeIntervals[key]);
+            delete matchTimeIntervals[key];
+        }
+    });
+    
     $('#matches-container .match-time').each(function() {
         var $el = $(this);
-        var utcDateStr = convert_to_local_time($el.data('utcdate'));
-        var matchDate = new Date(utcDateStr);
+        var utcDateStr = $el.data('utcdate');
+        
+        if (!utcDateStr) {
+            console.warn('Missing UTC date for match-time element');
+            return;
+        }
+        
+        var matchDate = convert_to_local_time(utcDateStr);
+        
+        if (!matchDate || isNaN(matchDate.getTime())) {
+            console.error('Invalid date for match:', utcDateStr);
+            $el.find('span').text("--");
+            return;
+        }
+        
         var totalMinutes = 90;
-
-        var diffMs = matchDate - new Date();
-        if (diffMs < 0) diffMs = 0;
+        var elementId = $el.attr('id') || 'match-' + Math.random().toString(36).substr(2, 9);
+        $el.attr('data-match-id', elementId);
 
         function updateMatchTime() {
             var now = new Date();
-            var diffMinutes = Math.floor((now - matchDate) / 60000);
+            var diffMs = now - matchDate;
+            var diffMinutes = Math.floor(diffMs / 60000);
 
+            // Match hasn't started yet
             if (diffMinutes < 0) {
                 $el.find('span').text("0'");
                 return;
             }
 
-            // First half
+            // First half (0-44 minutes)
             if (diffMinutes < 45) {
                 $el.find('span').text(diffMinutes + "'");
             } 
-            // Half-time pause (15 min)
+            // Half-time pause (45-59 minutes)
             else if (diffMinutes >= 45 && diffMinutes < 60) {
                 $el.find('span').text("45' (HT)");
             } 
-            // Second half
-            else if (diffMinutes >= 60 && diffMinutes <= 90 + 15) {
-                var secondHalfMinute = diffMinutes - 15; // skip 15min halftime
-                if (secondHalfMinute <= totalMinutes)
+            // Second half (60-104 minutes, which is 45-89 game minutes + 15 min halftime)
+            else if (diffMinutes >= 60 && diffMinutes < 105) {
+                var secondHalfMinute = diffMinutes - 15; // subtract 15min halftime
+                if (secondHalfMinute < totalMinutes) {
                     $el.find('span').text(secondHalfMinute + "'");
-                else
-                    $el.find('span').text(totalMinutes + "+");
+                } else if (secondHalfMinute === totalMinutes) {
+                    $el.find('span').text(totalMinutes + "'");
+                } else {
+                    // Stoppage time in second half
+                    var stoppage = secondHalfMinute - totalMinutes;
+                    $el.find('span').text(totalMinutes + "+" + stoppage + "'");
+                }
             } 
-            // After match
+            // After match (105+ minutes)
             else {
-                var extra = diffMinutes - 105; // after 90+15
+                var extra = diffMinutes - 105;
                 $el.find('span').text("90+" + (extra > 0 ? extra : 0) + "'");
             }
         }
 
-        setTimeout(function() {
-            updateMatchTime();
-            setInterval(updateMatchTime, 60000); // every 1 minute
-        }, diffMs);
+        // Initial update
+        updateMatchTime();
+        
+        // Set up interval - store it to prevent duplicates
+        if (matchTimeIntervals[elementId]) {
+            clearInterval(matchTimeIntervals[elementId]);
+        }
+        
+        matchTimeIntervals[elementId] = setInterval(updateMatchTime, 60000); // every 1 minute
     });
 }
 
@@ -232,7 +268,10 @@ function reload_matches(term_id = 0){
         dataType: 'json',
         data: data_,
         beforeSend: function() {
-            $('#matches-container').html(matches_data.placeholder_html);
+            var placeholder = (typeof matches_data !== 'undefined' && matches_data.placeholder_html) 
+                ? matches_data.placeholder_html 
+                : '<p>Loading matches...</p>';
+            $('#matches-container').html(placeholder);
         },
         success: function(response) {
             if (response.success) {

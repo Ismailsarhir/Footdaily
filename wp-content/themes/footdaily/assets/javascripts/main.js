@@ -9,14 +9,29 @@ $(document).ready(function($) {
 });
 
 function convert_to_local_time(utcTime){
-    const localTime = new Date(utcTime);
-    return localTime.toLocaleString();
+    if (!utcTime) return null;
+    try {
+        const localTime = new Date(utcTime);
+        if (isNaN(localTime.getTime())) return null;
+        return localTime;
+    } catch (e) {
+        console.error('Error converting UTC time:', e, utcTime);
+        return null;
+    }
 }
 
 function matches_local_times() {
     $('.match-date[data-utcdate]').each(function() {
         var $el = $(this);
-        var localDate = new Date(convert_to_local_time($el.data('utcdate')));
+        var utcDateStr = $el.data('utcdate');
+        if (!utcDateStr) return;
+        
+        var localDate = convert_to_local_time(utcDateStr);
+        if (!localDate || isNaN(localDate.getTime())) {
+            console.error('Invalid date for match:', utcDateStr);
+            return;
+        }
+        
         var hours = localDate.getHours().toString().padStart(2, '0');
         var minutes = localDate.getMinutes().toString().padStart(2, '0');
         $el.text(hours + ':' + minutes);

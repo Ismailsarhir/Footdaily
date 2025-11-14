@@ -42,6 +42,10 @@ add_action('edited_competitions', 'competition_save_color_fields');
 add_action('display_footer', function() {
   require get_template_directory() . '/include/templates/template_footer.php';
 });
+add_action('init', 'ajax_get_data_calendar_by_day');
+add_action('team_edit_form_fields', 'footdaily_add_team_color_field');
+add_action('edited_team', 'footdaily_save_team_color_meta');
+add_action('wp_enqueue_scripts', 'matches_calendar_enqueue');
 
 
 add_filter('excerpt_length', 'custom_excerpt_length', 999);
@@ -229,11 +233,11 @@ function competition_add_color_fields($term) {
     </tr>
 
     <tr class="form-field">
-        <th scope="row"><label for="secondary-color">Secondary Color</label></th>
-        <td>
-            <input type="color" name="secondary-color" id="secondary-color" value="<?php echo esc_attr($secondary_color); ?>" />
-            <p class="description">Select the secondary color for this competition.</p>
-        </td>
+      <th scope="row"><label for="secondary-color">Secondary Color</label></th>
+      <td>
+        <input type="color" name="secondary-color" id="secondary-color" value="<?php echo esc_attr($secondary_color); ?>" />
+        <p class="description">Select the secondary color for this competition.</p>
+      </td>
     </tr>
     <?php
 }
@@ -241,15 +245,14 @@ function competition_add_color_fields($term) {
 
 // Save color meta fields
 function competition_save_color_fields($term_id) {
-    if (isset($_POST['primary-color'])) {
-        update_term_meta($term_id, 'primary-color', sanitize_hex_color($_POST['primary-color']));
-    }
-    if (isset($_POST['secondary-color'])) {
-        update_term_meta($term_id, 'secondary-color', sanitize_hex_color($_POST['secondary-color']));
-    }
+  if (isset($_POST['primary-color'])) {
+    update_term_meta($term_id, 'primary-color', sanitize_hex_color($_POST['primary-color']));
+  }
+  if (isset($_POST['secondary-color'])) {
+    update_term_meta($term_id, 'secondary-color', sanitize_hex_color($_POST['secondary-color']));
+  }
 }
 
-add_action('wp_enqueue_scripts', 'matches_calendar_enqueue');
 function matches_calendar_enqueue() {
     if(is_wp_home() || is_tax(['team','competitions'])){
       wp_enqueue_script('matches_calendar-script', TEMPLATE_DIRECTORY_URI. '/assets/javascripts/matches_calendar.js', array('jquery'), CACHE_VERSION_CDN, true);
@@ -257,15 +260,14 @@ function matches_calendar_enqueue() {
       ob_start();
       get_template_part('include/templates/blocs/grid_match_placeholder');
       $placeholder_html = ob_get_clean();
-
+      
       // Pass it safely to JS
       wp_localize_script('matches_calendar-script', 'matches_data', [
-          'placeholder_html' => $placeholder_html,
+        'placeholder_html' => $placeholder_html,
       ]);
     }
-}
-
-add_action('init', 'ajax_get_data_calendar_by_day');
+  }
+  
 
 function ajax_get_data_calendar_by_day(){
   if(!isset($_POST['action']) || $_POST['action'] != 'get_data_calendar_by_day'){
@@ -300,7 +302,6 @@ function footdaily_add_team_color_field($term) {
     </tr>
     <?php
 }
-add_action('team_edit_form_fields', 'footdaily_add_team_color_field');
 
 // Save Primary Color when updated
 function footdaily_save_team_color_meta($term_id) {
@@ -308,4 +309,4 @@ function footdaily_save_team_color_meta($term_id) {
         update_term_meta($term_id, 'primary_color', sanitize_hex_color($_POST['primary_color']));
     }
 }
-add_action('edited_team', 'footdaily_save_team_color_meta');
+

@@ -85,6 +85,97 @@ else :
 
             </div>
 
+        <!-- Teams Details: Coach and Squad -->
+        <div class="teams-details">
+            <!-- Home Team Details -->
+            <div class="team-details team-home-details">
+                <h2><?= esc_html( $match['home_team'] ); ?></h2>
+                
+                <?php if ( !empty( $match['home_coach'] ) && !empty( $match['home_coach']['name'] ) ) : ?>
+                    <div class="team-coach">
+                        <h3>Coach</h3>
+                        <ul>
+                            <li><strong>Name:</strong> <?= esc_html( $match['home_coach']['name'] ); ?></li>
+                            <?php if ( !empty( $match['home_coach']['nationality'] ) ) : ?>
+                                <li><strong>Nationality:</strong> <?= esc_html( $match['home_coach']['nationality'] ); ?></li>
+                            <?php endif; ?>
+                            <?php if ( !empty( $match['home_coach']['date_of_birth'] ) ) : ?>
+                                <li><strong>Date of Birth:</strong> <?= esc_html( $match['home_coach']['date_of_birth'] ); ?></li>
+                            <?php endif; ?>
+                        </ul>
+                    </div>
+                <?php endif; ?>
+
+                <?php if ( !empty( $match['home_squad']['squad'] ) && is_array( $match['home_squad']['squad'] ) ) : ?>
+                    <div class="team-squad">
+                        <h3>Squad</h3>
+                        <?php foreach ( $match['home_squad']['squad'] as $position => $players ) : ?>
+                            <div class="squad-position">
+                                <h4><?= esc_html( $position ); ?></h4>
+                                <ul>
+                                    <?php foreach ( $players as $player ) : ?>
+                                        <li>
+                                            <?php if ( !empty( $player['shirt_number'] ) ) : ?>
+                                                <span class="shirt-number"><?= esc_html( $player['shirt_number'] ); ?></span>
+                                            <?php endif; ?>
+                                            <span class="player-name"><?= esc_html( $player['name'] ); ?></span>
+                                            <?php if ( !empty( $player['nationality'] ) ) : ?>
+                                                <span class="player-nationality">(<?= esc_html( $player['nationality'] ); ?>)</span>
+                                            <?php endif; ?>
+                                        </li>
+                                    <?php endforeach; ?>
+                                </ul>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
+            </div>
+
+            <!-- Away Team Details -->
+            <div class="team-details team-away-details">
+                <h2><?= esc_html( $match['away_team'] ); ?></h2>
+                
+                <?php if ( !empty( $match['away_coach'] ) && !empty( $match['away_coach']['name'] ) ) : ?>
+                    <div class="team-coach">
+                        <h3>Coach</h3>
+                        <ul>
+                            <li><strong>Name:</strong> <?= esc_html( $match['away_coach']['name'] ); ?></li>
+                            <?php if ( !empty( $match['away_coach']['nationality'] ) ) : ?>
+                                <li><strong>Nationality:</strong> <?= esc_html( $match['away_coach']['nationality'] ); ?></li>
+                            <?php endif; ?>
+                            <?php if ( !empty( $match['away_coach']['date_of_birth'] ) ) : ?>
+                                <li><strong>Date of Birth:</strong> <?= esc_html( $match['away_coach']['date_of_birth'] ); ?></li>
+                            <?php endif; ?>
+                        </ul>
+                    </div>
+                <?php endif; ?>
+
+                <?php if ( !empty( $match['away_squad']['squad'] ) && is_array( $match['away_squad']['squad'] ) ) : ?>
+                    <div class="team-squad">
+                        <h3>Squad</h3>
+                        <?php foreach ( $match['away_squad']['squad'] as $position => $players ) : ?>
+                            <div class="squad-position">
+                                <h4><?= esc_html( $position ); ?></h4>
+                                <ul>
+                                    <?php foreach ( $players as $player ) : ?>
+                                        <li>
+                                            <?php if ( !empty( $player['shirt_number'] ) ) : ?>
+                                                <span class="shirt-number"><?= esc_html( $player['shirt_number'] ); ?></span>
+                                            <?php endif; ?>
+                                            <span class="player-name"><?= esc_html( $player['name'] ); ?></span>
+                                            <?php if ( !empty( $player['nationality'] ) ) : ?>
+                                                <span class="player-nationality">(<?= esc_html( $player['nationality'] ); ?>)</span>
+                                            <?php endif; ?>
+                                        </li>
+                                    <?php endforeach; ?>
+                                </ul>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
+            </div>
+        </div>
+
         <div class="match-content">
             <?php
             if (!empty($post->post_content)) {

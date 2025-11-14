@@ -18,7 +18,11 @@ class football_api {
     ];
 
     public const API_KEYS_FREE = [
-        '13287a41bd9448e5ab639147b2b4a368'
+        '13287a41bd9448e5ab639147b2b4a368',
+        '9d270c7ca39446738a154a6ef9924658',
+        '13287a41bd9448e5ab639147b2b4a368',
+
+
     ];
 
     public const API_URL = "https://api.football-data.org/v4";
@@ -329,19 +333,20 @@ class football_api {
         $interval = $now->diff($match_date);
         $days_diff = (int)$interval->format('%r%a');
 
-        if($days_diff < -10){
+        $old_days = -3;
+        if($days_diff < $old_days){
             return [
                 'post_status' => 'private',
                 'post_date'   => $match_date->format('Y-m-d H:i:s')
             ];
-        } elseif ($days_diff <= 10) {
+        } elseif ($days_diff <= abs($old_days)*3) {
             return [
                 'post_status' => 'publish',
                 'post_date'   => $match_date->format('Y-m-d H:i:s')
             ];
         } else {
             $scheduled_date = clone $match_date;
-            $scheduled_date->modify('-10 days');
+            $scheduled_date->modify(($old_days*3).' days');
             return [
                 'post_status' => 'future',
                 'post_date'   => $scheduled_date->format('Y-m-d H:i:s')

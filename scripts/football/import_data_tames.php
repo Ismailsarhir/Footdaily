@@ -38,7 +38,7 @@ try {
                 }
 
                 log_with_time("End team \n");
-                sleep(10);
+                sleep(3);
             }
         }
 

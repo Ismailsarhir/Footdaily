@@ -160,6 +160,51 @@ function get_match_status($status){
     return $status;
 }
 
+ // Get coach data
+function get_coach_data($term_id){
+    $coach_data = [];
+    $coach = get_term_meta($term_id, 'coach', true);
+    if (!empty($coach) && is_array($coach)) {
+        $coach_data = array(
+            'id' => !empty($coach['id']) ? $coach['id'] : '',
+            'name' => !empty($coach['name']) ? $coach['name'] : '',
+            'first_name' => !empty($coach['firstName']) ? $coach['firstName'] : '',
+            'last_name' => !empty($coach['lastName']) ? $coach['lastName'] : '',
+            'date_of_birth' => !empty($coach['dateOfBirth']) ? $coach['dateOfBirth'] : '',
+            'nationality' => !empty($coach['nationality']) ? $coach['nationality'] : '',
+        );
+    }
+    return $coach_data;
+}
+
+function get_squad_data($term_id){
+    $squad_data = [];
+    $squad = get_term_meta($term_id, 'squad', true);
+    if (!empty($squad) && is_array($squad)) {
+     $squad_by_position = array();
+     foreach ($squad as $player) {
+         if (empty($player['position']) || empty($player['name'])) {
+             continue;
+         }
+         $position = $player['position'];
+         if (!isset($squad_by_position[$position])) {
+             $squad_by_position[$position] = array();
+         }
+         $squad_by_position[$position][] = array(
+             'id' => !empty($player['id']) ? $player['id'] : '',
+             'name' => !empty($player['name']) ? $player['name'] : '',
+             'position' => $position,
+             'date_of_birth' => !empty($player['dateOfBirth']) ? $player['dateOfBirth'] : '',
+             'nationality' => !empty($player['nationality']) ? $player['nationality'] : '',
+             'shirt_number' => !empty($player['shirtNumber']) ? $player['shirtNumber'] : '',
+         );
+     }
+     $squad_data['squad'] = $squad_by_position;
+     $squad_data['squad_raw'] = $squad;
+    }
+    return $squad_data;
+}
+
 function get_single_match_data($matche) {
     if ( ! $matche || $matche->post_type !== 'matche' ) {
         return null;
@@ -198,15 +243,25 @@ function get_single_match_data($matche) {
     $permalink = $matche->post_status === 'publish' ? get_permalink( $matche ) : '';
     $status = get_match_status( $match_status_raw );
 
+    // Get coach and squad data for both teams
+    $home_coach = get_coach_data( $home_team_id );
+    $away_coach = get_coach_data( $away_team_id );
+    $home_squad = get_squad_data( $home_team_id );
+    $away_squad = get_squad_data( $away_team_id );
+
     // build payload
     $m = [
         'id' => $matche->ID,
         'home_id' => $home_team_id,
         'home_team' => $home_team->name,
         'home_logo' => function_exists( 'get_thumbnail_by_term' ) ? get_thumbnail_by_term( $home_team_id ) : '',
+        'home_coach' => $home_coach,
+        'home_squad' => $home_squad,
         'away_id' => $away_team_id,
         'away_team' => $away_team->name,
         'away_logo' => function_exists( 'get_thumbnail_by_term' ) ? get_thumbnail_by_term( $away_team_id ) : '',
+        'away_coach' => $away_coach,
+        'away_squad' => $away_squad,
         'score' => $score_home . ' - ' . $score_away,
         'status' => $status,
         'league' => $competition ? ( isset( $competition->name ) ? $competition->name : '' ) : '',
