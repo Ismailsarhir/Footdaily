@@ -20,9 +20,6 @@ class football_api {
     public const API_KEYS_FREE = [
         '13287a41bd9448e5ab639147b2b4a368',
         '9d270c7ca39446738a154a6ef9924658',
-        '13287a41bd9448e5ab639147b2b4a368',
-
-
     ];
 
     public const API_URL = "https://api.football-data.org/v4";
