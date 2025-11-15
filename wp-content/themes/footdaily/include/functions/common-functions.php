@@ -282,3 +282,35 @@ function get_single_match_data($matche) {
 
     return $m;
 }
+
+function ly_get_parent_competitions() {
+
+    $terms = get_terms([
+        'taxonomy'   => 'competitions',
+        'hide_empty' => false,
+        'parent'     => 0,
+        'exclude'    => [2440, 2443]
+    ]);
+
+    if (is_wp_error($terms) || empty($terms)) {
+        return [];
+    }
+
+    $competitions = [];
+
+    foreach ($terms as $term) {
+
+        $logo = get_thumbnail_by_term($term->term_id);
+        $permalink = get_term_link($term);
+
+        $competitions[] = [
+            'id'        => $term->term_id,
+            'name'      => $term->name,
+            'slug'      => $term->slug,
+            'logo'      => !empty($logo) ? $logo : '',
+            'permalink' => !is_wp_error($permalink) ? $permalink : '',
+        ];
+    }
+
+    return $competitions;
+}

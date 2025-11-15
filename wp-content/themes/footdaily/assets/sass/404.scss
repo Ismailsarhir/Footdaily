@@ -1,0 +1,8 @@
+@import "utils/index";
+
+.page-404 {
+    &-title {
+        @include typographic($new-font, 35vw, 400, $footdaily-dark, 1);
+        text-align: center;
+    }
+}

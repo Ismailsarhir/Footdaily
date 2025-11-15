@@ -25,10 +25,6 @@
             th {
                 background-color: $footdaily-deep;
                 @include typographic($new-font, 12px, 400, $footdaily-gray, 20px);
-                &.team-head {
-                    position: sticky;
-                    left: 0;
-                }
             }
         }
 
@@ -48,8 +44,6 @@
                     background-color: $footdaily-dark;
 
                     &.team {
-                        position: sticky;
-                        left: 0;
                         display: flex;
                         align-items: center;
                         gap: 5px;

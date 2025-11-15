@@ -25,6 +25,8 @@ if(!empty($leagues)) :
         </div>
     <?php endforeach; 
 else :
-    echo 'No Data';
+    ?>
+    <div class="no-data">No matches scheduled for this day.</div>
+    <?php
 endif;
 ?>

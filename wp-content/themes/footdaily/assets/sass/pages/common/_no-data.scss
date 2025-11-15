@@ -1,0 +1,11 @@
+.no-data {
+    background: linear-gradient(90deg,
+            #eaeaea 25%,
+            #f5f5f5 37%,
+            #eaeaea 63%);
+    background-size: 400% 100%;
+    animation: shimmer 1.4s ease infinite;
+    padding: 40px;
+    text-align: center;
+    @include typographic($new-font, 20px, 400, $footdaily-dark, 35px);
+}

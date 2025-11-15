@@ -80,6 +80,8 @@ textboxes_metas_seo('post');
 function enqueue_theme_styles()
 {
   wp_enqueue_style('global_css', TEMPLATE_DIRECTORY_URI . "/assets/css/global.css");
+  wp_enqueue_script('slick-js', TEMPLATE_DIRECTORY_URI.'/assets/libraries/slick/slick.min.js', array('jquery'), null, true);
+  wp_enqueue_script('competition_list-js', TEMPLATE_DIRECTORY_URI.'/assets/javascripts/competition_list.js', array('jquery', 'slick-js'), null, true);
   $has_flatpickr = false;
   if (is_home()) {
    $has_flatpickr = true;
@@ -98,7 +100,7 @@ function enqueue_theme_styles()
   } elseif (is_search()) {
   //  wp_enqueue_style('search_css', TEMPLATE_DIRECTORY_URI . "/assets/stylesheets/search.css");
   } elseif (is_404()) {
-  //  wp_enqueue_style('404_css', TEMPLATE_DIRECTORY_URI . "/assets/stylesheets/404.css");
+   wp_enqueue_style('404_css', TEMPLATE_DIRECTORY_URI . "/assets/css/404.css");
   }
 
   if($has_flatpickr){

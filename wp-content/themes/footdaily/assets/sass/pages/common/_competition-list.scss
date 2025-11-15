@@ -1,0 +1,33 @@
+.competitions-marquee {
+    overflow: hidden;
+    width: 100%;
+    margin-top: 60px;
+    padding: 20px 10px;
+    background-color: $footdaily-deep;
+
+    .marquee-track {
+        display: flex;
+        align-items: center;
+        gap: 80px;
+        white-space: nowrap;
+        will-change: transform;
+        overflow: hidden;
+
+        .competition-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 0 0 auto;
+            margin-right: 80px;
+            text-decoration: none;
+            white-space: nowrap;
+            @include typographic($new-font, 20px, 400, $footdaily-light, 20px);
+
+            img {
+                height: 40px;
+                width: auto;
+                object-fit: contain;
+            }
+        }
+    }
+}
