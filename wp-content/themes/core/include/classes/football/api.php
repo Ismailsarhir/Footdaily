@@ -307,6 +307,7 @@ class football_api {
             'meta_key'   => 'fb_v4_matche_id',
             'meta_value' => $id,
             'fields'     => 'ids',
+            'post_status' => ['private','publish','future','draft']
         );
         $post = get_posts( $args );
         if(!empty($post)){
