@@ -322,7 +322,7 @@ class football_api {
         }
     }
 
-    public function prepare_post_status_and_date($match){
+    public function prepare_post_status_and_date($utcDate){
         $utc = new DateTimeZone('UTC');
         $match_date = new DateTime($utcDate, $utc);
         $now = new DateTime('now', $utc);
