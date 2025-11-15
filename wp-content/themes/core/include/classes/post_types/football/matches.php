@@ -81,6 +81,10 @@ class core_matches
         add_action('created_term', array($this , 'show_team_save_taxonomy_meta'));
         add_action('edited_terms', array($this , 'show_team_save_taxonomy_meta'));
         
+        // Admin columns
+        add_filter('manage_matche_posts_columns', [$this, 'add_utc_date_column']);
+        add_action('manage_matche_posts_custom_column', [$this, 'display_utc_date_column'], 10, 2);
+        
         $fields = [
             'keywords_meta' => array(
                 'label' => 'Tags SEO',
@@ -225,5 +229,43 @@ class core_matches
                 'show_in_rest' => true, // Enable Gutenberg editor
             )
         );
+    }
+
+    /**
+     * Add UTC date column to matches list
+     */
+    function add_utc_date_column($columns) {
+        // Insert UTC Date column before Date column
+        $new_columns = array();
+        foreach ($columns as $key => $value) {
+            if ($key === 'date') {
+                $new_columns['utc_date'] = 'UTC Date';
+            }
+            $new_columns[$key] = $value;
+        }
+        return $new_columns;
+    }
+
+    /**
+     * Display UTC date value in the column
+     */
+    function display_utc_date_column($column_name, $post_id) {
+        if ($column_name === 'utc_date') {
+            $utc_date = get_post_meta($post_id, 'utc_date', true);
+            if (!empty($utc_date)) {
+                // Try to format the date nicely
+                $date_obj = DateTime::createFromFormat('Y-m-d\TH:i:s\Z', $utc_date);
+                if (!$date_obj) {
+                    $date_obj = DateTime::createFromFormat('Y-m-d H:i:s', $utc_date);
+                }
+                if ($date_obj) {
+                    echo esc_html($date_obj->format('Y-m-d H:i:s'));
+                } else {
+                    echo esc_html($utc_date);
+                }
+            } else {
+                echo '—';
+            }
+        }
     }
 }

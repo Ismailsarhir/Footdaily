@@ -10,7 +10,10 @@ $team = get_queried_object();
         ?>
         <?php get_template_part('include/templates/archive/archive_banner'); ?>
         <div id="matches-container">
-            <!--# include virtual="/grid-match?type=archive&team_id=<?= $team->term_id; ?>" -->
+            <h2>TIMED</h2>
+            <!--# include virtual="/grid-match?type=team&exclude_status=FINISHED&team_id=<?= $team->term_id; ?>" -->
+            <h2>FINISHED</h2>
+            <!--# include virtual="/grid-match?type=team&include_status=FINISHED&team_id=<?= $team->term_id; ?>" -->
         </div>
     </main>
     <main class="container">
