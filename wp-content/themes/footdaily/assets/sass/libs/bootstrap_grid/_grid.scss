@@ -15,6 +15,21 @@
   }
 }
 
+.container-single {
+  @include make-container;
+
+  @media (min-width: map-get($grid-breakpoints, sm)) {
+    max-width: $container-single-sm;
+  }
+  @media (min-width: map-get($grid-breakpoints, md)) {
+    max-width: $container-single-md;
+  }
+  @media (min-width: map-get($grid-breakpoints, lg)) {
+    max-width: $container-single-lg;
+  }
+}
+
+
 .row {
   @include make-row();
 }
