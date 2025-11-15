@@ -569,7 +569,7 @@ class football_api {
         $old_status = get_post_meta($post_id, 'match_status',true);
         if($old_status != $new_status){
             update_post_meta($post_id, 'match_status',$new_status);
-            if((self::$find_competitions_has_change_status || self::$force_update) && $new_status == 'FINISHED'){
+            if((self::$find_competitions_has_change_status || $this->force_update) && $new_status == 'FINISHED'){
                 $competition_id = $this->get_competitions_by_old_id($competition_old_id,'fb_v4_matche_category_id');
                 if(!empty($competition_id) && empty(self::$competition_codes_has_change_status[$competition_id])){
                     $code = get_term_meta($competition_id,'code',true);
@@ -803,4 +803,4 @@ class football_api {
     }
 
 
-}
+} 
