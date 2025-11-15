@@ -281,7 +281,7 @@ function ajax_get_data_calendar_by_day(){
   if($term_id){
     get_template_part('include/templates/archive/grid_match', null, ['date' => $date,'matchweek_id' => $term_id,'date_type' => 'full']);
   }else{
-    get_template_part('include/templates/blocs/grid_match', null, ['date' => $date,'date_type' => 'day_name']);
+    get_template_part('include/templates/blocs/grid_match', null, ['date' => $date]);
   }
   $html = ob_get_clean();
   wp_send_json_success(array(

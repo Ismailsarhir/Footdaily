@@ -184,8 +184,8 @@ function get_metaches_by_filters($date = '',$matchweek_id = 0,$team_id = 0,$matc
             ];
             
             // Match live
-            if($status == 'LIVE' || $status == 'TIMED'){
-              $time = get_post_meta($matche->ID,'utc_date',true);
+            $time = get_post_meta($matche->ID,'utc_date',true);
+            if(!empty($time)){
               $m['utc_date'] = $time;
             }
 

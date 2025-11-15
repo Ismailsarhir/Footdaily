@@ -21,9 +21,6 @@ $date_type = !empty($date_type) ? $date_type : '';
     <div class="match-status">
         <?php if ($match['status'] == 'TIMED') : ?>
             <span class="match-date" data-utcdate="<?= $match['utc_date'];?>" >00:00</span>
-            <?php if (!empty($date_type) == 'TIMED') :
-                echo get_matche_time_by_type($match['utc_date'],$date_type);
-            endif; ?>
         <?php elseif ($match['status'] == 'LIVE') : ?>
             <span class="match-score live"><?php echo esc_html($match['score']); ?></span>
         <?php elseif ($match['status'] == 'FINISHED') : ?>
@@ -33,6 +30,9 @@ $date_type = !empty($date_type) ? $date_type : '';
         <?php elseif ($match['status'] == 'POSTPONED') : ?>
             <span class="match-score"><?= "POSTPONED"; ?></span>
         <?php endif; ?>
+        <?php if (!empty($match['utc_date'])) :
+            echo get_matche_time_by_type($match['utc_date'],$date_type);
+        endif; ?>
     </div>
 
     <div class="team team--away">
