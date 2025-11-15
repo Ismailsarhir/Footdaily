@@ -1,5 +1,6 @@
 <?php
 $date = !empty($args['date']) ? $args['date'] : gmdate('Y-m-d');
+$date_type = !empty($args['date_type']) ? $args['date_type'] : '';
 $leagues = get_metaches_by_filters($date)['leagues'];
 if(!empty($leagues)) :
     foreach ($leagues as $league_name => $league_data) : ?>

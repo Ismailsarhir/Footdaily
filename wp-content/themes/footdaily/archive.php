@@ -4,23 +4,31 @@ $term = get_queried_object();
 $seasons = get_terms([
     'taxonomy'   => 'competitions',
     'parent'     => $term->term_id,
-]);
-$seasons = end($seasons);
-
-$current_matchday = get_term_meta($seasons->term_id, 'current_matchday', true);
-$current_matchday = !empty($current_matchday) ? $current_matchday : 1;
-
-$matchweeks = get_terms([
-    'taxonomy'   => 'competitions',
-    'parent'     => $seasons->term_id,
     'hide_empty' => false,
-    'orderby'    => 'term_id',
-    'order'      => 'ASC',
 ]);
+
 $matchweek_id = 0;
-if(!empty($matchweeks[(int)$current_matchday-1])){
-    $matchweek_id = $matchweeks[(int)$current_matchday-1]->term_id;
+$current_matchday = 1;
+$matchweeks = [];
+
+if(!empty($seasons)){
+    $seasons = end($seasons);
+
+    $current_matchday = get_term_meta($seasons->term_id, 'current_matchday', true);
+    $current_matchday = !empty($current_matchday) ? $current_matchday : 1;
+
+    $matchweeks = get_terms([
+        'taxonomy'   => 'competitions',
+        'parent'     => $seasons->term_id,
+        'hide_empty' => false,
+        'orderby'    => 'term_id',
+        'order'      => 'ASC',
+    ]);
+    if(!empty($matchweeks[(int)$current_matchday-1])){
+        $matchweek_id = $matchweeks[(int)$current_matchday-1]->term_id;
+    }
 }
+
 
 ?>
 <section class="section">

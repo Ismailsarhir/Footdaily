@@ -327,27 +327,31 @@ class football_api {
         $utc = new DateTimeZone('UTC');
         $match_date = new DateTime($utcDate, $utc);
         $now = new DateTime('now', $utc);
+        
+        // Calculate the cutoff date (10 days ago)
+        $cutoff_date = clone $now;
+        $cutoff_date->modify('-10 days');
 
-        $interval = $now->diff($match_date);
-        $days_diff = (int)$interval->format('%r%a');
-
-        $old_days = -3;
-        if($days_diff < $old_days){
+        // Compare match date with now and cutoff
+        if ($match_date > $now) {
+            // Match is in the future - schedule it 10 days before the match date
+            $scheduled_date = clone $match_date;
+            $scheduled_date->modify('-10 days');
             return [
-                'post_status' => 'private',
-                'post_date'   => $match_date->format('Y-m-d H:i:s')
+                'post_status' => 'future',
+                'post_date'   => $scheduled_date->format('Y-m-d H:i:s')
             ];
-        } elseif ($days_diff <= abs($old_days)*3) {
+        } elseif ($match_date >= $cutoff_date) {
+            // Match is between (now - 10 days) and now -> publish
             return [
                 'post_status' => 'publish',
                 'post_date'   => $match_date->format('Y-m-d H:i:s')
             ];
         } else {
-            $scheduled_date = clone $match_date;
-            $scheduled_date->modify(($old_days*3).' days');
+            // Match is older than (now - 10 days) -> private
             return [
-                'post_status' => 'future',
-                'post_date'   => $scheduled_date->format('Y-m-d H:i:s')
+                'post_status' => 'private',
+                'post_date'   => $match_date->format('Y-m-d H:i:s')
             ];
         }
     }

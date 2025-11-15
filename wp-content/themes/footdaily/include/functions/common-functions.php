@@ -15,6 +15,35 @@ function get_thumbnail_by_term($term_id,$size = 'full'){
   return $thumb_url;
 }
 
+function get_matche_time_by_type($utc_date, $date_type){
+    if (empty($utc_date)) {
+        return '';
+    }
+    
+    // Parse the UTC date
+    $date_obj = DateTime::createFromFormat('Y-m-d\TH:i:s\Z', $utc_date);
+    if (!$date_obj) {
+        $date_obj = DateTime::createFromFormat('Y-m-d H:i:s', $utc_date);
+    }
+    if (!$date_obj) {
+        $date_obj = new DateTime($utc_date);
+    }
+    
+    if (!$date_obj) {
+        return '';
+    }
+    
+    if ($date_type === 'day_name') {
+        // Return day name (e.g., "Monday", "Tuesday")
+        return $date_obj->format('l');
+    } elseif ($date_type === 'full') {
+        // Return date in dd/mm/year format (e.g., "15/11/2025")
+        return $date_obj->format('d/m/Y');
+    }
+    
+    return '';
+}
+
 function get_categories_by_matche( $match_id ,$just_parent = false) {
     $competitions = wp_get_post_terms( $match_id, 'competitions' );
 
@@ -41,7 +70,7 @@ function get_categories_by_matche( $match_id ,$just_parent = false) {
     return $data;
 }
 
-function get_metaches_by_filters($date = '',$matchweek_id = 0,$team_id = 0) {
+function get_metaches_by_filters($date = '',$matchweek_id = 0,$team_id = 0,$matches_args = []) {
     $leagues = [];
     $args = array(
         'post_type'   => 'matche',
@@ -49,7 +78,7 @@ function get_metaches_by_filters($date = '',$matchweek_id = 0,$team_id = 0) {
         'numberposts' => -1,
         'meta_key' => 'utc_date',
         'orderby'  => 'meta_value',
-        'order'    => 'ASC',
+        'order'    => 'DESC',
     );
     if(!empty($matchweek_id)){
       $args['tax_query'] = array(
@@ -79,6 +108,33 @@ function get_metaches_by_filters($date = '',$matchweek_id = 0,$team_id = 0) {
         ),
       );
     }
+
+    if(!empty($matches_args['include_status'])){
+      if(!empty($args['meta_query'])){
+        $args['meta_query']['relation'] = 'AND';
+      }else{
+        $args['meta_query'] = [];
+      }
+      $args['meta_query'][] = array(
+          'key'         => 'match_status',
+          'value'       => $matches_args['include_status'],
+          'compare' => '=',
+      );
+    }
+
+    if(!empty($matches_args['exclude_status'])){
+      if(!empty($args['meta_query'])){
+        $args['meta_query']['relation'] = 'AND';
+      }else{
+        $args['meta_query'] = [];
+      }
+      $args['meta_query'][] = array(
+          'key'         => 'match_status',
+          'value'       => $matches_args['exclude_status'],
+          'compare' => '!=',
+      );
+    }
+
   
     $matches_data = get_posts($args);
  
@@ -111,6 +167,7 @@ function get_metaches_by_filters($date = '',$matchweek_id = 0,$team_id = 0) {
             $status = get_match_status($matche->match_status);
 
             $m = [
+                'matche_id' => $matche->ID,
                 'home_id' => $home_team_id,
                 'home_team' => $home_team->name,
                 'home_logo' => get_thumbnail_by_term($home_team_id),
@@ -137,10 +194,10 @@ function get_metaches_by_filters($date = '',$matchweek_id = 0,$team_id = 0) {
             }else{
                 $leagues[$m['league']]['logo'] = $m['league_logo'];
                 $leagues[$m['league']]['league_id'] = $m['league_id'];
-                $leagues[$m['league']]['matches'] = [$m];
                 $leagues[$m['league']]['term'] = $categories['competition'];
                 $leagues[$m['league']]['primary_color'] = get_term_meta($m['league_id'], 'primary-color', true);
                 $leagues[$m['league']]['secondary_color'] = get_term_meta($m['league_id'], 'secondary-color', true);
+                $leagues[$m['league']]['matches'] = [$m];
             }
         }
     }
