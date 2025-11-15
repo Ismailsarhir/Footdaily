@@ -89,7 +89,7 @@ function enqueue_theme_styles()
   }elseif (! is_admin() && is_singular( 'matche' )) {
     wp_enqueue_style('single_css', TEMPLATE_DIRECTORY_URI . "/assets/css/single-matche.css", ["global_css"]);
   } elseif (is_single()) {
-  //   wp_enqueue_style('single_css', TEMPLATE_DIRECTORY_URI . "/assets/stylesheets/single.css");
+    wp_enqueue_style('single_css', TEMPLATE_DIRECTORY_URI . "/assets/css/single.css");
   }elseif (is_page()) {
   //  wp_enqueue_style('page_css', TEMPLATE_DIRECTORY_URI . "/assets/stylesheets/page.css");
   }elseif (is_archive()) {
