@@ -1,11 +1,11 @@
 jQuery(document).ready(function ($) {
     // Configuration object for validation rules
     const validationRules = [
-        {
+   /*     {
             selector: '#_thumbnail_id',
             condition: value => !value || value === '-1',
             message: "Please set a Featured Image before saving or publishing this post."
-        },
+        }, */
         {
             selector: '#title',
             condition: value => value === "",

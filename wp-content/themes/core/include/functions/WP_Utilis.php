@@ -320,70 +320,125 @@ function get_breadcrumb($hp_text = 'الرئيسية')
 
 
     $cat_object = false;
+    $is_category_link = false; // Flag to determine if category should have a link
+    
     if (is_single() || is_page()) {
         global $post;
-        $post_id = $post->ID;
-        // Get the post categories
-        if ($post->post_type == 'tutorial') {
-            $tutorial_categories = get_the_terms($post, 'tutorial_category');
-            if (!empty($tutorial_categories)) {
-                $cat_object = $tutorial_categories[0];
+        
+        // For post type "matche", use competitions taxonomy
+        if ($post->post_type == 'matche') {
+            $competitions = get_the_terms($post->ID, 'competitions');
+            if (!empty($competitions) && !is_wp_error($competitions)) {
+                foreach($competitions as $competition){
+                    if($competition->parent == 0){
+                        $cat_object = $competition;
+                        $is_category_link = true;
+                        break;
+                    }
+                }
+                if(!$cat_object){
+                    $cat_object = $competitions[0];
+                    $is_category_link = false; // No link for taxonomy terms
+                }
             }
-        } else {
-            $primary_category_id = get_post_meta($post_id, '_yoast_wpseo_primary_category', true);
+        }elseif ($post->post_type == 'post') {
+            $primary_category_id = get_post_meta($post->ID, '_yoast_wpseo_primary_category', true);
             $cat_object = !empty($primary_category_id) ? get_category($primary_category_id) : false;
 
             // If no primary category is set, fall back to the first category
             if (!$cat_object) {
-                $categories = get_the_category($post_id);
+                $categories = get_the_category($post->ID);
                 if (!empty($categories)) {
                     $cat_object = $categories[0];
                 }
             }
+            
+            // If category has a parent, use parent instead
+            if ($cat_object && $cat_object->parent != 0) {
+                $parent_category = get_category($cat_object->parent);
+                if (!empty($parent_category) && !is_wp_error($parent_category)) {
+                    $cat_object = $parent_category;
+                }
+            }
+            
+            $is_category_link = true; // Categories should have links
         }
     } elseif (is_tax() || is_category()) {
         global $wp_query;
         $cat_object = $wp_query->queried_object;
+        $is_category_link = false; // No link for taxonomy terms
+    } else {
+        // For other post types (like tutorial)
+        global $post;
+        if (!empty($post)) {
+            $post_id = $post->ID;
+            if ($post->post_type == 'tutorial') {
+                $tutorial_categories = get_the_terms($post, 'tutorial_category');
+                if (!empty($tutorial_categories)) {
+                    $cat_object = $tutorial_categories[0];
+                    $is_category_link = false; // No link for taxonomy terms
+                }
+            } else {
+                $primary_category_id = get_post_meta($post_id, '_yoast_wpseo_primary_category', true);
+                $cat_object = !empty($primary_category_id) ? get_category($primary_category_id) : false;
+
+                // If no primary category is set, fall back to the first category
+                if (!$cat_object) {
+                    $categories = get_the_category($post_id);
+                    if (!empty($categories)) {
+                        $cat_object = $categories[0];
+                    }
+                }
+                $is_category_link = true; // Categories should have links
+            }
+        }
     }
 
     if (!empty($cat_object)) {
-        if ($cat_object->parent != 0) {
-            $parent_parent = get_term($cat_object->parent, $cat_object->taxonomy);
-            if (!empty($parent_parent)) {
-                $ctn_count++;
-                $taxonomy_url = get_term_link($cat_object->parent, $cat_object->taxonomy);
-                $taxonomy_url = rtrim($taxonomy_url,'/');
-                if(!empty($web_config['is_tawdife'])){
-                    $$taxonomy_url = $taxonomy_url . '/';
-                }
-                $breadcrumb[] = '<li class="parent"  itemprop="itemListElement" itemscope itemtype="http://schema.org/ListItem">
-                <a href="'.$taxonomy_url.'" itemprop="item"><span itemprop="name">' . $parent_parent->name . '</span></a>
-                <meta itemprop="position" content="' . $ctn_count . '" /></li>';
-                $ldjson_breadcrumbs[] = array(
-                    '@type' => 'ListItem',
-                    'position' => $ctn_count,
-                    'name' => $parent_parent->name,
-                    'item' => $taxonomy_url
-                );
-            }
-        }
+        // Determine taxonomy or category
+        // WordPress categories don't have 'taxonomy' property, custom taxonomies do
+        $taxonomy = isset($cat_object->taxonomy) ? $cat_object->taxonomy : 'category';
+        $is_wp_category = ($taxonomy == 'category' || !isset($cat_object->taxonomy));
+        
+        // Handle current term
         $ctn_count++;
-        $taxonomy_url = get_term_link($cat_object,$cat_object->taxonomy);
-        $taxonomy_url = rtrim($taxonomy_url,'/');
-        if(!empty($web_config['is_tawdife'])){
-            $$taxonomy_url = $taxonomy_url . '/';
+        $term_id = isset($cat_object->term_id) ? $cat_object->term_id : (isset($cat_object->cat_ID) ? $cat_object->cat_ID : 0);
+        $term_url = $is_wp_category ? get_category_link($term_id) : get_term_link($cat_object, $taxonomy);
+        if (!is_wp_error($term_url)) {
+            // Use link for categories, text only for taxonomies
+            if ($is_category_link) {
+                $breadcrumb[] = '<li class="' . ((isset($cat_object->parent) && $cat_object->parent == 0) ? "parent" : "") . '" itemprop="itemListElement" itemscope itemtype="http://schema.org/ListItem">
+                <a href="' . esc_url($term_url) . '" itemprop="item"><span itemprop="name">' . esc_html($cat_object->name) . '</span></a>
+                <meta itemprop="position" content="' . $ctn_count . '" /></li>';
+            } else {
+                $breadcrumb[] = '<li class="' . ((isset($cat_object->parent) && $cat_object->parent == 0) ? "parent" : "") . '" itemprop="itemListElement" itemscope itemtype="http://schema.org/ListItem">
+                <span itemprop="name">' . esc_html($cat_object->name) . '</span>
+                <meta itemprop="position" content="' . $ctn_count . '" /></li>';
+            }
+            $ldjson_breadcrumbs[] = array(
+                '@type' => 'ListItem',
+                'position' => $ctn_count,
+                'name' => $cat_object->name,
+                'item' => $term_url
+            );
         }
-        $breadcrumb[] = '<li class="' . (($cat_object->parent == 0) ? "parent" : "") . '" itemprop="itemListElement" itemscope itemtype="http://schema.org/ListItem">
-        <a href="' . $taxonomy_url. '" itemprop="item"><span itemprop="name">' . $cat_object->name . '</span></a>
+    }
+
+    // Add article title (text only, no link) for singles and pages
+    if (is_single() || is_page()) {
+        global $post;
+        $ctn_count++;
+        $article_title = get_the_title($post->ID);
+        $breadcrumb[] = '<li class="current" itemprop="itemListElement" itemscope itemtype="http://schema.org/ListItem">
+        <span itemprop="name">' . esc_html($article_title) . '</span>
         <meta itemprop="position" content="' . $ctn_count . '" /></li>';
         $ldjson_breadcrumbs[] = array(
             '@type' => 'ListItem',
             'position' => $ctn_count,
-            'name' => $cat_object->name,
-            'item' => $taxonomy_url
+            'name' => $article_title,
+            'item' => get_permalink($post->ID)
         );
     }
-
 
     echo '<div id="breadcrumbs" class="breadcrumbs" ><ul class="breadcrumbs-list list-inline" >' . implode('<span class="separator">></span>', $breadcrumb) . '</ul></div>';
 }
