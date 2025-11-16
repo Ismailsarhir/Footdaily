@@ -7,6 +7,7 @@ $term = get_queried_object();
     <main class="container">
         <?php
         get_breadcrumb('Footdaily');
+        get_template_part('include/templates/blocs/grid_card');
         ?>
     </main>
 

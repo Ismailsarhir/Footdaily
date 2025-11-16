@@ -12,7 +12,9 @@
             'theme_location' => 'primary-header-menu',
             'container'      => false,
             'menu_class'     => 'menu',
-            'fallback_cb'    => false
+            'fallback_cb'    => false,
+            'menu'           => 'primary header',
+            'menu_id'        => 'primary-header-menu',
         ));
         ?>
     </nav>

@@ -9,7 +9,7 @@
                 <h4 class="footer-navigation__title">Pages</h4>
                 <?php
                 wp_nav_menu(array(
-                    'theme_location' => 'primary-header-menu',
+                    'theme_location' => 'primary-footer-pages-menu',
                     'container'      => false,
                     'menu_class'     => 'footer-menu',
                     'fallback_cb'    => false
@@ -21,7 +21,7 @@
                 <h4 class="footer-navigation__title">Trending</h4>
                 <?php
                 wp_nav_menu(array(
-                    'theme_location' => 'primary-footer-menu',
+                    'theme_location' => 'primary-footer-Trending-menu',
                     'container'      => false,
                     'menu_class'     => 'footer-menu',
                     'fallback_cb'    => false
@@ -33,7 +33,7 @@
                 <h4 class="footer-navigation__title">Legal</h4>
                 <?php
                 wp_nav_menu(array(
-                    'theme_location' => 'primary-header-menu',
+                    'theme_location' => 'primary-footer-Legal-menu',
                     'container'      => false,
                     'menu_class'     => 'footer-menu',
                     'fallback_cb'    => false
