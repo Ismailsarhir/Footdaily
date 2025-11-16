@@ -1,6 +1,6 @@
 <?php
 $date = !empty($args['date']) ? $args['date'] : gmdate('Y-m-d');
-$leagues = get_metaches_by_filters($date)['leagues'];
+$leagues = get_metaches_by_filters(['date' => $date])['leagues'];
 if(!empty($leagues)) :
     foreach ($leagues as $league_name => $league_data) : ?>
         <div  class="matches-container"

@@ -41,9 +41,15 @@ function get_categories_by_matche( $match_id ,$just_parent = false) {
     return $data;
 }
 
-function get_metaches_by_filters($date = '',$matchweek_id = 0,$team_id = 0,$matches_args = []) {
-    $leagues = [];
-    $args = array(
+function get_metaches_by_filters($args = [],$just_matches = false) {
+    // Default values
+    $date = !empty($args['date']) ? $args['date'] : '';
+    $matchweek_id = !empty($args['matchweek_id']) ? intval($args['matchweek_id']) : 0;
+    $team_id = !empty($args['team_id']) ? intval($args['team_id']) : 0;
+    $matches_args = !empty($args['matches_args']) && is_array($args['matches_args']) ? $args['matches_args'] : [];
+    
+    $leagues = $matches = [];
+    $query_args = array(
         'post_type'   => 'matche',
         'post_status' => ['publish','private','future'],
         'numberposts' => -1,
@@ -51,42 +57,47 @@ function get_metaches_by_filters($date = '',$matchweek_id = 0,$team_id = 0,$matc
         'orderby'  => 'meta_value',
         'order'    => 'DESC',
     );
+    
+    // Build tax_query if needed
+    $tax_queries = [];
     if(!empty($matchweek_id)){
-      $args['tax_query'] = array(
-        array(
-            'taxonomy'         => 'competitions',
-            'field'            => 'term_id',
-            'terms'            => $matchweek_id,
-            'include_children' => true,
-        ),
+      $tax_queries[] = array(
+          'taxonomy'         => 'competitions',
+          'field'            => 'term_id',
+          'terms'            => $matchweek_id,
+          'include_children' => true,
       );
     }
     if(!empty($team_id)){
-      $args['tax_query'] = array(
-        array(
-            'taxonomy'         => 'team',
-            'field'            => 'term_id',
-            'terms'            => $team_id,
-        ),
+      $tax_queries[] = array(
+          'taxonomy'         => 'team',
+          'field'            => 'term_id',
+          'terms'            => $team_id,
       );
     }
+    if(!empty($tax_queries)){
+        if(count($tax_queries) > 1){
+            $query_args['tax_query'] = array(
+                'relation' => 'AND'
+            );
+            $query_args['tax_query'] = array_merge($query_args['tax_query'], $tax_queries);
+        } else {
+            $query_args['tax_query'] = $tax_queries;
+        }
+    }
+    
+    // Build meta_query
+    $meta_queries = [];
     if(!empty($date)){
-      $args['meta_query'] = array(
-        array(
-            'key'         => 'utc_date',
-            'value'       => $date,
-            'compare' => 'LIKE',
-        ),
+      $meta_queries[] = array(
+          'key'         => 'utc_date',
+          'value'       => $date,
+          'compare' => 'LIKE',
       );
     }
 
     if(!empty($matches_args['include_status'])){
-      if(!empty($args['meta_query'])){
-        $args['meta_query']['relation'] = 'AND';
-      }else{
-        $args['meta_query'] = [];
-      }
-      $args['meta_query'][] = array(
+      $meta_queries[] = array(
           'key'         => 'match_status',
           'value'       => $matches_args['include_status'],
           'compare' => '=',
@@ -94,20 +105,26 @@ function get_metaches_by_filters($date = '',$matchweek_id = 0,$team_id = 0,$matc
     }
 
     if(!empty($matches_args['exclude_status'])){
-      if(!empty($args['meta_query'])){
-        $args['meta_query']['relation'] = 'AND';
-      }else{
-        $args['meta_query'] = [];
-      }
-      $args['meta_query'][] = array(
+      $meta_queries[] = array(
           'key'         => 'match_status',
           'value'       => $matches_args['exclude_status'],
           'compare' => '!=',
       );
     }
+    
+    if(!empty($meta_queries)){
+        if(count($meta_queries) > 1){
+            $query_args['meta_query'] = array(
+                'relation' => 'AND'
+            );
+            $query_args['meta_query'] = array_merge($query_args['meta_query'], $meta_queries);
+        } else {
+            $query_args['meta_query'] = $meta_queries;
+        }
+    }
 
   
-    $matches_data = get_posts($args);
+    $matches_data = get_posts($query_args);
  
     if (!empty($matches_data)) {
         foreach ($matches_data as $matche) {
@@ -129,9 +146,6 @@ function get_metaches_by_filters($date = '',$matchweek_id = 0,$team_id = 0,$matc
             }else{
               continue;
             }
-            // TODO 
-            // need cache function get_categories_by_matche
-            $categories = get_categories_by_matche($matche->ID,true);
             
             // permalink / status
             $permalink = $matche->post_status == 'publish' ? get_permalink($matche) : '';
@@ -147,34 +161,44 @@ function get_metaches_by_filters($date = '',$matchweek_id = 0,$team_id = 0,$matc
                 'away_logo' => get_thumbnail_by_term($away_team_id),
                 'score' => $score_home . ' - ' . $score_away,
                 'status' => $status,
-                'league' => !empty($categories['competition']) ? $categories['competition']->name : '',
-                'league_permalink' => !empty($categories['competition']) ? $categories['competition']->permalink : '',
-                'league_id' => !empty($categories['competition']) ? $categories['competition']->term_id : 0,
-                'league_logo' => !empty($categories['competition']) ? $categories['competition']->logo : '',
                 'permalink' => $permalink,
             ];
-            
+
+            // TODO 
+            // need cache function get_categories_by_matche
+            if(!$just_matches){
+              $categories = get_categories_by_matche($matche->ID,true);
+              if(!empty($categories)){
+                $m['league'] = !empty($categories['competition']) ? $categories['competition']->name : '';
+                $m['league_permalink'] = !empty($categories['competition']) ? $categories['competition']->permalink : '';
+                $m['league_id'] = !empty($categories['competition']) ? $categories['competition']->term_id : 0;
+                $m['league_logo'] = !empty($categories['competition']) ? $categories['competition']->logo : '';
+              }
+            }
+
             // Match live
             $time = get_post_meta($matche->ID,'utc_date',true);
             if(!empty($time)){
               $m['utc_date'] = $time;
             }
-
-            if(isset($leagues[$m['league']])){
-                $leagues[$m['league']]['matches'][] = $m;
+            if($just_matches){
+              $matches[] = $m;
             }else{
-                $leagues[$m['league']]['logo'] = $m['league_logo'];
-                $leagues[$m['league']]['league_id'] = $m['league_id'];
-                $leagues[$m['league']]['term'] = $categories['competition'];
-                $leagues[$m['league']]['primary_color'] = get_term_meta($m['league_id'], 'primary-color', true);
-                $leagues[$m['league']]['secondary_color'] = get_term_meta($m['league_id'], 'secondary-color', true);
-                $leagues[$m['league']]['matches'] = [$m];
+              if(isset($leagues[$m['league']])){
+                  $leagues[$m['league']]['matches'][] = $m;
+              }else{
+                  $leagues[$m['league']]['logo'] = $m['league_logo'];
+                  $leagues[$m['league']]['league_id'] = $m['league_id'];
+                  $leagues[$m['league']]['term'] = $categories['competition'];
+                  $leagues[$m['league']]['primary_color'] = get_term_meta($m['league_id'], 'primary-color', true);
+                  $leagues[$m['league']]['secondary_color'] = get_term_meta($m['league_id'], 'secondary-color', true);
+                  $leagues[$m['league']]['matches'] = [$m];
+              }
             }
+
         }
     }
-    return array(
-        'leagues' => $leagues,
-    );
+    return $just_matches ? ['matches' => $matches] : ['leagues' => $leagues];
 }
 
 function get_match_status($status){

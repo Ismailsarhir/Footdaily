@@ -6,9 +6,13 @@ $team_id = !empty($args['team_id']) ? $args['team_id'] : 0;
 $matches = [];
 
 if(!empty($matchweek_id) || !empty($team_id)){
-    $leagues = get_metaches_by_filters('',$matchweek_id,$team_id,$matches_args);
-    if(count($leagues['leagues']) && !empty(end($leagues['leagues'])['matches'])){
-        $matches = end($leagues['leagues'])['matches'];
+    $leagues = get_metaches_by_filters([
+        'matchweek_id' => $matchweek_id,
+        'team_id' => $team_id,
+        'matches_args' => $matches_args
+    ],true);
+    if(!empty($leagues['matches'])){
+        $matches = $leagues['matches'];
     }
 }
 
