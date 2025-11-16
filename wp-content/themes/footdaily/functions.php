@@ -93,10 +93,11 @@ function enqueue_theme_styles()
   }elseif (is_page()) {
   //  wp_enqueue_style('page_css', TEMPLATE_DIRECTORY_URI . "/assets/stylesheets/page.css");
   }elseif (is_archive()) {
-   if(is_tax(['team','competitions'])){
-      $has_flatpickr = true;
+    wp_enqueue_style('archive_css', TEMPLATE_DIRECTORY_URI . "/assets/css/archive.css", ["global_css"]);
+   if(is_tax(['team'])){
+      wp_enqueue_style('archive-team_css', TEMPLATE_DIRECTORY_URI . "/assets/css/archive-team.css", ["global_css", "archive_css"]);
+      wp_enqueue_script('archive-team-js', TEMPLATE_DIRECTORY_URI.'/assets/javascripts/archive_team.js', array('jquery'), null, true);
    }
-   wp_enqueue_style('archive_css', TEMPLATE_DIRECTORY_URI . "/assets/css/archive.css", ["global_css"]);
   } elseif (is_search()) {
   //  wp_enqueue_style('search_css', TEMPLATE_DIRECTORY_URI . "/assets/stylesheets/search.css");
   } elseif (is_404()) {
@@ -281,7 +282,7 @@ function ajax_get_data_calendar_by_day(){
   if($term_id){
     get_template_part('include/templates/archive/grid_match', null, ['date' => $date,'matchweek_id' => $term_id,'date_type' => 'full']);
   }else{
-    get_template_part('include/templates/blocs/grid_match', null, ['date' => $date]);
+    get_template_part('include/templates/blocs/grid_match', null, ['date' => $date,'date_type' => 'day_name']);
   }
   $html = ob_get_clean();
   wp_send_json_success(array(

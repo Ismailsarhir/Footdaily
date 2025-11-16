@@ -1,8 +1,26 @@
-@import url('https://fonts.googleapis.com/css2?family=BBH+Sans+Bogle&family=Climate+Crisis&family=Roboto+Condensed:ital,wght@0,100..900;1,100..900&display=swap');
-
 @font-face {
   font-family: "bold-condensed";
-  src: url($fonts_path + '/boldcondensed/BoldCondensed.woff2') format("woff2");
+  src: url(#{$fonts_path}/boldcondensed/BoldCondensed.woff2) format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@for $w from 100 through 900 {
+  @if $w % 100 == 0 {
+    @font-face {
+      font-family: "Roboto Condensed";
+      src: url("#{$fonts_path}/RobotoCondensed/RobotoCondensed.woff2") format("woff2");
+      font-weight: $w;
+      font-style: normal;
+      font-display: swap;
+    }
+  }
+}
+
+@font-face {
+  font-family: "Climate Crisis";
+  src: url(#{$fonts_path}/ClimateCrisis/ClimateCrisis-Regular.woff2) format("woff2");
   font-weight: 400;
   font-style: normal;
   font-display: swap;

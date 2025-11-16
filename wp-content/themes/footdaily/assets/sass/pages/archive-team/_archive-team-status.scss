@@ -1,0 +1,44 @@
+.archive-team {
+    &-status {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 24px;
+
+        @include breakpoint(lg--min-width) {
+            gap: 30px;
+        }
+
+        &-timed,
+        &-finished {
+            flex: 1;
+            display: grid;
+            place-items: center;
+            height: 45px;
+            background-color: $footdaily-deep;
+            @include typographic($new-font, 20px, 400, $footdaily-gray, 19.6px);
+            cursor: pointer;
+            transition: all .25s ease;
+
+            @include breakpoint(lg--min-width) {
+                height: 50px;
+                font-size: 25px;
+            }
+
+            &.active {
+                background-color: $footdaily-gray;
+                color: $footdaily-light;
+            }
+        }
+
+    }
+
+    &-match-timed,
+    &-match-finished {
+        display: none;
+
+        &.active {
+            display: block;
+        }
+    }
+}

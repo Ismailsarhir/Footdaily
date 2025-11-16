@@ -26,13 +26,10 @@ $date_type = !empty($date_type) ? $date_type : '';
         <?php elseif ($match['status'] == 'FINISHED') : ?>
             <span class="match-score"><?php echo esc_html($match['score']); ?></span>
         <?php elseif ( $match['status'] === 'CANCELLED' ) : ?>
-            <span class="match-score"><?= "CANCELLED"; ?></span>
+            <span class="match-score" title="Game Off">OFF</span>
         <?php elseif ($match['status'] == 'POSTPONED') : ?>
-            <span class="match-score"><?= "POSTPONED"; ?></span>
+            <span class="match-score" title="Rescheduled">RSC</span>
         <?php endif; ?>
-        <?php if (!empty($match['utc_date'])) :
-            echo get_matche_time_by_type($match['utc_date'],$date_type);
-        endif; ?>
     </div>
 
     <div class="team team--away">
