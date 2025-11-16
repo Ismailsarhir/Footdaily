@@ -31,7 +31,7 @@ if($split_by_date) {
  foreach($matches_data as $date => $matches){
 ?>
 <div class="matches-container">
-    <h2><?= $date ?></h2>
+    <h2 class="matches-day"><?= $date ?></h2>
     <?php foreach ($matches as $match) : ?>
     <?php include locate_template('include/templates/editorial/card_match.php'); ?>
     <?php endforeach; ?>

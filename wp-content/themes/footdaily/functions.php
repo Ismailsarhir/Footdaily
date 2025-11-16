@@ -91,7 +91,7 @@ function enqueue_theme_styles()
   } elseif (is_single()) {
     wp_enqueue_style('single_css', TEMPLATE_DIRECTORY_URI . "/assets/css/single.css");
   }elseif (is_page()) {
-  //  wp_enqueue_style('page_css', TEMPLATE_DIRECTORY_URI . "/assets/stylesheets/page.css");
+    wp_enqueue_style('page_css', TEMPLATE_DIRECTORY_URI . "/assets/css/page.css", ["global_css"]);
   }elseif (is_archive()) {
     wp_enqueue_style('archive_css', TEMPLATE_DIRECTORY_URI . "/assets/css/archive.css", ["global_css"]);
     if(is_tax('competitions')){

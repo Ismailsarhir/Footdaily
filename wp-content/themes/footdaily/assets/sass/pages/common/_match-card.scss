@@ -146,6 +146,20 @@
 }
 
 .matches {
+    &-day {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 10px;
+        @include typographic($new-font, 14px, 400, $footdaily-gray, 17px);
+
+        &::after {
+            content: '';
+            flex: 1;
+            border: 1px solid $footdaily-gray;
+        }
+    }
+
     &-container {
         &:not(:last-child) {
             margin-bottom: 40px;
