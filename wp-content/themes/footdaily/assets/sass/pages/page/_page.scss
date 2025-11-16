@@ -1,0 +1,73 @@
+.post {
+    &-title {
+        margin-bottom: 48px;
+        @include typographic($new-font, 40px, 400, $footdaily-deep, 40px);
+
+        @include breakpoint(lg--min-width) {
+            font-size: 48px;
+            line-height: 48px;
+        }
+    }
+
+    &-excerpt {
+        margin-bottom: 32px;
+        @include typographic($primary-font, 18px, 500, $footdaily-deep, 24px);
+    }
+
+    &-meta {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        padding: 16px;
+        background-color: $footdaily-dark;
+
+        span {
+            @include typographic($primary-font, 14px, 500, $footdaily-gray, 20px);
+            text-transform: lowercase;
+
+            &::first-letter {
+                text-transform: uppercase;
+            }
+        }
+    }
+
+    &-data {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 25px;
+    }
+
+    &-content {
+
+        &,
+        p {
+            margin-block: 16px;
+            @include typographic($primary-font, 16px, 500, $footdaily-deep, 24px);
+
+            a {
+                font-weight: 700;
+                color: $footdaily-medium;
+            }
+        }
+
+        h2,
+        h3,
+        h4,
+        h5,
+        h6 {
+            margin-block: 16px 24px;
+            @include typographic($new-font, 28px, 400, $footdaily-deep, 28px);
+        }
+
+        ul,
+        ol {
+            padding-left: 20px;
+            li {
+                &::marker {
+                    @include typographic($new-font, 16px, 400, $footdaily-medium, 24px);
+                }
+            }
+        }
+    }
+}

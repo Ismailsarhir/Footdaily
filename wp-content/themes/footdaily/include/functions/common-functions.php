@@ -331,7 +331,7 @@ function ly_get_parent_competitions() {
         'taxonomy'   => 'competitions',
         'hide_empty' => false,
         'parent'     => 0,
-        'exclude'    => [2440, 2443]
+        'exclude'    => [3360, 3363]
     ]);
 
     if (is_wp_error($terms) || empty($terms)) {
