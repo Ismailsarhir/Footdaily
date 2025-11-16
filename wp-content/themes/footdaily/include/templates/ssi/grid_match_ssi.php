@@ -15,7 +15,7 @@ if($type == 'home'){
 }elseif($type == 'archive'){
     $date_type = 'full';
     $matchweek_id = !empty($_GET['matchweek_id']) ? $_GET['matchweek_id'] : 0;
-    get_template_part('include/templates/archive/grid_match',null,['date_type' => $date_type, 'matchweek_id' => $matchweek_id]);
+    get_template_part('include/templates/archive/grid_match',null,['date_type' => $date_type, 'matchweek_id' => $matchweek_id,'split_by_date' => true]);
 }
 
 ?>

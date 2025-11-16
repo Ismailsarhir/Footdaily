@@ -300,25 +300,15 @@ function get_single_match_data($matche) {
     $permalink = $matche->post_status === 'publish' ? get_permalink( $matche ) : '';
     $status = get_match_status( $match_status_raw );
 
-    // Get coach and squad data for both teams
-    $home_coach = get_coach_data( $home_team_id );
-    $away_coach = get_coach_data( $away_team_id );
-    $home_squad = get_squad_data( $home_team_id );
-    $away_squad = get_squad_data( $away_team_id );
-
     // build payload
     $m = [
         'id' => $matche->ID,
         'home_id' => $home_team_id,
         'home_team' => $home_team->name,
         'home_logo' => function_exists( 'get_thumbnail_by_term' ) ? get_thumbnail_by_term( $home_team_id ) : '',
-        'home_coach' => $home_coach,
-        'home_squad' => $home_squad,
         'away_id' => $away_team_id,
         'away_team' => $away_team->name,
         'away_logo' => function_exists( 'get_thumbnail_by_term' ) ? get_thumbnail_by_term( $away_team_id ) : '',
-        'away_coach' => $away_coach,
-        'away_squad' => $away_squad,
         'score' => $score_home . ' - ' . $score_away,
         'status' => $status,
         'league' => $competition ? ( isset( $competition->name ) ? $competition->name : '' ) : '',
