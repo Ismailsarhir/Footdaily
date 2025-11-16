@@ -308,7 +308,7 @@ function get_breadcrumb($hp_text = 'الرئيسية')
         );
     }
     $ctn_count = 1;
-    $breadcrumb[] = '<li class="" itemprop="itemListElement" itemscope itemtype="http://schema.org/ListItem">
+    $breadcrumb[] = '<li class="parent" itemprop="itemListElement" itemscope itemtype="http://schema.org/ListItem">
     <a href="' . $home_url . '" itemprop="item"><span itemprop="name">' . $hp_text . '</span></a>
     <meta itemprop="position" content="' . $ctn_count . '" /></li>';
     $ldjson_breadcrumbs[] = array(
