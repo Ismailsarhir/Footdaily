@@ -512,7 +512,7 @@ class football_api {
                             }
                             $match_day_data = [
                                 'parent' => $season_id,
-                                'name'  => 'Match Day '.$match['matchday'],
+                                'name'  => 'Gameweek '.$match['matchday'],
                                 'old_id' => $match['season']['id'].'_day_'.$match['matchday'],
                                 'matchday' => $match['matchday'],
                                 'slug' => $slug,

@@ -21,7 +21,8 @@ if(!empty($seasons)){
         'taxonomy'   => 'competitions',
         'parent'     => $seasons->term_id,
         'hide_empty' => false,
-        'orderby'    => 'term_id',
+        'meta_key'   => 'matchday',
+        'orderby'    => 'meta_value_num',
         'order'      => 'ASC',
     ]);
     if(!empty($matchweeks[(int)$current_matchday-1])){
