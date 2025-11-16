@@ -2,7 +2,6 @@
 $meta_key  = core_wp_is_mobile() ? 'tla' : 'short_name';
 $match['home_team'] = get_term_meta($match['home_id'], $meta_key, true);
 $match['away_team'] = get_term_meta($match['away_id'], $meta_key, true);
-$date_type = !empty($date_type) ? $date_type : '';
 
 ?>
 <div class="match-card" id="<?= 'match_'.$match['matche_id']; ?>">

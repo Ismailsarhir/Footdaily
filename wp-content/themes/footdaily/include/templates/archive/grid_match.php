@@ -2,7 +2,6 @@
 $matchweek_id = !empty($args['matchweek_id']) ? $args['matchweek_id'] : 0;
 $matches_args = !empty($args['matches_args']) ? $args['matches_args'] : [];
 $split_by_date = !empty($args['split_by_date']) ? $args['split_by_date'] : false;
-$date_type = !empty($args['date_type']) ? $args['date_type'] : '';
 $team_id = !empty($args['team_id']) ? $args['team_id'] : 0;
 $matches = [];
 

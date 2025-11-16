@@ -15,35 +15,6 @@ function get_thumbnail_by_term($term_id,$size = 'full'){
   return $thumb_url;
 }
 
-function get_matche_time_by_type($utc_date, $date_type){
-    if (empty($utc_date)) {
-        return '';
-    }
-    
-    // Parse the UTC date
-    $date_obj = DateTime::createFromFormat('Y-m-d\TH:i:s\Z', $utc_date);
-    if (!$date_obj) {
-        $date_obj = DateTime::createFromFormat('Y-m-d H:i:s', $utc_date);
-    }
-    if (!$date_obj) {
-        $date_obj = new DateTime($utc_date);
-    }
-    
-    if (!$date_obj) {
-        return '';
-    }
-    
-    if ($date_type === 'day_name') {
-        // Return day name (e.g., "Monday", "Tuesday")
-        return $date_obj->format('l');
-    } elseif ($date_type === 'full') {
-        // Return date in dd/mm/year format (e.g., "15/11/2025")
-        return $date_obj->format('d/m/Y');
-    }
-    
-    return '';
-}
-
 function get_categories_by_matche( $match_id ,$just_parent = false) {
     $competitions = wp_get_post_terms( $match_id, 'competitions' );
 
