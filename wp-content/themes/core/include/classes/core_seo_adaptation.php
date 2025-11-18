@@ -14,7 +14,6 @@ class Core_seo_adaptation
     public $current_category = null;
     public function __construct()
     {
-        global $web_config;
         $this->home_url = home_url('/');
         $this->license_url = get_privacy_policy_url();
         
@@ -54,14 +53,6 @@ class Core_seo_adaptation
         ### preload
         add_action('wp_head', [$this, 'add_preload_thumbnail_single']);
 
-        ### sitemap plugin 
-        add_filter('xmlsf_news_post_types',[$this,'custom_news_sitemap_post_types']);
-        if(!empty($web_config['content_is_arabic'])){
-            add_filter('xmlsf_news_language', [$this, 'change_news_sitemap_language_to_AR']);
-        }else{
-            add_filter('xmlsf_news_language', [$this, 'change_news_sitemap_language_to_EN']);
-        }
-
         ### more metas
         add_action('wp_head', [$this, 'add_more_metas']);
 
@@ -72,25 +63,35 @@ class Core_seo_adaptation
         add_action('save_post', [$this, 'reindex_og_and_canonical_on_publish'], 10, 3);
 
         ### LD+JSON
-        add_filter('wpseo_json_ld_output', [$this,'remove_web_page_ldJson_for_jobs'], 10, 1);
-        add_action('wp_head',  [$this,'add_custom_job_json_ld']);
-        add_action('wp_head', [$this,'add_news_article_json_ld']);
         add_action('wp_footer',  [$this,'generate_breadcrumb_json_ld']);
-        ### correct arabic permalinks   
-        if(!empty($web_config['content_is_arabic'])){
-            add_action( 'admin_init', [$this,'increase_post_name_column_length']);
-        }
+        
+        ### Football Schema (for footdaily project)
+        add_action('init', [$this, 'disable_yoast_schema'], 1);
+        add_action('wp_head', [$this, 'output_football_schema_markup'], 5);
+        add_action('save_post', [$this, 'clear_schema_cache_on_save'], 10, 1);
+        add_action('edit_post', [$this, 'clear_schema_cache_on_save'], 10, 1);
+        add_action('updated_post_meta', [$this, 'clear_schema_cache_on_meta_update'], 10, 4);
+        add_action('added_post_meta', [$this, 'clear_schema_cache_on_meta_update'], 10, 4);
+        add_action('edited_term', [$this, 'clear_team_schema_cache_on_term_update'], 10, 2);
+        add_action('created_term', [$this, 'clear_team_schema_cache_on_term_update'], 10, 2);
+        add_action('updated_term_meta', [$this, 'clear_team_schema_cache_on_term_meta_update'], 10, 4);
+        add_action('added_term_meta', [$this, 'clear_team_schema_cache_on_term_meta_update'], 10, 4);
+        
+        // Clear global schema cache when site settings change
+        add_action('update_option_blogname', [$this, 'clear_global_schema_cache'], 10, 2);
+        add_action('update_option_blogdescription', [$this, 'clear_global_schema_cache'], 10, 2);
+        add_action('update_option_site_icon', [$this, 'clear_global_schema_cache'], 10, 2);
+        add_action('customize_save_after', [$this, 'clear_global_schema_cache_on_customize_save']);
 
         # FEED
         add_filter( 'bloginfo_rss', [$this,'custom_feed_link' ],10,2);
     }
 
     function custom_feed_link($text,$type) {
-        global $web_config;
         if($type == 'url'){
             $text = get_bloginfo('url') ;
-        }elseif($type == 'language' && !empty($web_config['content_is_arabic'])){
-            $text = "ar";
+        }elseif($type == 'language'){
+            $text = "en";
         }
         return $text;
     }
@@ -110,78 +111,6 @@ class Core_seo_adaptation
 
     }
 
-    function generate_news_json_ld($post){    
-        global $web_config;
-        $thumb_url = core_get_the_post_thumbnail_url($post->ID, 'full');
-        $width = 800;
-        $height = 600;
-        if(!$thumb_url){
-            if( !core_wp_is_mobile() ){
-                $thumb_url =  TEMPLATE_DIRECTORY_URI . '/assets/images/placeholder.png';
-                $width = 788;
-                $height = 500;
-            }else{
-                $thumb_url =  TEMPLATE_DIRECTORY_URI . '/assets/images/placeholder_small.png';
-                $width = 195;
-                $height = 125;
-            }
-        
-        }
-        
-        $news_article_json_ld = [
-            '@context' => 'https://schema.org',
-            '@type' => 'NewsArticle',
-            'headline' => esc_html($post->post_title),
-            'description' => esc_html(get_the_excerpt($post)),
-            'author' => [
-                '@type' => 'Person',
-                'name' =>  !empty($this->author) ? $this->author : 'Sanaa',
-
-            ],
-            'publisher' => [
-                '@type' => 'Organization',
-                'name' => esc_html($this->site_name),
-                'logo' => [
-                    '@type' => 'ImageObject',
-                    'url' => $web_config['logo_url']
-                ]
-            ],
-            'datePublished' => get_the_date('c', $post),
-            'dateModified' => get_the_modified_date('c', $post),
-            'mainEntityOfPage' => [
-                '@type' => 'WebPage',
-                '@id' => esc_url(get_permalink($post))
-            ],
-            'image' => [
-                '@type' => 'ImageObject',
-                'url' => $thumb_url,
-                'width' => $width,
-                'height' => $height
-            ]
-        ];
-        $keywords_list = $this->generate_keywords_meta($post);
-        if (!empty($keywords_list)) {
-            $news_article_json_ld['keywords'] = esc_html($keywords_list);
-        }
-        return $news_article_json_ld;
-    }
-
-    function add_news_article_json_ld() {
-        global $post;
-        if (!is_singular('news') && !has_category('news',$post)) {
-            return;
-        }
-        global $post;
-        if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE || $post->post_status != 'publish') return;
-
-
-        $cache_key = 'ld_json_news_post_id_'.$post->ID;
-        $ld_json = get_data_from_cache($cache_key, 'ld_json',TIME_SINGLE_DATA_STATIC , function() use ($post){
-            return $this->generate_news_json_ld($post);
-        });
-        $ld_json = $this->convert_array_to_script_LD_JSON($ld_json);
-        echo $ld_json;
-    }
 
     function generate_breadcrumb_json_ld() {
         if (!is_single() && !is_page() && !is_category()) {
@@ -200,31 +129,7 @@ class Core_seo_adaptation
 
     }
 
-    function increase_post_name_column_length() {
-        
-        if(get_option('correct_post_name_column_length')){
-            return;
-        }
-        global $wpdb;
-    
-        // Check if the column already exists with the required length
-        $column_length = $wpdb->get_row( "SHOW COLUMNS FROM {$wpdb->posts} LIKE 'post_name'" );
-        
-        if ( isset( $column_length->Type ) && strpos( $column_length->Type, 'varchar(500)' ) === false ) {
-            // Alter the table to modify the column length
-            $wpdb->query(
-                "ALTER TABLE {$wpdb->posts} MODIFY post_name VARCHAR(500);"
-            );
-        }
-        update_option('correct_post_name_column_length',1);
-    }
 
-    function remove_web_page_ldJson_for_jobs($return){
-        if(is_singular('jobs')){
-            $return = [];
-        }
-        return $return;
-    }
 
     function generate_keywords_meta($post){
         $keywords = $this->get_keywords_for_article($post);
@@ -236,12 +141,7 @@ class Core_seo_adaptation
     }
 
     function add_more_metas(){
-        global $web_config;
-        if(!empty($web_config['content_is_arabic'])){
-            echo '<meta http-equiv="content-language" content="ar" />';
-        }else{
-            echo '<meta http-equiv="content-language" content="en" />';
-        }
+        echo '<meta http-equiv="content-language" content="en" />';
         
         echo "<meta content='blogger' name='generator'/>";
         echo "<meta content='text/html; charset=UTF-8' http-equiv='Content-Type'/>";
@@ -317,21 +217,6 @@ class Core_seo_adaptation
         return $keywords_string;
     }
 
-    function custom_news_sitemap_post_types($post_types) {
-        global $post_types_supported;
-        $post_types = $post_types_supported;
-        return $post_types;
-    }
-
-    function change_news_sitemap_language_to_AR($language) {
-        $language = 'ar';
-        return $language;
-    }
-
-    function change_news_sitemap_language_to_EN(){
-        $language = 'en';
-        return $language;
-    }
     
     function add_og_image_alt_tag(){
         $image_alt = $this->adapter_content_meta_title();
@@ -388,38 +273,24 @@ class Core_seo_adaptation
     }
     function custom_wpseo_locale($locale)
     {
-        if(!empty($web_config['content_is_arabic'])){
-            return 'ar_AR';
-        }else{
-            return 'en_US';
-        }
+        return 'en_US';
     }
 
     function custom_wpseo_opengraph_type($type)
     {
-
         if (is_wp_home()) {
             return 'blog';
-        }elseif (is_singular('jobs')) {
-            return 'profile';
         }elseif (is_search() || is_category() || is_tag() || is_archive() || is_single()) {
             return 'article';
         }
-
 
         return 'website';
     }
 
     function custom_wpseo_twitter_metatags($twitter_metatags)
     {
-        global $web_config;
-        if(!empty($web_config['content_is_arabic'])){
-            $twitter_metatags['twitter:label1'] = 'وقت القراءة المتوقع';
-            $twitter_metatags['twitter:data1'] = '3 دقائق';
-        }else{
-            $twitter_metatags['twitter:label1'] = 'Estimated Reading Time';
-            $twitter_metatags['twitter:data1'] = '3 minutes';
-        }
+        $twitter_metatags['twitter:label1'] = 'Estimated Reading Time';
+        $twitter_metatags['twitter:data1'] = '3 minutes';
         return $twitter_metatags;
     }
 
@@ -474,17 +345,9 @@ class Core_seo_adaptation
 
     function custom_rewrite_page_canonical_url($canonical)
     {
-        global $wp,$web_config;
+        global $wp;
         $canonical = home_url($wp->request);
-        if(!empty($web_config['is_tawdife'])){
-            $canonical = rtrim($canonical, '/');
-            $canonical = $canonical.'/';
-    
-            $canonical = urldecode($canonical);
-            $canonical = rtrim($canonical,'/').'/';
-        }else{
-            $canonical = rtrim($canonical, '/');
-        }
+        $canonical = rtrim($canonical, '/');
         return $canonical;
     }
 
@@ -517,11 +380,7 @@ class Core_seo_adaptation
         } elseif (is_search()) {
             $search_query  = get_search_query();
             if (!empty($search_query)) {
-                if(!empty($web_config['content_is_arabic'])){
-                    $title .= ' | ' . __(' نتائج البحث عن ' . $search_query, $this->site_name);
-                }else{
-                    $title .= ' | ' . __('Search results for ' . $search_query, $this->site_name);
-                }
+                $title .= ' | ' . __('Search results for ' . $search_query, $this->site_name);
             }
         }
         return $title;
@@ -606,7 +465,7 @@ class Core_seo_adaptation
     function link_next_prev_for_all_pages()
     {
         if (is_archive()) {
-            global $wp_query,$web_config;
+            global $wp_query;
             $current_cat = $wp_query->queried_object;
             if(empty($current_cat)){
                 return;
@@ -617,195 +476,689 @@ class Core_seo_adaptation
                 $base_url = get_pagenum_link(1);
                 // meta previous
                 $link = $base_url . 'page/' . ((int)$paged - 1);
-                if(empty($web_config["is_nexthours"])){
-                    $link .= '/';
-                }
                 echo '<link rel="prev"  href="' . $link . '" />';
             }
         }
     }
 
-    function generate_job_json_ld($post){
-        if(empty($post)){
-            return;
-        }
-        global $object_jobs,$web_config;
-        $cache_data = $object_jobs->get_job_post_data($post->ID);
-        // Get post deails
-        $post_id = $post->ID;
-        $post_title = $post->post_title;
-        $post_url = get_permalink($post);
-        $post_date_published = get_the_date('c');
-        $site_url = get_bloginfo('url');
-        $is_telecommute_or_international  = !empty($web_config['is_tawdife'])  ? has_category(['الوظائف-عن-بُعد','وظائف-دولية'],$post) : has_category(['remote-jobs','international-jobs'],$post);
-        // Get meta values
-        $metas_key = ['estimated_salary','job_level','job_end_date','job_start_date','job_place_city','job_place_country'];
-        foreach($metas_key as $meta_key){
-            if(isset($cache_data[$meta_key])){
-                $$meta_key = $cache_data[$meta_key];
-            }else{
-                $$meta_key = get_post_meta($post_id, $meta_key, true);
-            }
-            if($meta_key == 'job_level'){
-                $job_level_key = $$meta_key;
-                $$meta_key = !empty($object_jobs->job_custom_fields['job_level']['options'][$$meta_key]) ? $object_jobs->job_custom_fields['job_level']['options'][$$meta_key] : false;
-            }
-        }
-
-        // Build JSON-LD schema
-        $json_ld = array(
-            '@context' => 'https://schema.org',
-            '@type' => 'JobPosting',
-            'title' => $post_title,
-            'url' => $post_url,
-            'datePosted' => $post_date_published,
-            'description' => $post->post_excerpt,
-            'hiringOrganization' => array(
-                '@type' => 'Organization',
-                'name' => $this->site_name,
-                'sameAs' => $site_url,
-            ),
-            'mainEntityOfPage' => array(
-                '@type' => 'WebPage',
-                '@id' => $post_url // Add mainEntityOfPage
-            )
-        );
-
-        if($is_telecommute_or_international){
-            $estimated_salary = empty($web_config['is_tawdife']) ? 1200 : 12000;
-            $json_ld['jobLocation'] = array(
-                '@type' => 'Place',
-                'name' => 'Remote'
-            );
-            $json_ld['jobLocationType'] = 'TELECOMMUTE';
-        }else{
-            if(!empty($web_config['is_tawdife'])){
-                $json_ld['jobLocation'] = array(
-                    '@type' => 'Place',
-                    'address' => array(
-                        'streetAddress' => 'Avenue Mohammed V',
-                        'addressRegion' => 'Rabat-Salé-Kénitra',
-                        '@type' => 'PostalAddress',
-                        'addressCountry' => 'Morocco', // Set country to Morocco
-                        'postalCode' => '10000',
-                        'addressLocality' => 'Rabat',
-                    )
-                );
-            }elseif(!empty($job_place_country) || !empty($job_place_city)){
-                $json_ld['jobLocation'] = array(
-                    '@type' => 'Place'
-                );
-                if(!empty($job_place_country)){
-                    $json_ld['jobLocation']['address']['addressCountry'] = $job_place_country;
-                }
-                if(!empty($job_place_city)){
-                    $json_ld['jobLocation']['address']['addressLocality'] = $job_place_city;
-                }
-            }
-
-        }
-
-        
-        $json_ld['employmentType'] = 'FULL_TIME';
-        if (!empty($job_level)) {
-            $json_ld['relevantOccupation'] = array(
-                '@type' => 'Occupation',
-                'name' => $job_level,
-            );
-            if(!empty($web_config['is_tawdife'])){
-                $json_ld['relevantOccupation']['occupationLocation'] = array(
-                    '@type' => 'City',
-                    'name' => 'Morocco'
-                );
-            }elseif(!empty($job_place_city)){
-                $json_ld['relevantOccupation']['occupationLocation'] = array(
-                    '@type' => 'City',
-                    'name' => $job_place_city
-                );
-            }
-        }
-
-        $job_level_key = !empty($job_level_key) ? $job_level_key : 'DEFAULT';
-        
-            if(!empty($web_config['is_tawdife'])){
-                $estimated_salary = !empty($estimated_salary) ? $estimated_salary : $object_jobs->get_estimated_salary($job_level_key);
-                if(!empty($estimated_salary)){
-                    $json_ld['estimatedSalary'] = array( // Add estimatedSalary directly under JobPosting
-                        '@type' => 'MonetaryAmount',
-                        'currency' => 'MAD', // Moroccan Dirham
-                        'value' => array(
-                            '@type' => 'QuantitativeValue',
-                            'value' => $estimated_salary, // Use estimatedSalary meta
-                            'unitText' => 'MONTH' // Adjust unit (YEAR, MONTH, HOUR, etc.)
-                        )
-                    );
-                    $json_ld['baseSalary'] = array( // Add estimatedSalary directly under JobPosting
-                        '@type' => 'MonetaryAmount',
-                        'currency' => 'MAD', // Moroccan Dirham
-                        'value' => array(
-                            '@type' => 'QuantitativeValue',
-                            'value' => $estimated_salary - 1500, // Use estimatedSalary meta
-                            'unitText' => 'MONTH' // Adjust unit (YEAR, MONTH, HOUR, etc.)
-                        )
-                    );
-                }
-            }elseif(!empty($estimated_salary)){
-                $json_ld['estimatedSalary'] = array( // Add estimatedSalary directly under JobPosting
-                    '@type' => 'MonetaryAmount',
-                    'currency' => 'USD', // US Dollar
-                    'value' => array(
-                        '@type' => 'QuantitativeValue',
-                        'value' => $estimated_salary, // Use estimatedSalary meta
-                        'unitText' => 'MONTH' // Adjust unit (YEAR, MONTH, HOUR, etc.)
-                    )
-                );
-                $json_ld['baseSalary'] = array( // Add baseSalary directly under JobPosting
-                    '@type' => 'MonetaryAmount',
-                    'currency' => 'USD', // US Dollar
-                    'value' => array(
-                        '@type' => 'QuantitativeValue',
-                        'value' => $estimated_salary - 150, // Adjust base salary
-                        'unitText' => 'MONTH' // Adjust unit (YEAR, MONTH, HOUR, etc.)
-                    )
-                );
-            }
-
-        
-        
-
-        
-        $json_ld['validThrough'] = !empty($job_end_date) ? $job_end_date : $post->post_date;
-        
-        if (!empty($job_start_date)) {
-            $json_ld['jobStartDate'] = $job_start_date;
-        }
-
-        return $json_ld;
-
-        // Output the JSON-LD
-    }
 
     function convert_array_to_script_LD_JSON($json_ld){
         // Output the JSON-LD
-        global $web_config;
-
-        if(!empty($web_config['content_is_arabic'])){
-            return '<script type="application/ld+json">' . json_encode($json_ld, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) . '</script>';
-        }
         return '<script type="application/ld+json">' . json_encode($json_ld, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) . '</script>';
     }
 
-    function add_custom_job_json_ld() {
-        if (is_singular('jobs')) {
-            global $post;
-            if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE || $post->post_status != 'publish') return;
 
-            $cache_key = 'ld_json_job_post_id_'.$post->ID;
-            $ld_json = get_data_from_cache($cache_key, 'ld_json',TIME_SINGLE_DATA_STATIC ,function() use($post){
-                return $this->generate_job_json_ld($post);
-            });
-            $ld_json = $this->convert_array_to_script_LD_JSON($ld_json);
-            echo $ld_json;
+    /**
+     * Disable Yoast SEO Schema output (for footdaily project)
+     */
+    public function disable_yoast_schema() {
+        // Disable Yoast's JSON-LD output entirely
+        add_filter('wpseo_json_ld_output', '__return_false', 99);
+        
+        // Disable specific schema pieces
+        add_filter('wpseo_schema_needs_article', '__return_false', 99);
+        add_filter('wpseo_schema_needs_webpage', '__return_false', 99);
+        add_filter('wpseo_schema_needs_organization', '__return_false', 99);
+        add_filter('wpseo_schema_needs_website', '__return_false', 99);
+        add_filter('wpseo_schema_needs_person', '__return_false', 99);
+        add_filter('wpseo_schema_needs_breadcrumb', '__return_false', 99);
+        add_filter('wpseo_schema_needs_main_image', '__return_false', 99);
+        add_filter('wpseo_schema_needs_author', '__return_false', 99);
+    }
+
+    /**
+     * Output Schema.org structured data for football website
+     */
+    public function output_football_schema_markup() {
+        $schemas = array();
+        
+        // Organization Schema (cached in options)
+        $schemas[] = $this->get_organization_schema_cached();
+        
+        // WebSite Schema with SearchAction (cached in options)
+        $schemas[] = $this->get_website_schema_cached();
+        
+        // Context-specific schemas (with caching)
+        if (is_single()) {
+            global $post;
+            
+            if ($post->post_type === 'matche') {
+                // SportsEvent Schema for matches (with cache)
+                $match_schema = $this->get_sportsevent_schema_cached($post);
+                if ($match_schema) {
+                    $schemas[] = $match_schema;
+                }
+            } elseif ($post->post_type === 'post') {
+                // Article Schema for blog posts (with cache)
+                $article_schema = $this->get_article_schema_cached($post);
+                if ($article_schema) {
+                    $schemas[] = $article_schema;
+                }
+            }
+        } elseif (is_tax('team')) {
+            // SportsTeam Schema for team taxonomy pages (with cache)
+            $team_schema = $this->get_sportsteam_schema_cached();
+            if ($team_schema) {
+                $schemas[] = $team_schema;
+            }
         }
+        
+        // Output all schemas
+        if (!empty($schemas)) {
+            $schema_data = array(
+                '@context' => 'https://schema.org',
+                '@graph' => $schemas
+            );
+            
+            echo '<script type="application/ld+json">' . "\n";
+            echo wp_json_encode($schema_data, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+            echo "\n" . '</script>' . "\n";
+        }
+    }
+
+    /**
+     * Get cached schema or generate and cache it
+     */
+    protected function get_cached_schema($post_id, $cache_key, $generator_function, $args = array()) {
+        // Check cache
+        $cached_schema = get_post_meta($post_id, $cache_key, true);
+        
+        // If cache exists and is valid, return it
+        if (!empty($cached_schema) && is_array($cached_schema)) {
+            // Check if cache version matches current post modified time
+            $cache_version = get_post_meta($post_id, $cache_key . '_version', true);
+            $current_version = get_post_modified_time('U', false, $post_id);
+            
+            if ($cache_version == $current_version) {
+                return $cached_schema;
+            }
+        }
+        
+        // Generate new schema
+        $schema = call_user_func_array(array($this, $generator_function), $args);
+        
+        // Cache the schema
+        if (!empty($schema) && is_array($schema)) {
+            update_post_meta($post_id, $cache_key, $schema);
+            update_post_meta($post_id, $cache_key . '_version', get_post_modified_time('U', false, $post_id));
+        }
+        
+        return $schema;
+    }
+
+    /**
+     * Get cached schema for taxonomy (stored in term meta)
+     */
+    protected function get_cached_term_schema($term_id, $cache_key, $generator_function, $args = array()) {
+        // Check cache
+        $cached_schema = get_term_meta($term_id, $cache_key, true);
+        
+        // If cache exists and is valid, return it
+        if (!empty($cached_schema) && is_array($cached_schema)) {
+            // For terms, we use a simple timestamp check
+            $cache_timestamp = get_term_meta($term_id, $cache_key . '_timestamp', true);
+            // Cache valid for 24 hours
+            if ($cache_timestamp && (time() - $cache_timestamp) < 86400) {
+                return $cached_schema;
+            }
+        }
+        
+        // Generate new schema
+        $schema = call_user_func_array(array($this, $generator_function), $args);
+        
+        // Cache the schema
+        if (!empty($schema) && is_array($schema)) {
+            update_term_meta($term_id, $cache_key, $schema);
+            update_term_meta($term_id, $cache_key . '_timestamp', time());
+        }
+        
+        return $schema;
+    }
+
+    /**
+     * Get cached schema from WordPress options (for global schemas)
+     */
+    protected function get_cached_option_schema($option_key, $generator_function, $args = array()) {
+        // Check cache
+        $cached_schema = get_option($option_key, false);
+        
+        // If cache exists and is valid, return it
+        if (!empty($cached_schema) && is_array($cached_schema)) {
+            // Check cache version - compare with site settings that affect schema
+            $cache_version = get_option($option_key . '_version', 0);
+            $current_version = $this->get_site_schema_version();
+            
+            if ($cache_version == $current_version) {
+                return $cached_schema;
+            }
+        }
+        
+        // Generate new schema
+        $schema = call_user_func_array(array($this, $generator_function), $args);
+        
+        // Cache the schema
+        if (!empty($schema) && is_array($schema)) {
+            update_option($option_key, $schema);
+            update_option($option_key . '_version', $this->get_site_schema_version());
+        }
+        
+        return $schema;
+    }
+
+    /**
+     * Get version hash for site settings that affect global schemas
+     * This version changes when site name, description, logo, or URL changes
+     */
+    protected function get_site_schema_version() {
+        $site_name = get_bloginfo('name');
+        $site_url = home_url('/');
+        $site_description = get_bloginfo('description');
+        $custom_logo_id = get_theme_mod('custom_logo');
+        $site_icon_id = get_option('site_icon');
+        
+        // Create a hash of all settings that affect global schemas
+        $version_string = $site_name . $site_url . $site_description . $custom_logo_id . $site_icon_id;
+        return md5($version_string);
+    }
+
+    /**
+     * Clear global schema cache (Organization and WebSite) stored in options
+     */
+    public function clear_global_schema_cache($old_value = null, $value = null) {
+        delete_option('_footdaily_organization_schema');
+        delete_option('_footdaily_organization_schema_version');
+        delete_option('_footdaily_website_schema');
+        delete_option('_footdaily_website_schema_version');
+    }
+
+    /**
+     * Clear global schema cache when customizer settings are saved
+     */
+    public function clear_global_schema_cache_on_customize_save() {
+        $this->clear_global_schema_cache();
+    }
+
+    /**
+     * Clear schema cache for a post
+     */
+    protected function clear_schema_cache($post_id) {
+        delete_post_meta($post_id, '_footdaily_sportsevent_schema');
+        delete_post_meta($post_id, '_footdaily_sportsevent_schema_version');
+        delete_post_meta($post_id, '_footdaily_article_schema');
+        delete_post_meta($post_id, '_footdaily_article_schema_version');
+    }
+
+    /**
+     * Clear schema cache when post is updated
+     */
+    public function clear_schema_cache_on_save($post_id) {
+        
+        // Skip autosaves and revisions
+        if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) {
+            return;
+        }
+        if (wp_is_post_revision($post_id)) {
+            return;
+        }
+        
+        $this->clear_schema_cache($post_id);
+    }
+
+    /**
+     * Clear schema cache when post meta is updated (for matches)
+     */
+    public function clear_schema_cache_on_meta_update($meta_id, $post_id, $meta_key, $meta_value) {
+        // Clear cache when important match meta is updated
+        $important_keys = array('utc_date', 'score_data', 'match_status', 'home_team', 'away_team');
+        if (in_array($meta_key, $important_keys)) {
+            $this->clear_schema_cache($post_id);
+        }
+    }
+
+    /**
+     * Clear team schema cache when team term is updated
+     */
+    public function clear_team_schema_cache_on_term_update($term_id, $taxonomy) {
+        if ($taxonomy === 'team') {
+            delete_term_meta($term_id, '_footdaily_sportsteam_schema');
+            delete_term_meta($term_id, '_footdaily_sportsteam_schema_timestamp');
+        }
+    }
+
+    /**
+     * Clear team schema cache when team term meta is updated
+     */
+    public function clear_team_schema_cache_on_term_meta_update($meta_id, $term_id, $meta_key, $meta_value) {
+        // Clear cache when important team meta is updated (coach, squad, etc.)
+        $important_keys = array('coach', 'squad', 'thumbnail_id');
+        if (in_array($meta_key, $important_keys)) {
+            $term = get_term($term_id);
+            if ($term && !is_wp_error($term) && $term->taxonomy === 'team') {
+                delete_term_meta($term_id, '_footdaily_sportsteam_schema');
+                delete_term_meta($term_id, '_footdaily_sportsteam_schema_timestamp');
+            }
+        }
+    }
+
+    /**
+     * Get SportsEvent Schema with caching
+     */
+    protected function get_sportsevent_schema_cached($post) {
+        return $this->get_cached_schema(
+            $post->ID,
+            '_footdaily_sportsevent_schema',
+            'get_sportsevent_schema',
+            array($post)
+        );
+    }
+
+    /**
+     * Get Article Schema with caching
+     */
+    protected function get_article_schema_cached($post) {
+        return $this->get_cached_schema(
+            $post->ID,
+            '_footdaily_article_schema',
+            'get_article_schema',
+            array($post)
+        );
+    }
+
+    /**
+     * Get SportsTeam Schema with caching (for taxonomy pages)
+     */
+    protected function get_sportsteam_schema_cached() {
+        if (!is_tax('team')) {
+            return null;
+        }
+        
+        $team = get_queried_object();
+        if (!$team || is_wp_error($team)) {
+            return null;
+        }
+        
+        return $this->get_cached_term_schema(
+            $team->term_id,
+            '_footdaily_sportsteam_schema',
+            'get_sportsteam_schema',
+            array()
+        );
+    }
+
+    /**
+     * Get Organization Schema with caching (from options)
+     */
+    protected function get_organization_schema_cached() {
+        return $this->get_cached_option_schema(
+            '_footdaily_organization_schema',
+            'get_organization_schema',
+            array()
+        );
+    }
+
+    /**
+     * Get WebSite Schema with caching (from options)
+     */
+    protected function get_website_schema_cached() {
+        return $this->get_cached_option_schema(
+            '_footdaily_website_schema',
+            'get_website_schema',
+            array()
+        );
+    }
+
+    /**
+     * Get Organization Schema
+     */
+    protected function get_organization_schema() {
+        $site_name = !empty($this->site_name) ? $this->site_name : get_bloginfo('name');
+        $site_url = $this->home_url;
+        $site_description = get_bloginfo('description');
+        
+        // Try to get logo from customizer or theme
+        $logo_url = '';
+        $custom_logo_id = get_theme_mod('custom_logo');
+        if ($custom_logo_id) {
+            $logo_url = wp_get_attachment_image_url($custom_logo_id, 'full');
+        }
+        
+        // Fallback to site icon
+        if (empty($logo_url)) {
+            $site_icon_id = get_option('site_icon');
+            if ($site_icon_id) {
+                $logo_url = wp_get_attachment_image_url($site_icon_id, 'full');
+            }
+        }
+        
+        $organization = array(
+            '@type' => 'Organization',
+            '@id' => $site_url . '#organization',
+            'name' => $site_name,
+            'url' => $site_url,
+        );
+        
+        if (!empty($site_description)) {
+            $organization['description'] = $site_description;
+        }
+        
+        if (!empty($logo_url)) {
+            $organization['logo'] = array(
+                '@type' => 'ImageObject',
+                'url' => $logo_url,
+            );
+        }
+        
+        return $organization;
+    }
+
+    /**
+     * Get WebSite Schema with SearchAction
+     */
+    protected function get_website_schema() {
+        $site_name = !empty($this->site_name) ? $this->site_name : get_bloginfo('name');
+        $site_url = $this->home_url;
+        
+        $website = array(
+            '@type' => 'WebSite',
+            '@id' => $site_url . '#website',
+            'url' => $site_url,
+            'name' => $site_name,
+            'publisher' => array(
+                '@id' => $site_url . '#organization'
+            ),
+            'potentialAction' => array(
+                '@type' => 'SearchAction',
+                'target' => array(
+                    '@type' => 'EntryPoint',
+                    'urlTemplate' => $site_url . '?s={search_term_string}'
+                ),
+                'query-input' => 'required name=search_term_string'
+            )
+        );
+        
+        return $website;
+    }
+
+    /**
+     * Get SportsEvent Schema for a match
+     */
+    protected function get_sportsevent_schema($post) {
+        if (!function_exists('get_single_match_data')) {
+            return null;
+        }
+        
+        $match_data = get_single_match_data($post);
+        if (empty($match_data)) {
+            return null;
+        }
+        
+        $match_url = get_permalink($post->ID);
+        $utc_date = !empty($match_data['utc_date']) ? $match_data['utc_date'] : '';
+        
+        // Parse UTC date
+        $start_date = '';
+        if (!empty($utc_date)) {
+            $date_obj = DateTime::createFromFormat('Y-m-d\TH:i:s\Z', $utc_date);
+            if (!$date_obj) {
+                $date_obj = DateTime::createFromFormat('Y-m-d H:i:s', $utc_date);
+            }
+            if ($date_obj) {
+                $start_date = $date_obj->format('c'); // ISO 8601 format
+            }
+        }
+        
+        // Get home and away teams
+        $home_team_id = !empty($match_data['home_id']) ? intval($match_data['home_id']) : 0;
+        $away_team_id = !empty($match_data['away_id']) ? intval($match_data['away_id']) : 0;
+        
+        if (!$home_team_id || !$away_team_id) {
+            return null;
+        }
+        
+        $home_team = get_term($home_team_id, 'team');
+        $away_team = get_term($away_team_id, 'team');
+        
+        if (!$home_team || !$away_team || is_wp_error($home_team) || is_wp_error($away_team)) {
+            return null;
+        }
+        
+        // Build SportsEvent schema
+        $sportsevent = array(
+            '@type' => 'SportsEvent',
+            '@id' => $match_url . '#sportsevent',
+            'name' => get_the_title($post->ID),
+            'url' => $match_url,
+            'sport' => 'Football',
+            'homeTeam' => $this->get_sportsteam_schema_item($home_team_id, $home_team),
+            'awayTeam' => $this->get_sportsteam_schema_item($away_team_id, $away_team),
+        );
+        
+        if (!empty($start_date)) {
+            $sportsevent['startDate'] = $start_date;
+        }
+        
+        // Add competition/league
+        if (!empty($match_data['league'])) {
+            $sportsevent['league'] = array(
+                '@type' => 'SportsLeague',
+                'name' => $match_data['league'],
+            );
+            
+            if (!empty($match_data['league_permalink'])) {
+                $sportsevent['league']['url'] = $match_data['league_permalink'];
+            }
+        }
+        
+        // Add score if match is finished or live
+        $match_status = !empty($match_data['status']) ? $match_data['status'] : '';
+        if (in_array($match_status, array('FINISHED', 'LIVE'))) {
+            $score = !empty($match_data['score']) ? $match_data['score'] : '';
+            if (!empty($score)) {
+                // Parse score (format: "2 - 1")
+                $score_parts = explode(' - ', $score);
+                if (count($score_parts) === 2) {
+                    $sportsevent['homeScore'] = trim($score_parts[0]);
+                    $sportsevent['awayScore'] = trim($score_parts[1]);
+                }
+            }
+        }
+        
+        // Add event status
+        if ($match_status === 'LIVE') {
+            $sportsevent['eventStatus'] = 'https://schema.org/EventLive';
+        } elseif ($match_status === 'FINISHED') {
+            $sportsevent['eventStatus'] = 'https://schema.org/EventScheduled'; // EventScheduled means completed
+        } elseif (in_array($match_status, array('TIMED', 'SCHEDULED'))) {
+            $sportsevent['eventStatus'] = 'https://schema.org/EventScheduled';
+        }
+        
+        return $sportsevent;
+    }
+
+    /**
+     * Get SportsTeam Schema item (simplified for SportsEvent)
+     */
+    protected function get_sportsteam_schema_item($team_id, $team_term) {
+        $team_url = get_term_link($team_id, 'team');
+        $team_logo = function_exists('get_thumbnail_by_term') ? get_thumbnail_by_term($team_id) : '';
+        
+        $team_schema = array(
+            '@type' => 'SportsTeam',
+            'name' => $team_term->name,
+        );
+        
+        if (!is_wp_error($team_url)) {
+            $team_schema['url'] = $team_url;
+        }
+        
+        if (!empty($team_logo)) {
+            $team_schema['logo'] = array(
+                '@type' => 'ImageObject',
+                'url' => $team_logo,
+            );
+        }
+        
+        return $team_schema;
+    }
+
+    /**
+     * Get SportsTeam Schema for team taxonomy page
+     */
+    protected function get_sportsteam_schema() {
+        if (!is_tax('team')) {
+            return null;
+        }
+        
+        $team = get_queried_object();
+        if (!$team || is_wp_error($team)) {
+            return null;
+        }
+        
+        $team_id = $team->term_id;
+        $team_url = get_term_link($team_id, 'team');
+        $team_logo = function_exists('get_thumbnail_by_term') ? get_thumbnail_by_term($team_id) : '';
+        
+        $sportsteam = array(
+            '@type' => 'SportsTeam',
+            '@id' => (!is_wp_error($team_url) ? $team_url : $this->home_url) . '#sportsteam',
+            'name' => $team->name,
+            'sport' => 'Football',
+        );
+        
+        if (!is_wp_error($team_url)) {
+            $sportsteam['url'] = $team_url;
+        }
+        
+        if (!empty($team_logo)) {
+            $sportsteam['logo'] = array(
+                '@type' => 'ImageObject',
+                'url' => $team_logo,
+            );
+        }
+        
+        // Add coach if available
+        if (function_exists('get_coach_data')) {
+            $coach_data = get_coach_data($team_id);
+            if (!empty($coach_data) && !empty($coach_data['name'])) {
+                $sportsteam['coach'] = array(
+                    '@type' => 'Person',
+                    'name' => $coach_data['name'],
+                );
+                
+                if (!empty($coach_data['first_name'])) {
+                    $sportsteam['coach']['givenName'] = $coach_data['first_name'];
+                }
+                if (!empty($coach_data['last_name'])) {
+                    $sportsteam['coach']['familyName'] = $coach_data['last_name'];
+                }
+                if (!empty($coach_data['nationality'])) {
+                    $sportsteam['coach']['nationality'] = $coach_data['nationality'];
+                }
+            }
+        }
+        
+        // Add squad/players if available
+        if (function_exists('get_squad_data')) {
+            $squad_data = get_squad_data($team_id);
+            if (!empty($squad_data['squad'])) {
+                $players = array();
+                foreach ($squad_data['squad'] as $position => $position_players) {
+                    foreach ($position_players as $player) {
+                        if (!empty($player['name'])) {
+                            $player_schema = array(
+                                '@type' => 'Person',
+                                'name' => $player['name'],
+                            );
+                            
+                            if (!empty($player['position'])) {
+                                $player_schema['jobTitle'] = $player['position'];
+                            }
+                            if (!empty($player['nationality'])) {
+                                $player_schema['nationality'] = $player['nationality'];
+                            }
+                            if (!empty($player['shirt_number'])) {
+                                $player_schema['identifier'] = array(
+                                    '@type' => 'PropertyValue',
+                                    'name' => 'Jersey Number',
+                                    'value' => $player['shirt_number'],
+                                );
+                            }
+                            
+                            $players[] = $player_schema;
+                        }
+                    }
+                }
+                
+                if (!empty($players)) {
+                    $sportsteam['athlete'] = $players;
+                }
+            }
+        }
+        
+        return $sportsteam;
+    }
+
+    /**
+     * Get Article Schema for blog posts
+     */
+    protected function get_article_schema($post) {
+        if (empty($post) || !isset($post->ID)) {
+            return null;
+        }
+        
+        $post_url = get_permalink($post->ID);
+        $post_title = get_the_title($post->ID);
+        $post_excerpt = get_the_excerpt($post->ID);
+        $post_date = get_the_date('c', $post->ID);
+        $modified_date = get_the_modified_date('c', $post->ID);
+        
+        // Get featured image
+        $featured_image = '';
+        if (has_post_thumbnail($post->ID)) {
+            $featured_image = get_the_post_thumbnail_url($post->ID, 'full');
+        }
+        
+        // Get author
+        $author_id = get_the_author_meta('ID', $post->post_author);
+        $author_name = get_the_author_meta('display_name', $post->post_author);
+        $author_url = get_author_posts_url($post->post_author);
+        
+        // Get category
+        $categories = get_the_category($post->ID);
+        $category_name = !empty($categories) ? $categories[0]->name : '';
+        
+        $article = array(
+            '@type' => 'Article',
+            '@id' => $post_url . '#article',
+            'headline' => $post_title,
+            'url' => $post_url,
+            'datePublished' => $post_date,
+            'dateModified' => $modified_date,
+            'author' => array(
+                '@type' => 'Person',
+                'name' => $author_name,
+                'url' => $author_url,
+            ),
+            'publisher' => array(
+                '@id' => $this->home_url . '#organization'
+            ),
+        );
+        
+        if (!empty($post_excerpt)) {
+            $article['description'] = wp_strip_all_tags($post_excerpt);
+        }
+        
+        if (!empty($featured_image)) {
+            $article['image'] = array(
+                '@type' => 'ImageObject',
+                'url' => $featured_image,
+            );
+        }
+        
+        if (!empty($category_name)) {
+            $article['articleSection'] = $category_name;
+        }
+        
+        return $article;
     }
 }
