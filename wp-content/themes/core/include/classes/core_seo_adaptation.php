@@ -715,7 +715,7 @@ class Core_seo_adaptation
         }
 
         // Only check taxonomy archive pages
-        if (!is_tax('competitions') && !is_tax('team') && !is_tax('referees')) {git s
+        if (!is_tax('competitions') && !is_tax('team') && !is_tax('referees')) {
             return;
         }
 

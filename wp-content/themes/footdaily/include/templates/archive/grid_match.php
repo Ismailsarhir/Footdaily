@@ -10,9 +10,9 @@ if(!empty($matchweek_id) || !empty($team_id)){
         'matchweek_id' => $matchweek_id,
         'team_id' => $team_id,
         'matches_args' => $matches_args
-    ],true);
-    if(!empty($leagues['matches'])){
-        $matches = $leagues['matches'];
+    ]);
+    if(!empty($leagues['leagues']) && count($leagues['leagues']) && !empty(end($leagues['leagues'])['matches'])){
+        $matches = end($leagues['leagues'])['matches'];
     }
 }
 

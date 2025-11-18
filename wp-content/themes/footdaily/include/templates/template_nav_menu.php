@@ -8,12 +8,10 @@
 
     <nav id="site-navigation" class="header-navigation" aria-label="Main Menu">
         <?php
-        wp_nav_menu(array(
-            'theme_location' => 'primary-header-menu',
+        echo get_cached_nav_menu('Header Menu', array(
             'container'      => false,
             'menu_class'     => 'menu',
             'fallback_cb'    => false,
-            'menu'           => 'primary header',
             'menu_id'        => 'primary-header-menu',
         ));
         ?>

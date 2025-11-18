@@ -8,8 +8,7 @@
             <nav class="footer-navigation" aria-label="Footer Menu">
                 <h4 class="footer-navigation__title">Pages</h4>
                 <?php
-                wp_nav_menu(array(
-                    'theme_location' => 'primary-footer-pages-menu',
+                echo get_cached_nav_menu('Footer Pages Menu', array(
                     'container'      => false,
                     'menu_class'     => 'footer-menu',
                     'fallback_cb'    => false
@@ -20,8 +19,7 @@
             <nav class="footer-navigation" aria-label="Footer Menu">
                 <h4 class="footer-navigation__title">Trending</h4>
                 <?php
-                wp_nav_menu(array(
-                    'theme_location' => 'primary-footer-Trending-menu',
+                echo get_cached_nav_menu('Footer Trending Menu', array(
                     'container'      => false,
                     'menu_class'     => 'footer-menu',
                     'fallback_cb'    => false
@@ -32,8 +30,7 @@
             <nav class="footer-navigation" aria-label="Footer Menu">
                 <h4 class="footer-navigation__title">Legal</h4>
                 <?php
-                wp_nav_menu(array(
-                    'theme_location' => 'primary-footer-Legal-menu',
+                echo get_cached_nav_menu('Footer Legal Menu', array(
                     'container'      => false,
                     'menu_class'     => 'footer-menu',
                     'fallback_cb'    => false

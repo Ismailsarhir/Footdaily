@@ -27,6 +27,7 @@ define('TIME_CACHE_OBJECTS_TAX', 60*60*24*3);
 define('TIME_CACHE_OBJECTS_POST', 60*60*24);
 define('TIME_CACHE_OBJECTS_NEWS', 60*60*12);
 define('TIME_CACHE_OBJECTS_JOBS', 60*60*6);
+define('TIME_CACHE_MENU_ITEMS', 60*60*24*3); // 3 days for menu items
 define('TIME_BLOC_HP', 60*60);
 
 
