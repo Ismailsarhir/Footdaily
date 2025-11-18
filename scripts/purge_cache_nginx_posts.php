@@ -4,12 +4,11 @@ clear && php purge_cache_nginx_posts.php --host=tawdife.env
 */
 require(dirname(__FILE__) . '/init_script.php');
 
-global $post_types_supported;
 $offset = 0;
 $limit = 50;
 $total = 0;
 $args = [
-    'post_type'      => $post_types_supported,
+    'post_type'      => ['news','matche','post'],
     'post_status'    => 'publish',
     'posts_per_page' => $limit,
     'fields'         => 'ids',

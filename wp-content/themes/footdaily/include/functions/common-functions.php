@@ -1,5 +1,51 @@
 <?php
 
+/**
+ * Get cached menu items by menu name
+ * @param string|array $menu_name Menu name (as set in WordPress dashboard) or array with menu parameters
+ * @param array $additional_args Additional arguments for wp_nav_menu
+ * @return string Menu HTML
+ */
+function get_cached_nav_menu($menu_name = '', $additional_args = array()) {
+    // If first parameter is an array, treat it as full args (backward compatibility)
+    if (is_array($menu_name) && empty($additional_args)) {
+        $args = $menu_name;
+    } else {
+        // Use menu name as primary identifier
+        $args = array_merge(array(
+            'menu' => $menu_name,
+            'container' => false,
+            'menu_class' => '',
+            'fallback_cb' => false,
+        ), $additional_args);
+    }
+    
+    // Create cache key based on menu name/ID
+    $cache_key = 'nav_menu_v1_' . md5(serialize($args));
+    
+    $menu_html = get_data_from_cache($cache_key, 'menu_items', TIME_CACHE_MENU_ITEMS, function() use($args) {
+        ob_start();
+        wp_nav_menu($args);
+        return ob_get_clean();
+    });
+    
+    return $menu_html;
+}
+
+/**
+ * Clear menu cache when menu is updated
+ */
+function clear_menu_cache_on_update($menu_id) {
+    // Clear all menu caches by deleting the cache group
+    // This is simpler than tracking individual menu cache keys
+    global $wp_object_cache;
+    if (function_exists('wp_cache_flush_group')) {
+        wp_cache_flush_group('menu_items');
+    }
+}
+add_action('wp_update_nav_menu', 'clear_menu_cache_on_update', 10, 1);
+add_action('wp_delete_nav_menu', 'clear_menu_cache_on_update', 10, 1);
+
 function get_thumbnail_by_term($term_id,$size = 'full'){
 
   $thumb_url = '';
@@ -326,33 +372,37 @@ function get_single_match_data($matche) {
 }
 
 function ly_get_parent_competitions() {
+    // Cache get_terms query for performance
+    $cache_key = 'ly_get_parent_competitions_v1';
+    
+    $competitions = get_data_from_cache($cache_key, 'list_terms', TIME_CACHE_OBJECTS_TAX, function() {
+        $terms = get_terms([
+            'taxonomy'   => 'competitions',
+            'hide_empty' => false,
+            'parent'     => 0
+        ]);
 
-    $terms = get_terms([
-        'taxonomy'   => 'competitions',
-        'hide_empty' => false,
-        'parent'     => 0,
-        'exclude'    => [3360, 3363]
-    ]);
+        if (is_wp_error($terms) || empty($terms)) {
+            return [];
+        }
 
-    if (is_wp_error($terms) || empty($terms)) {
-        return [];
-    }
+        $competitions = [];
 
-    $competitions = [];
+        foreach ($terms as $term) {
+            $logo = get_thumbnail_by_term($term->term_id);
+            $permalink = get_term_link($term);
 
-    foreach ($terms as $term) {
+            $competitions[] = [
+                'id'        => $term->term_id,
+                'name'      => $term->name,
+                'slug'      => $term->slug,
+                'logo'      => !empty($logo) ? $logo : '',
+                'permalink' => !is_wp_error($permalink) ? $permalink : '',
+            ];
+        }
 
-        $logo = get_thumbnail_by_term($term->term_id);
-        $permalink = get_term_link($term);
-
-        $competitions[] = [
-            'id'        => $term->term_id,
-            'name'      => $term->name,
-            'slug'      => $term->slug,
-            'logo'      => !empty($logo) ? $logo : '',
-            'permalink' => !is_wp_error($permalink) ? $permalink : '',
-        ];
-    }
+        return $competitions;
+    });
 
     return $competitions;
 }

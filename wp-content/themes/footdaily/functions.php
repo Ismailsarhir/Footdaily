@@ -91,12 +91,9 @@ function enqueue_theme_styles()
   } elseif (is_single()) {
     wp_enqueue_style('single_css', TEMPLATE_DIRECTORY_URI . "/assets/css/single.css");
   }elseif (is_page()) {
-    wp_enqueue_style('page_css', TEMPLATE_DIRECTORY_URI . "/assets/css/page.css", ["global_css"]);
+  //  wp_enqueue_style('page_css', TEMPLATE_DIRECTORY_URI . "/assets/stylesheets/page.css");
   }elseif (is_archive()) {
     wp_enqueue_style('archive_css', TEMPLATE_DIRECTORY_URI . "/assets/css/archive.css", ["global_css"]);
-    if(is_tax('competitions')){
-         $has_flatpickr = true;
-    }
    if(is_tax(['team'])){
       wp_enqueue_style('archive-team_css', TEMPLATE_DIRECTORY_URI . "/assets/css/archive-team.css", ["global_css", "archive_css"]);
       wp_enqueue_script('archive-team-js', TEMPLATE_DIRECTORY_URI.'/assets/javascripts/archive_team.js', array('jquery'), null, true);
@@ -199,8 +196,7 @@ function pre_get_posts_in_pages($query){
     }elseif(is_tax('team')){
       $team = get_queried_object();
       $team_id = $team->term_id;
-      $query->set('post_type',["post"]);
-      $query->set('posts_per_page', 4);
+      $query->set('post_type',["matche"]);
     }
   }
 }
@@ -284,7 +280,7 @@ function ajax_get_data_calendar_by_day(){
   $term_id = !empty($_POST['term_id']) ? $_POST['term_id'] : 0;
   ob_start();
   if($term_id){
-    get_template_part('include/templates/archive/grid_match', null, ['date' => $date,'matchweek_id' => $term_id,'date_type' => 'full','split_by_date' => true]);
+    get_template_part('include/templates/archive/grid_match', null, ['date' => $date,'matchweek_id' => $term_id,'date_type' => 'full']);
   }else{
     get_template_part('include/templates/blocs/grid_match', null, ['date' => $date,'date_type' => 'day_name']);
   }
@@ -316,3 +312,4 @@ function footdaily_save_team_color_meta($term_id) {
         update_term_meta($term_id, 'primary_color', sanitize_hex_color($_POST['primary_color']));
     }
 }
+

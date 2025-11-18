@@ -27,6 +27,7 @@ define('TIME_CACHE_OBJECTS_TAX', 60*60*24*3);
 define('TIME_CACHE_OBJECTS_POST', 60*60*24);
 define('TIME_CACHE_OBJECTS_NEWS', 60*60*12);
 define('TIME_CACHE_OBJECTS_JOBS', 60*60*6);
+define('TIME_CACHE_MENU_ITEMS', 60*60*24*3); // 3 days for menu items
 define('TIME_BLOC_HP', 60*60);
 
 
@@ -64,8 +65,8 @@ $social_media = ['facebook','instagram','linkedin','twitter','threads','whatsapp
 
 # support themes
 global $post_types_supported,$taxonomy_supported;
-$post_types_supported = apply_filters('post_types_supported',['post', 'jobs', 'news','tutorial','faq','reviews','stories','tips','biographies','quiz','projects','sport','games','movies']);
-$taxonomy_supported = apply_filters('taxonomy_supported',['category','post_tag','tutorial_category','story_category','faq_category','projects_category','quiz_category','review_category','sport_category','tips_category','biography_category','games_category']);
+$post_types_supported = apply_filters('post_types_supported',['post','matche', 'news']);
+$taxonomy_supported = apply_filters('taxonomy_supported',['category','post_tag','competitions','team','referees']);
 
 
 add_theme_support('post-thumbnails');

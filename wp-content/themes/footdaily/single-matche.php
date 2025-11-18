@@ -9,8 +9,8 @@ $match = get_single_match_data($post );
 if ( ! $match ) :
 ?>
     <div class="match-not-found">
-        <h1>Match introuvable</h1>
-        <p>Impossible de récupérer les informations du match</p>
+        <h1>Match not found</h1>
+        <p>Unable to retrieve match information</p>
     </div>
 <?php
 else :
@@ -91,7 +91,7 @@ else :
             if (!empty($post->post_content)) {
                 echo $post->post_content;
             } else {
-                echo '<p><strong> Résumé : </strong> Aucun contenu disponible pour ce match.</p>';
+                echo '<p><strong> Summary : </strong> No content available for this match.</p>';
             }
             ?>
         </div>

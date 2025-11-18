@@ -12,7 +12,7 @@ try{
         // competition
         log_with_time("Start competition $code \n");
         $competition = $football_api->get_competitions_by_code($code);
-        $football_api->insert_competitions($competition);
+        $football_api->insert_competitions_data($competition);
         log_with_time("End competition $code  \n");
         sleep(5);
     }

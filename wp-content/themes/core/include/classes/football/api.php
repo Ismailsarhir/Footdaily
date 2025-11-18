@@ -6,7 +6,7 @@ class football_api {
     public bool $force_update = false;
     public array $teams_ids = [];
     public array $matche_ids = [];
-    public array $matche_category_ids = [];
+    public array $competition_ids = [];
     public array $referees_ids = [];
     public array $matche_day_ids = [];
     public static array $competition_codes_has_change_status = [];
@@ -207,14 +207,15 @@ class football_api {
             update_term_meta($term_id, 'fb_v4_referees_id', $data['id']);
             update_term_meta($term_id, 'nationality', $data['nationality']);
             update_term_meta($term_id, 'type', $data['type']);
+            update_term_meta($term_id, '_no_index', '1');       
             $this->referees_ids[$data['id']] = $term_id;
         }
         return $term_id;
     }
 
-    function insert_or_get_matche_category($data){
-        if(!empty($this->matche_category_ids[$data['id']])){
-            return $this->matche_category_ids[$data['id']];
+    function insert_or_get_competition($data){
+        if(!empty($this->competition_ids[$data['id']])){
+            return $this->competition_ids[$data['id']];
         }
         $term_id = $this->get_competitions_by_old_id($data['id'],'fb_v4_matche_category_id');
         $is_new = false;
@@ -244,13 +245,13 @@ class football_api {
             if(!empty($data['area']['flag']) && $flag_id = $this->upload_image_from_url($data['area']['flag'])){
                 update_term_meta($term_id, 'emblem', $flag_id);
             }
-            $this->matche_category_ids[$data['id']] = $term_id;
+            $this->competition_ids[$data['id']] = $term_id;
         }
         return $term_id;
     }
 
-    public function insert_competitions($data) {
-        $matche_category_id = $this->insert_or_get_matche_category($data);
+    public function insert_competitions_data($data) {
+        $competition_id = $this->insert_or_get_competition($data);
         if (!empty($data['seasons']) && !empty($matche_category_id)) {
             $season = !empty($data['currentSeason']) ? $data['currentSeason'] : $data['seasons'][0];
             $term_id = $this->get_competitions_by_old_id($season['id'],'fb_v4_seasons_id');
@@ -269,7 +270,7 @@ class football_api {
                     'competitions',
                     array(
                         'slug' => sanitize_title($name),
-                        'parent' => $matche_category_id,
+                        'parent' => $competition_id,
                     )
                 );
                 if (!is_wp_error($term)) {
@@ -283,6 +284,8 @@ class football_api {
                     update_term_meta($term_id, 'fb_v4_seasons_id', $season['id']);
                     update_term_meta($term_id, 'start_date', $season['startDate']);
                     update_term_meta($term_id, 'end_date', $season['endDate']);
+                    update_term_meta($term_id, '_no_indix', '1');
+                    update_term_meta($term_id, '_to_term_id', $competition_id);
                 }
                 update_term_meta($term_id, 'current_matchday', $season['currentMatchday']);
             }
@@ -497,7 +500,7 @@ class football_api {
                 }
 
                 // season #2
-                if(!empty($match['season'])){
+                if(!empty($match['season']) && !empty($competition_id)){
                     $season_id = $this->get_competitions_by_old_id($match['season']['id'],'fb_v4_seasons_id');
                     if(!empty($season_id)){
                         $matche_category_ids[] = $season_id;
@@ -516,6 +519,7 @@ class football_api {
                                 'old_id' => $match['season']['id'].'_day_'.$match['matchday'],
                                 'matchday' => $match['matchday'],
                                 'slug' => $slug,
+                                'competition_id' => $competition_id,
                             ];
                             $matche_day_id = $this->insert_or_get_matche_day($match_day_data);
                             if(!empty($matche_day_id)){
@@ -609,6 +613,8 @@ class football_api {
         if(!empty($term_id) && is_numeric($term_id) && ($is_new || $this->force_update)){
             update_term_meta($term_id, 'old_id', $data['old_id']);
             update_term_meta($term_id, 'matchday', $data['matchday']);
+            update_term_meta($term_id, '_no_indix', '1');
+            update_term_meta($term_id, '_to_term_id', $data['competition_id']);
             $this->matche_day_ids[$data['old_id']] = $term_id;
         }
         return $term_id;
