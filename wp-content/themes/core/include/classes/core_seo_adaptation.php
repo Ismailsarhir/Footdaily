@@ -82,6 +82,12 @@ class Core_seo_adaptation
         add_action('update_option_blogdescription', [$this, 'clear_global_schema_cache'], 10, 2);
         add_action('update_option_site_icon', [$this, 'clear_global_schema_cache'], 10, 2);
         add_action('customize_save_after', [$this, 'clear_global_schema_cache_on_customize_save']);
+        
+        // Redirect terms with _no_index meta to _to_term_id
+        add_action('template_redirect', [$this, 'redirect_no_index_terms'], 1);
+        
+        // Exclude terms with _no_index meta from Yoast SEO sitemaps
+        add_filter('wpseo_sitemap_entry', [$this, 'exclude_no_index_terms_from_sitemap'], 10, 3);
 
         # FEED
         add_filter( 'bloginfo_rss', [$this,'custom_feed_link' ],10,2);
@@ -676,6 +682,81 @@ class Core_seo_adaptation
      */
     public function clear_global_schema_cache_on_customize_save() {
         $this->clear_global_schema_cache();
+    }
+
+    /**
+     * Exclude terms with _no_index meta from Yoast SEO sitemaps
+     */
+    public function exclude_no_index_terms_from_sitemap($url, $type, $object) {
+        // Only process term entries
+        if ($type !== 'term' || !isset($object->term_id)) {
+            return $url;
+        }
+
+        // Check if this term has _no_index meta
+        $no_index = get_term_meta($object->term_id, '_no_index', true);
+        
+        if (!empty($no_index)) {
+            // Return empty array to exclude from sitemap
+            return array();
+        }
+
+        return $url;
+    }
+
+    /**
+     * Redirect terms with _no_index meta to _to_term_id (301 redirect)
+     * Only works for taxonomy archive pages (competitions and team)
+     */
+    public function redirect_no_index_terms() {
+        // Skip in admin
+        if (is_admin()) {
+            return;
+        }
+
+        // Only check taxonomy archive pages
+        if (!is_tax('competitions') && !is_tax('team') && !is_tax('referees')) {git s
+            return;
+        }
+
+        $term = get_queried_object();
+        
+        if (!$term || !isset($term->term_id)) {
+            return;
+        }
+
+        // Check if this term has _no_index meta
+        $no_index = get_term_meta($term->term_id, '_no_index', true);
+        
+        if (empty($no_index)) {
+            return;
+        }
+
+        // Get the term ID to redirect to
+        $to_term_id = get_term_meta($term->term_id, '_to_term_id', true);
+        
+        if (empty($to_term_id) || !is_numeric($to_term_id)) {
+            return;
+        }
+
+        $to_term_id = intval($to_term_id);
+        $to_term = get_term($to_term_id);
+        
+        if (!$to_term || is_wp_error($to_term)) {
+            return;
+        }
+
+        // Get the taxonomy for the redirect term
+        $taxonomy = isset($to_term->taxonomy) ? $to_term->taxonomy : $term->taxonomy;
+        $redirect_url = get_term_link($to_term_id, $taxonomy);
+        
+        if (is_wp_error($redirect_url)) {
+            return;
+        }
+
+        // Perform 301 redirect
+        wp_redirect($redirect_url, 301);
+        exit;
     }
 
     /**
