@@ -6,8 +6,14 @@ if ($term && !is_wp_error($term)) {
 
     // Fetch your meta values
     $thumb_url = get_thumbnail_by_term($term_id, 'full');
-    $primary_color = get_term_meta($term_id, 'primary-color', true);
-    $secondary_color = get_term_meta($term_id, 'secondary-color', true);
+
+    if($term->taxonomy == 'competitions'){
+        $primary_color = get_term_meta($term_id, 'primary-color', true);
+        $secondary_color = get_term_meta($term_id, 'secondary-color', true);
+    }else{
+        $primary_color = get_term_meta($term_id, 'primary_color', true);
+        $secondary_color = get_term_meta($term_id, 'secondary_color', true);
+    }
 }
 ?>
 
