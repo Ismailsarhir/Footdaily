@@ -88,7 +88,7 @@ class Core_seo_adaptation
         
         // Exclude terms with _no_index meta from Yoast SEO sitemaps
         add_filter('wpseo_sitemap_entry', [$this, 'exclude_no_index_terms_from_sitemap'], 10, 3);
-
+        
         # FEED
         add_filter( 'bloginfo_rss', [$this,'custom_feed_link' ],10,2);
     }
@@ -430,6 +430,16 @@ class Core_seo_adaptation
         } elseif (is_category() || is_tax()) {
             $tag_to_add = ['index', 'follow'];
             $tag_to_remove = ['noindex', 'nofollow'];
+            if(is_tax('competitions')){
+                $competition = get_queried_object();
+                if(!empty($competition->parent)){
+                    $tag_to_add = ['noindex', 'nofollow'];
+                    $tag_to_remove = ['index', 'follow'];
+                }
+            }elseif(is_tax('referees')){
+                $tag_to_add = ['noindex', 'nofollow'];
+                $tag_to_remove = ['index', 'follow'];
+            }
         } elseif (is_search() || is_author() || is_404()) {
             $tag_to_add = ['noindex', 'nofollow'];
             $tag_to_remove = ['index', 'follow'];
@@ -686,11 +696,21 @@ class Core_seo_adaptation
 
     /**
      * Exclude terms with _no_index meta from Yoast SEO sitemaps
+     * Also exclude child terms from competitions taxonomy (only include parents)
      */
     public function exclude_no_index_terms_from_sitemap($url, $type, $object) {
         // Only process term entries
         if ($type !== 'term' || !isset($object->term_id)) {
             return $url;
+        }
+
+        // For competitions taxonomy, exclude child terms (only include parent terms)
+        if (isset($object->taxonomy) && $object->taxonomy === 'competitions') {
+            // If term has a parent, it's a child term - exclude it
+            if (!empty($object->parent) && $object->parent > 0) {
+                // Return empty array to exclude from sitemap
+                return array();
+            }
         }
 
         // Check if this term has _no_index meta
@@ -715,7 +735,7 @@ class Core_seo_adaptation
         }
 
         // Only check taxonomy archive pages
-        if (!is_tax('competitions') && !is_tax('team') && !is_tax('referees')) {
+        if (!is_tax('competitions')) {
             return;
         }
 
@@ -725,38 +745,29 @@ class Core_seo_adaptation
             return;
         }
 
-        // Check if this term has _no_index meta
-        $no_index = get_term_meta($term->term_id, '_no_index', true);
-        
-        if (empty($no_index)) {
-            return;
+        // For competitions taxonomy, handle child terms specially
+        if(is_tax('competitions')){
+            // If term has a parent (it's a child term)
+            if(!empty($term->parent)){
+                // First check if _to_term_id meta is explicitly set
+                $to_term_id = get_term_meta($term->term_id, '_to_term_id', true);
+                if(!empty($to_term_id)){
+                    $to_term = get_term($to_term_id);
+                    $taxonomy = isset($to_term->taxonomy) ? $to_term->taxonomy : 'competitions';
+                    $redirect_url = get_term_link($to_term_id, $taxonomy);
+                } else {
+                    // If _to_term_id is not set, redirect to immediate parent (not grandparent)
+                    $to_term_id = intval($term->parent);
+                    $redirect_url = get_term_link($to_term_id, 'competitions');
+                }
+                
+                // Perform redirect if URL is valid
+                if (!empty($redirect_url) && !is_wp_error($redirect_url)) {
+                    wp_redirect($redirect_url, 301);
+                    exit;
+                }
+            }
         }
-
-        // Get the term ID to redirect to
-        $to_term_id = get_term_meta($term->term_id, '_to_term_id', true);
-        
-        if (empty($to_term_id) || !is_numeric($to_term_id)) {
-            return;
-        }
-
-        $to_term_id = intval($to_term_id);
-        $to_term = get_term($to_term_id);
-        
-        if (!$to_term || is_wp_error($to_term)) {
-            return;
-        }
-
-        // Get the taxonomy for the redirect term
-        $taxonomy = isset($to_term->taxonomy) ? $to_term->taxonomy : $term->taxonomy;
-        $redirect_url = get_term_link($to_term_id, $taxonomy);
-        
-        if (is_wp_error($redirect_url)) {
-            return;
-        }
-
-        // Perform 301 redirect
-        wp_redirect($redirect_url, 301);
-        exit;
     }
 
     /**
