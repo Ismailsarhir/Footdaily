@@ -12,7 +12,7 @@ if ($term && !is_wp_error($term)) {
         $secondary_color = get_term_meta($term_id, 'secondary-color', true);
     }else{
         $primary_color = get_term_meta($term_id, 'primary_color', true);
-        $secondary_color = get_term_meta($term_id, 'secondary_color', true);
+        $secondary_color = $primary_color;
     }
 }
 ?>
