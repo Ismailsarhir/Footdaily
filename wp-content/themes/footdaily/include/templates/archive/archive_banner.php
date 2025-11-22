@@ -24,7 +24,7 @@ if ($term && !is_wp_error($term)) {
     ">
     <div class="archive-banner_content">
         <?php if(!empty($thumb_url)): ?>
-            <img src="<?php echo esc_url($thumb_url); ?>" alt="<?php echo esc_attr($term->name); ?>" class="archive-banner_image">
+            <img src="<?php echo esc_url($thumb_url); ?>" alt="<?php echo esc_attr($term->name); ?>" class="archive-banner_image" loading="lazy">
         <?php endif; ?>
 
         <h1 class="archive-banner_title"><?php echo esc_html($term->name); ?></h1>

@@ -11,7 +11,7 @@ if(!empty($leagues)) :
             <!-- League Header -->
             <div class="league-header <?php echo esc_attr($league_data['term']->slug); ?>">
                 <div class="league-logo">
-                    <img src="<?php echo esc_url($league_data['logo']); ?>" alt="<?php echo esc_attr($league_name); ?> Logo">
+                    <img src="<?php echo esc_url($league_data['logo']); ?>" alt="<?php echo esc_attr($league_name); ?> Logo" loading="lazy">
                 </div>
                 <a href="<?php echo esc_attr($league_data['term']->permalink); ?>">
                     <span class="league-name"><?php echo esc_html($league_name); ?></span>

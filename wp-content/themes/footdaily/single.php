@@ -79,7 +79,7 @@ $is_live_content = false;
                     </div>
 
                     <?php if (!empty($featured['large'])) : ?>
-                        <img class="post-image" src="<?php echo esc_url($featured['large']); ?>" alt="">
+                        <img class="post-image" src="<?php echo esc_url($featured['large']); ?>" alt="" loading="lazy">
                     <?php endif; ?>
 
                     <div class="post-content">

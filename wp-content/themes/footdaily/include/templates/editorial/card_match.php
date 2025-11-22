@@ -13,7 +13,7 @@ $match['away_team'] = get_term_meta($match['away_id'], $meta_key, true);
             <span class="team-name"><?php echo esc_html($match['home_team']); ?></span>
         </div>
         <div class="team-logo">
-            <img src="<?php echo esc_url($match['home_logo']); ?>" alt="<?php echo esc_attr($match['home_team']); ?> Logo">
+            <img src="<?php echo esc_url($match['home_logo']); ?>" alt="<?php echo esc_attr($match['home_team']); ?> Logo" loading="lazy">
         </div>
     </div>
 
@@ -33,7 +33,7 @@ $match['away_team'] = get_term_meta($match['away_id'], $meta_key, true);
 
     <div class="team team--away">
         <div class="team-logo">
-            <img src="<?php echo esc_url($match['away_logo']); ?>" alt="<?php echo esc_attr($match['away_team']); ?> Logo">
+            <img src="<?php echo esc_url($match['away_logo']); ?>" alt="<?php echo esc_attr($match['away_team']); ?> Logo" loading="lazy">
         </div>
         <div class="team-info">
             <span class="team-name"><?php echo esc_html($match['away_team']); ?></span>

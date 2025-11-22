@@ -93,7 +93,7 @@ add_filter('the_content', 'for_each_link_in_content');
 
 
 ## Filters
-add_filter('post_thumbnail_html', 'custom_get_post_thumbnail', 10, 5);
+// add_filter('post_thumbnail_html', 'custom_get_post_thumbnail', 10, 5);
 add_filter('get_pagenum_link', 'set_pagination_args',11);
 
 
@@ -339,12 +339,13 @@ function custom_get_post_thumbnail($html, $post_id, $post_thumbnail_id, $size, $
   $thumbnail_url = wp_get_attachment_image_url($post_thumbnail_id, $size);
 
   $attr = is_array($attr) ? $attr : [];
-  if((!isset($attr['loading']) || $attr['loading'] === false) && !empty($thumbnail_url)){
+  // Add lazy loading by default unless explicitly set
+  if(!isset($attr['loading'])){
+    $attr['loading'] = 'lazy';
+  }
+  // Use native lazy loading with actual image src
+  if(!empty($thumbnail_url)){
     $attr['src'] = $thumbnail_url;
-  }elseif(!empty($thumbnail_url)){
-    $placeholder_src = !core_wp_is_mobile() ? TEMPLATE_DIRECTORY_URI . "/assets/images/placeholder.png" : TEMPLATE_DIRECTORY_URI . "/assets/images/placeholder_small.png";
-    $attr['src'] = $placeholder_src;
-    $attr['data-src'] = $thumbnail_url ? $thumbnail_url : $placeholder_src;
   }else{
     $attr['src'] = !core_wp_is_mobile() ? TEMPLATE_DIRECTORY_URI . "/assets/images/placeholder.png" : TEMPLATE_DIRECTORY_URI . "/assets/images/placeholder_small.png";
   }

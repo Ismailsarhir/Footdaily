@@ -8,7 +8,7 @@ if (!empty($parents)): ?>
             <?php foreach ($parents as $comp): ?>
                 <a class="competition-item <?php echo esc_attr($comp['slug']); ?>" href="<?php echo esc_url($comp['permalink']); ?>">
                     <?php if (!empty($comp['logo'])): ?>
-                        <img src="<?php echo esc_url($comp['logo']); ?>" alt="<?php echo esc_attr($comp['name']); ?>">
+                        <img src="<?php echo esc_url($comp['logo']); ?>" alt="<?php echo esc_attr($comp['name']); ?>" loading="lazy">
                     <?php endif; ?>
                     <?php echo esc_html($comp['name']); ?>
                 </a>

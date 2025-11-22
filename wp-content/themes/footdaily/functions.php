@@ -59,6 +59,8 @@ add_filter('show_widget_wraper', 'remove_widget_text_wrapper', 3, 10);
 add_filter('template_include', 'redirect_page_to_single_template');
 add_filter('wp_get_attachment_url', 'cdn_images_links');
 add_filter('the_content_each_link', 'use_cdn_file_in_images_content');
+add_filter('wp_get_attachment_image_attributes', 'add_lazy_loading_to_attachment_images', 10, 3);
+add_filter('the_content', 'add_lazy_loading_to_content_images', 999);
 
 
 
@@ -76,6 +78,42 @@ function use_cdn_file_in_images_content($tag_a)
 
 function cdn_images_links($url) {
   return cdn_file_footdaily($url);
+}
+
+/**
+ * Add lazy loading to WordPress attachment images
+ */
+function add_lazy_loading_to_attachment_images($attr, $attachment, $size) {
+  // Only add lazy loading if not already set
+  if (!isset($attr['loading'])) {
+    $attr['loading'] = 'lazy';
+  }
+  return $attr;
+}
+
+/**
+ * Add lazy loading to images in post content
+ */
+function add_lazy_loading_to_content_images($content) {
+  // Skip if in admin or if content is empty
+  if (is_admin() || empty($content)) {
+    return $content;
+  }
+  
+  // Pattern to match img tags that don't already have loading attribute
+  $pattern = '/<img((?![^>]*loading=)[^>]*)>/i';
+  
+  $content = preg_replace_callback($pattern, function($matches) {
+    $img_tag = $matches[0];
+    // Check if loading attribute already exists
+    if (stripos($img_tag, 'loading=') === false) {
+      // Add loading="lazy" before the closing >
+      $img_tag = str_replace('>', ' loading="lazy">', $img_tag);
+    }
+    return $img_tag;
+  }, $content);
+  
+  return $content;
 }
 
 
