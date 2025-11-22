@@ -1,5 +1,4 @@
 <?php
-
 class Seo_adaptation extends Core_seo_adaptation
 {
     private static $instance;

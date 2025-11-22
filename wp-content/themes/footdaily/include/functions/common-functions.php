@@ -1,5 +1,4 @@
 <?php
-
 /**
  * Get cached menu items by menu name
  * @param string|array $menu_name Menu name (as set in WordPress dashboard) or array with menu parameters
