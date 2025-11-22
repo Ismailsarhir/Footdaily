@@ -1,5 +1,4 @@
 <?php
-
 class footdaily_widgets extends core_widgets
 {
 

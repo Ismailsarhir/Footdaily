@@ -1,6 +1,4 @@
 <?php
-
-
 class Google_tag_manager extends Core_google_tag_manager
 {
 	private static $instance;

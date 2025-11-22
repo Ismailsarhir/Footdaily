@@ -1,4 +1,3 @@
-
 <?php
 global $web_config;
 $web_config = [

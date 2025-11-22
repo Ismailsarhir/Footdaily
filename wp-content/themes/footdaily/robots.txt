@@ -1,0 +1,44 @@
+User-agent: *
+Disallow: */feed/
+Disallow: /?attachment_id=
+Disallow: /?post_type=
+Disallow: /author/
+Disallow: /*/xmlrpc.php
+Disallow: /*/wp-*.php
+Disallow: /*/trackback/
+Disallow: /*?wptheme=
+Disallow: /*?comments=
+Disallow: /*?replytocom
+Disallow: /*/comment-page-
+Disallow: /*?s=
+Disallow: /*?*preview_id=*
+Disallow: /acqui/
+Disallow: /tag/*
+Disallow: /?p=
+Disallow: /page/
+Disallow: /competition/season-20*
+
+Allow: /*/wp-content/themes/*/assets/
+Allow: /*/wp-content/themes/**/*.css
+Allow: /*/wp-content/themes/**/*.js
+Allow: /*/wp-content/themes/**/*.png
+Allow: /*/wp-content/themes/**/*.jpg
+Allow: /*/wp-content/themes/**/*.webp
+
+Sitemap: https://www.footdaily.com/sitemap_index.xml
+Sitemap: https://www.footdaily.com/post-sitemap.xml
+Sitemap: https://www.footdaily.com/matche-sitemap.xml
+Sitemap: https://www.footdaily.com/competitions-sitemap.xml
+Sitemap: https://www.footdaily.com/team-sitemap.xml
+
+User-agent: grapeshot
+Disallow: /
+
+User-agent: AhrefsBot
+Disallow: /
+
+User-agent: SemrushBot
+Disallow: /
+
+User-agent: MJ12bot
+Disallow: /
