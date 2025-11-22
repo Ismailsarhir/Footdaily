@@ -1,7 +1,7 @@
 <?php
 define('PATH_TEMPLATE_CORE' , get_theme_root() . '/core');
 define('PATH_URI_TEMPLATE_CORE', get_theme_root_uri() . '/core');
-define('TEMPLATE_DIRECTORY_URI_CDN', str_replace('//footdaily.com/wp-content','//file.footdaily.com/wp-content',get_template_directory_uri()));
+define('TEMPLATE_DIRECTORY_URI_CDN', str_replace('//www.footdaily.com/wp-content','//file.footdaily.com/wp-content',get_template_directory_uri()));
 
 global $footdaily_widgets,$categories_custom_fields,$seo_adaptation,$placeholders;
 
@@ -64,7 +64,7 @@ add_filter('the_content_each_link', 'use_cdn_file_in_images_content');
 
 function cdn_file_footdaily($url){
   if(!is_admin() && IS_PROD){
-    $url = str_replace('//footdaily.com/wp-content/uploads', '//file.footdaily.com/wp-content/uploads', $url);
+    $url = str_replace('//www.footdaily.com/wp-content/uploads', '//file.footdaily.com/wp-content/uploads', $url);
   }
   return $url;
 }
@@ -98,44 +98,44 @@ function footdaily_register_image_sizes() {
 
 function enqueue_theme_styles()
 {
-  wp_enqueue_style('global_css', TEMPLATE_DIRECTORY_URI . "/assets/css/global.css");
-  wp_enqueue_script('slick-js', TEMPLATE_DIRECTORY_URI.'/assets/libraries/slick/slick.min.js', array('jquery'), null, true);
+  wp_enqueue_style('global_css', TEMPLATE_DIRECTORY_URI_CDN . "/assets/css/global.css");
+  wp_enqueue_script('slick-js', TEMPLATE_DIRECTORY_URI_CDN.'/assets/libraries/slick/slick.min.js', array('jquery'), null, true);
   $has_flatpickr = false;
   if (is_home()) {
    $has_flatpickr = true;
-   wp_enqueue_style('home_css', TEMPLATE_DIRECTORY_URI . "/assets/css/home.css", ["global_css"]);   
+   wp_enqueue_style('home_css', TEMPLATE_DIRECTORY_URI_CDN . "/assets/css/home.css", ["global_css"]);   
   }elseif (! is_admin() && is_singular( 'matche' )) {
-    wp_enqueue_style('single_css', TEMPLATE_DIRECTORY_URI . "/assets/css/single-matche.css", ["global_css"]);
+    wp_enqueue_style('single_css', TEMPLATE_DIRECTORY_URI_CDN . "/assets/css/single-matche.css", ["global_css"]);
   } elseif (is_single()) {
-    wp_enqueue_style('single_css', TEMPLATE_DIRECTORY_URI . "/assets/css/single.css");
+    wp_enqueue_style('single_css', TEMPLATE_DIRECTORY_URI_CDN . "/assets/css/single.css");
   }elseif (is_page()) {
-  //  wp_enqueue_style('page_css', TEMPLATE_DIRECTORY_URI . "/assets/stylesheets/page.css");
+  //  wp_enqueue_style('page_css', TEMPLATE_DIRECTORY_URI_CDN . "/assets/stylesheets/page.css");
   }elseif (is_archive()) {
-    wp_enqueue_style('archive_css', TEMPLATE_DIRECTORY_URI . "/assets/css/archive.css", ["global_css"]);
+    wp_enqueue_style('archive_css', TEMPLATE_DIRECTORY_URI_CDN . "/assets/css/archive.css", ["global_css"]);
    if(is_tax(['team','competitions'])){
       $has_flatpickr = true;
       if(is_tax('team')){
-        wp_enqueue_style('archive-team_css', TEMPLATE_DIRECTORY_URI . "/assets/css/archive-team.css", ["global_css", "archive_css"]);
-        wp_enqueue_script('archive-team-js', TEMPLATE_DIRECTORY_URI.'/assets/javascripts/archive_team.js', array('jquery'), null, true);
+        wp_enqueue_style('archive-team_css', TEMPLATE_DIRECTORY_URI_CDN . "/assets/css/archive-team.css", ["global_css", "archive_css"]);
+        wp_enqueue_script('archive-team-js', TEMPLATE_DIRECTORY_URI_CDN.'/assets/javascripts/archive_team.js', array('jquery'), null, true);
       }
    }
   } elseif (is_search()) {
   //  wp_enqueue_style('search_css', TEMPLATE_DIRECTORY_URI . "/assets/stylesheets/search.css");
   } elseif (is_404()) {
-   wp_enqueue_style('404_css', TEMPLATE_DIRECTORY_URI . "/assets/css/404.css");
+   wp_enqueue_style('404_css', TEMPLATE_DIRECTORY_URI_CDN . "/assets/css/404.css");
   }
 
   if($has_flatpickr){
-   wp_enqueue_script('flatpickr', TEMPLATE_DIRECTORY_URI.'/assets/libraries/flatpickr/flatpickr.js', [], null, true);
-   wp_enqueue_style('flatpickr-css', TEMPLATE_DIRECTORY_URI.'/assets/libraries/flatpickr/flatpickr.min.css');
+   wp_enqueue_script('flatpickr', TEMPLATE_DIRECTORY_URI_CDN.'/assets/libraries/flatpickr/flatpickr.js', [], null, true);
+   wp_enqueue_style('flatpickr-css', TEMPLATE_DIRECTORY_URI_CDN.'/assets/libraries/flatpickr/flatpickr.min.css');
   }
 }
 
 
 function core_enqueue_css_js(): void
 {
-  wp_enqueue_script('footdaily-lazyloading', TEMPLATE_DIRECTORY_URI . '/assets/javascripts/lazyload.min.js', array('jquery'), CACHE_VERSION_CDN, true);
-  wp_enqueue_script('core_main_js', TEMPLATE_DIRECTORY_URI . '/assets/javascripts/main.js', array('jquery'), CACHE_VERSION_CDN, true);
+  wp_enqueue_script('footdaily-lazyloading', TEMPLATE_DIRECTORY_URI_CDN . '/assets/javascripts/lazyload.min.js', array('jquery'), CACHE_VERSION_CDN, true);
+  wp_enqueue_script('core_main_js', TEMPLATE_DIRECTORY_URI_CDN . '/assets/javascripts/main.js', array('jquery'), CACHE_VERSION_CDN, true);
 }
 
 
@@ -279,7 +279,7 @@ function competition_save_color_fields($term_id) {
 
 function matches_calendar_enqueue() {
     if(is_wp_home() || is_tax(['team','competitions'])){
-      wp_enqueue_script('matches_calendar-script', TEMPLATE_DIRECTORY_URI. '/assets/javascripts/matches_calendar.js', array('jquery'), CACHE_VERSION_CDN, true);
+      wp_enqueue_script('matches_calendar-script', TEMPLATE_DIRECTORY_URI_CDN. '/assets/javascripts/matches_calendar.js', array('jquery'), CACHE_VERSION_CDN, true);
       // Capture output of your placeholder template
       ob_start();
       get_template_part('include/templates/blocs/grid_match_placeholder');
