@@ -4,13 +4,14 @@ global $wp_query,$placeholders;
 $articles = $wp_query->posts;
 
 if(!empty($articles)){     
+    $desktop_size = 'thumbnail_610_350';
+    $mobile_size = 'thumbnail_460_260';
+    $size = core_wp_is_mobile() ? $mobile_size : $desktop_size;
     ?> 
     <div class="row">
         <?php foreach ($articles as $article): 
                 $article->permalink = get_permalink($article);
-
-                $image_size = 'post-thumbnail';
-                $article->image_url = get_thumbnail_by_post($article, $image_size);
+                $article->image_url = get_thumbnail_by_post($article, $size);
 
                 $cats = get_the_category($article->ID);
                 if(!empty($cats)){

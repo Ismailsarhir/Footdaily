@@ -30,8 +30,8 @@ $is_live_content = false;
                 $featured = [];
                 // Use appropriate size based on device
                 $desktop_size = 'thumbnail_720_420'; // single desktop
-                $mobile_size = 'thumbnail_380_210'; // single mobile
-                $size = function_exists('core_wp_is_mobile') && core_wp_is_mobile() ? $mobile_size : $desktop_size;
+                $mobile_size = 'thumbnail_610_350'; // single mobile
+                $size = core_wp_is_mobile() ? $mobile_size : $desktop_size;
                 $featured_url = get_thumbnail_by_post($id, $size);
                 if (!empty($featured_url)) {
                     $featured['large'] = $featured_url;

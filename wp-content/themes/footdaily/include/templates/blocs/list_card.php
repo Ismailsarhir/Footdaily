@@ -11,13 +11,15 @@ if(empty($articles)){
 <h2 class="default-title small">Articles</h2>
 <div class="row">
     <?php
+    $desktop_size = 'thumbnail_610_350';
+    $mobile_size = 'thumbnail_460_260';
+    $size = core_wp_is_mobile() ? $mobile_size : $desktop_size;
 
     foreach ($articles as $article):
 
         $article->permalink = get_permalink($article);
 
-        $image_size = 'post-thumbnail';
-        $image_url = get_thumbnail_by_post($article, $image_size);
+        $image_url = get_thumbnail_by_post($article, $size);
         $article->image_url = $image_url;
 
         $cats = get_the_category($article->ID);
