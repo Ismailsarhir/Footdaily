@@ -4,7 +4,16 @@ $(document).ready(function($) {
     $('.header-button').on('click', function () {
         $('.header').toggleClass('open');
     });
-
+    $('.marquee-track').slick({
+        autoplay: true,
+        autoplaySpeed: 0,
+        speed: 2500,
+        cssEase: 'linear',
+        infinite: true,
+        arrows: false,
+        dots: false,
+        variableWidth: true
+    });
     matches_local_times();
 });
 

@@ -100,7 +100,6 @@ function enqueue_theme_styles()
 {
   wp_enqueue_style('global_css', TEMPLATE_DIRECTORY_URI . "/assets/css/global.css");
   wp_enqueue_script('slick-js', TEMPLATE_DIRECTORY_URI.'/assets/libraries/slick/slick.min.js', array('jquery'), null, true);
-  wp_enqueue_script('competition_list-js', TEMPLATE_DIRECTORY_URI.'/assets/javascripts/competition_list.js', array('jquery', 'slick-js'), null, true);
   $has_flatpickr = false;
   if (is_home()) {
    $has_flatpickr = true;
@@ -113,9 +112,12 @@ function enqueue_theme_styles()
   //  wp_enqueue_style('page_css', TEMPLATE_DIRECTORY_URI . "/assets/stylesheets/page.css");
   }elseif (is_archive()) {
     wp_enqueue_style('archive_css', TEMPLATE_DIRECTORY_URI . "/assets/css/archive.css", ["global_css"]);
-   if(is_tax(['team'])){
-      wp_enqueue_style('archive-team_css', TEMPLATE_DIRECTORY_URI . "/assets/css/archive-team.css", ["global_css", "archive_css"]);
-      wp_enqueue_script('archive-team-js', TEMPLATE_DIRECTORY_URI.'/assets/javascripts/archive_team.js', array('jquery'), null, true);
+   if(is_tax(['team','competitions'])){
+      $has_flatpickr = true;
+      if(is_tax('team')){
+        wp_enqueue_style('archive-team_css', TEMPLATE_DIRECTORY_URI . "/assets/css/archive-team.css", ["global_css", "archive_css"]);
+        wp_enqueue_script('archive-team-js', TEMPLATE_DIRECTORY_URI.'/assets/javascripts/archive_team.js', array('jquery'), null, true);
+      }
    }
   } elseif (is_search()) {
   //  wp_enqueue_style('search_css', TEMPLATE_DIRECTORY_URI . "/assets/stylesheets/search.css");
