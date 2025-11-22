@@ -53,7 +53,7 @@ else :
             <article class="team team-home" aria-labelledby="team-home-name" style="<?php if ($home_color) echo '--team-color:' . esc_attr($home_color) . ';'; ?>">
                 <a href="<?= esc_url( $home_url ); ?>">
                     <figure>
-                        <img src="<?= esc_url( $home_logo ); ?>" alt="<?= esc_attr( $match['home_team'] ); ?> logo" width="80" height="80">
+                        <img src="<?= esc_url( $home_logo ); ?>" alt="<?= esc_attr( $match['home_team'] ); ?> logo" width="80" height="80" loading="lazy">
                         <figcaption id="team-home-name"><?= esc_html( $match['home_team'] ); ?></figcaption>
                     </figure>
                 </a>
@@ -77,7 +77,7 @@ else :
             <article class="team team-away" aria-labelledby="team-away-name" style="<?php if ($away_color) echo '--team-color:' . esc_attr($away_color) . ';'; ?>">
                 <a href="<?= esc_url( $away_url ); ?>">
                     <figure>
-                        <img src="<?= esc_url( $away_logo ); ?>" alt="<?= esc_attr( $match['away_team'] ); ?> logo" width="80" height="80">
+                        <img src="<?= esc_url( $away_logo ); ?>" alt="<?= esc_attr( $match['away_team'] ); ?> logo" width="80" height="80" loading="lazy">
                         <figcaption id="team-away-name"><?= esc_html( $match['away_team'] ); ?></figcaption>
                     </figure>
                 </a>
