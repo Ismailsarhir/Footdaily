@@ -6,10 +6,10 @@ define('TEMPLATE_DIRECTORY_URI_CDN', str_replace('//footdaily.com/wp-content','/
 global $footdaily_widgets,$categories_custom_fields,$seo_adaptation,$placeholders;
 
 $placeholders = [
-  'post-thumbnail' => '',
-  'thumbnail_460_260' => '', // cards home desktop
-  'thumbnail_720_420' => '', // single desktop
-  'thumbnail_380_210' => '', // single mobile & cards home mobile
+  'post-thumbnail' => TEMPLATE_DIRECTORY_URI_CDN . "/assets/images/placeholders/post-thumnail.png",
+  'thumbnail_460_260' =>  TEMPLATE_DIRECTORY_URI_CDN . "/assets/images/placeholders/thumbnail_460_260.png", // cards home mobile && single mobile
+  'thumbnail_610_350' => TEMPLATE_DIRECTORY_URI_CDN . "/assets/images/placeholders/thumbnail_610_350.png", // cards home desktop
+  'thumbnail_720_420' => TEMPLATE_DIRECTORY_URI_CDN . "/assets/images/placeholders/thumbnail_720_420.png", // single desktop
 ];
 
 require_once PATH_TEMPLATE_CORE . '/core_functions.php';

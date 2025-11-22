@@ -2,6 +2,7 @@
     &-list {
         display: flex;
         align-items: center;
+        flex-wrap: wrap;
         gap: 5px;
         margin-bottom: 16px;
         list-style: none;
