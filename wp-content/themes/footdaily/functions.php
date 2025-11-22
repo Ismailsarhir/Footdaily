@@ -34,6 +34,7 @@ $seo_adaptation = Seo_adaptation::get_instance();
 $google_tag_manager = Google_tag_manager::get_instance();
 $class_matches = core_matches::get_instance();
 
+add_action('after_setup_theme', 'footdaily_register_image_sizes');
 add_action('wp_enqueue_scripts', 'enqueue_theme_styles');
 add_action('wp_enqueue_scripts', 'core_enqueue_css_js', 9);
 add_action('admin_init', 'shortcodes_fields');
@@ -79,6 +80,20 @@ function cdn_images_links($url) {
 
 
 textboxes_metas_seo('post');
+
+/**
+ * Register custom image sizes for the theme
+ */
+function footdaily_register_image_sizes() {
+  // Cards home desktop
+  add_image_size('thumbnail_460_260', 460, 260, true);
+  
+  // Single desktop
+  add_image_size('thumbnail_720_420', 720, 420, true);
+  
+  // Single mobile & cards home mobile
+  add_image_size('thumbnail_380_210', 380, 210, true);
+}
 
 function enqueue_theme_styles()
 {
