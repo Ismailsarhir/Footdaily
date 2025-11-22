@@ -28,12 +28,13 @@ $is_live_content = false;
 
                 // Image à la une
                 $featured = [];
-                $thumb_id = get_post_thumbnail_id($id);
-                if ($thumb_id) {
-                    foreach (['full', 'large', 'medium', 'thumbnail'] as $size) {
-                        $src = wp_get_attachment_image_src($thumb_id, $size);
-                        if ($src) $featured[$size] = $src[0];
-                    }
+                // Use appropriate size based on device
+                $desktop_size = 'thumbnail_720_420'; // single desktop
+                $mobile_size = 'thumbnail_380_210'; // single mobile
+                $size = function_exists('core_wp_is_mobile') && core_wp_is_mobile() ? $mobile_size : $desktop_size;
+                $featured_url = get_thumbnail_by_post($id, $size);
+                if (!empty($featured_url)) {
+                    $featured['large'] = $featured_url;
                 }
 
         ?>

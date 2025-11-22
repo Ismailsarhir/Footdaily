@@ -61,6 +61,36 @@ function get_thumbnail_by_term($term_id,$size = 'full'){
   return $thumb_url;
 }
 
+function get_thumbnail_by_post($post = null, $size = 'post-thumbnail'){
+  global $placeholders;
+  
+  // Get post object
+  if (is_null($post)) {
+    global $post;
+  } elseif (is_numeric($post)) {
+    $post = get_post($post);
+  } elseif (is_object($post) && isset($post->ID)) {
+    // Already a post object, use as is
+    // No conversion needed
+  } else {
+    $post = null;
+  }
+  
+  if (!$post || !isset($post->ID)) {
+    return !empty($placeholders[$size]) ? $placeholders[$size] : '';
+  }
+  
+  // Get thumbnail URL
+  $thumb_url = get_the_post_thumbnail_url($post->ID, $size);
+  
+  // If no thumbnail, use placeholder
+  if (empty($thumb_url)) {
+    $thumb_url = !empty($placeholders[$size]) ? $placeholders[$size] : '';
+  }
+  
+  return $thumb_url;
+}
+
 function get_categories_by_matche( $match_id ,$just_parent = false) {
     $competitions = wp_get_post_terms( $match_id, 'competitions' );
 

@@ -6,7 +6,10 @@ define('TEMPLATE_DIRECTORY_URI_CDN', str_replace('//footdaily.com/wp-content','/
 global $footdaily_widgets,$categories_custom_fields,$seo_adaptation,$placeholders;
 
 $placeholders = [
-  'post-thumbnail' => '',  // TODO ISMAIL
+  'post-thumbnail' => '',
+  'thumbnail_460_260' => '', // cards home desktop
+  'thumbnail_720_420' => '', // single desktop
+  'thumbnail_380_210' => '', // single mobile & cards home mobile
 ];
 
 require_once PATH_TEMPLATE_CORE . '/core_functions.php';

@@ -10,8 +10,7 @@ if(!empty($articles)){
                 $article->permalink = get_permalink($article);
 
                 $image_size = 'post-thumbnail';
-                $image_url = get_the_post_thumbnail_url($article,$image_size);
-                $article->image_url = $image_url ? $image_url : $placeholders[$image_size];
+                $article->image_url = get_thumbnail_by_post($article, $image_size);
 
                 $cats = get_the_category($article->ID);
                 if(!empty($cats)){

@@ -17,8 +17,8 @@ if(empty($articles)){
         $article->permalink = get_permalink($article);
 
         $image_size = 'post-thumbnail';
-        $image_url = get_the_post_thumbnail_url($article,$image_size);
-        $article->image_url = $image_url ? $image_url : $placeholders[$image_size];
+        $image_url = get_thumbnail_by_post($article, $image_size);
+        $article->image_url = $image_url;
 
         $cats = get_the_category($article->ID);
         if(!empty($cats)){
@@ -33,8 +33,8 @@ if(empty($articles)){
                 </div>
                 <figure class="list-media">
                     <img
-                        src="<?= $image_url ?>"
-                        alt="<?= $article->post_title; ?>"
+                        src="<?= esc_url($image_url) ?>"
+                        alt="<?= esc_attr($article->post_title); ?>"
                         loading="lazy"
                         decoding="async">
                     <?php if(!empty( $article->category_link) && !empty( $article->category_name)){ ?>
