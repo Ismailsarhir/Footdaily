@@ -11,11 +11,11 @@ jQuery(document).ready(function ($) {
             condition: value => value === "",
             message: "Please enter a Title before saving or publishing this post."
         },
-        {
+  /*        {
             selector: '#excerpt',
             condition: value => value === "",
             message: "Please enter an Excerpt before saving or publishing this post."
-        },
+        },  */
         {
             selector: '#_keywords_meta',
             condition: value => value === "",
