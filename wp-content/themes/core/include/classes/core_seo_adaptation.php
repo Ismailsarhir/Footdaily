@@ -987,16 +987,44 @@ class Core_seo_adaptation
         $match_url = get_permalink($post->ID);
         $utc_date = !empty($match_data['utc_date']) ? $match_data['utc_date'] : '';
         
-        // Parse UTC date
+        // Parse UTC date - try multiple formats
         $start_date = '';
         $date_obj = null;
         if (!empty($utc_date)) {
+            // Try ISO 8601 format with Z timezone
             $date_obj = DateTime::createFromFormat('Y-m-d\TH:i:s\Z', $utc_date);
+            // Try ISO 8601 format with timezone offset
+            if (!$date_obj) {
+                $date_obj = DateTime::createFromFormat('Y-m-d\TH:i:sP', $utc_date);
+            }
+            // Try standard datetime format
             if (!$date_obj) {
                 $date_obj = DateTime::createFromFormat('Y-m-d H:i:s', $utc_date);
             }
+            // Try date only format
+            if (!$date_obj) {
+                $date_obj = DateTime::createFromFormat('Y-m-d', $utc_date);
+            }
+            // Try strtotime as last resort
+            if (!$date_obj) {
+                $timestamp = strtotime($utc_date);
+                if ($timestamp !== false) {
+                    $date_obj = new DateTime();
+                    $date_obj->setTimestamp($timestamp);
+                }
+            }
+            
             if ($date_obj) {
                 $start_date = $date_obj->format('c'); // ISO 8601 format
+            } elseif (!empty($utc_date)) {
+                // If all parsing fails but we have a date string, try one more time with DateTime constructor
+                try {
+                    $date_obj = new DateTime($utc_date);
+                    $start_date = $date_obj->format('c'); // ISO 8601 format
+                } catch (Exception $e) {
+                    // Last resort: use raw date (better than missing startDate)
+                    $start_date = $utc_date;
+                }
             }
         }
         
@@ -1026,8 +1054,12 @@ class Core_seo_adaptation
             'awayTeam' => $this->get_sportsteam_schema_item($away_team_id, $away_team),
         );
         
+        // startDate is REQUIRED for Events schema - always add it if we have date data
         if (!empty($start_date)) {
             $sportsevent['startDate'] = $start_date;
+        } elseif (!empty($utc_date)) {
+            // Fallback: use raw date string if parsing failed
+            $sportsevent['startDate'] = $utc_date;
         }
         
         // Add competition/league
