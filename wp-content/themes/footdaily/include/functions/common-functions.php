@@ -130,7 +130,7 @@ function get_metaches_by_filters($args = [],$just_matches = false) {
         'numberposts' => -1,
         'meta_key' => 'utc_date',
         'orderby'  => 'meta_value',
-        'order'    => 'DESC',
+        'order'    => 'ASC',
     );
     
     // Build tax_query if needed
@@ -408,7 +408,8 @@ function ly_get_parent_competitions() {
         $terms = get_terms([
             'taxonomy'   => 'competitions',
             'hide_empty' => false,
-            'parent'     => 0
+            'parent'     => 0,
+            'exclude'    => [3360, 3363]
         ]);
 
         if (is_wp_error($terms) || empty($terms)) {
