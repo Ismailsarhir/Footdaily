@@ -411,42 +411,56 @@ class football_api {
     }
 
     public function update_scorers_by_competition($data,$competition_id = 0){
-        if(empty($data['scorers'])){
+        if(empty($data['scorers']) || !is_array($data['scorers'])){
             return;
         }
 
-        $competition_id = $competition_id != 0 ? $competition_id : $this->get_competitions_by_old_id($data['competition']['id'],'fb_v4_matche_category_id') ;
+        if(empty($competition_id) && !empty($data['competition']['id'])){
+            $competition_id = $this->get_competitions_by_old_id($data['competition']['id'],'fb_v4_matche_category_id');
+        }
         if(empty($competition_id)){
             return;
         }
 
         $scorers = [];
         $key_top_assists = $key_top_goals = 0;
+        $max_goals = 0;
+        $max_assists = 0;
+        
         foreach($data['scorers'] as $key => $scorer){
             $player_goals = !empty($scorer['goals']) && $scorer['goals'] != 'null' ? (int)$scorer['goals'] : 0;
-            $player_goals_ = !empty($data['scorers'][$key_top_assists]['goals']) && $data['scorers'][$key_top_assists]['goals'] != 'null' ? (int)$data['scorers'][$key_top_assists]['goals'] : 0;
-            if($player_goals_ > $player_goals){
+            if($player_goals > $max_goals){
+                $max_goals = $player_goals;
                 $key_top_goals = $key;
             }
 
             $player_assists = !empty($scorer['assists']) && $scorer['assists'] != 'null' ? (int)$scorer['assists'] : 0;
-            $player_assists_ = !empty($data['scorers'][$key_top_assists]['assists']) && $data['scorers'][$key_top_assists]['assists'] != 'null' ? (int)$data['scorers'][$key_top_assists]['assists'] : 0;
-            if($player_assists_ > $player_assists){
+            if($player_assists > $max_assists){
+                $max_assists = $player_assists;
                 $key_top_assists = $key;
             }
         }
-        foreach(['assists' => $data['scorers'][$key_top_assists],'goals' => $data['scorers'][$key_top_goals]] as $key => $scorer){
-            $scorers[$key] = [
-                'player_name' => $scorer['player']['name'],
-                'player_dateofbirth' => $scorer['player']['dateOfBirth'],
-                'player_nationality' => $scorer['player']['nationality'],
-                'player_goals' => !empty($scorer['goals']) && $scorer['goals'] != 'null' ? $scorer['goals'] : 0,
-                'player_assists' => !empty($scorer['assists']) && $scorer['assists'] != 'null' ? $scorer['assists'] : 0,
-                'player_penalties' => !empty($scorer['penalties']) && $scorer['penalties'] != 'null' ? $scorer['penalties'] : 0,
-                'player_team_id' => $this->insert_or_get_team($scorer['team']),
-            ];
+        
+        // Only process if we have valid indices
+        if(isset($data['scorers'][$key_top_assists]) && isset($data['scorers'][$key_top_goals])){
+            foreach(['assists' => $data['scorers'][$key_top_assists],'goals' => $data['scorers'][$key_top_goals]] as $key => $scorer){
+                if(!empty($scorer['player']) && !empty($scorer['team'])){
+                    $scorers[$key] = [
+                        'player_name' => !empty($scorer['player']['name']) ? $scorer['player']['name'] : '',
+                        'player_dateofbirth' => !empty($scorer['player']['dateOfBirth']) ? $scorer['player']['dateOfBirth'] : '',
+                        'player_nationality' => !empty($scorer['player']['nationality']) ? $scorer['player']['nationality'] : '',
+                        'player_goals' => !empty($scorer['goals']) && $scorer['goals'] != 'null' ? (int)$scorer['goals'] : 0,
+                        'player_assists' => !empty($scorer['assists']) && $scorer['assists'] != 'null' ? (int)$scorer['assists'] : 0,
+                        'player_penalties' => !empty($scorer['penalties']) && $scorer['penalties'] != 'null' ? (int)$scorer['penalties'] : 0,
+                        'player_team_id' => $this->insert_or_get_team($scorer['team']),
+                    ];
+                }
+            }
         }
-        update_term_meta($competition_id,'scorers',$scorers);
+        
+        if(!empty($scorers)){
+            update_term_meta($competition_id,'scorers',$scorers);
+        }
     }
     
 
