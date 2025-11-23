@@ -989,6 +989,7 @@ class Core_seo_adaptation
         
         // Parse UTC date
         $start_date = '';
+        $date_obj = null;
         if (!empty($utc_date)) {
             $date_obj = DateTime::createFromFormat('Y-m-d\TH:i:s\Z', $utc_date);
             if (!$date_obj) {
@@ -1063,6 +1064,110 @@ class Core_seo_adaptation
         } elseif (in_array($match_status, array('TIMED', 'SCHEDULED'))) {
             $sportsevent['eventStatus'] = 'https://schema.org/EventScheduled';
         }
+        
+        // Add location (CRITICAL - Required for Events schema)
+        // Use home team's venue or create a generic venue
+        $venue_name = $home_team->name . ' Stadium';
+        $sportsevent['location'] = array(
+            '@type' => 'Place',
+            'name' => $venue_name,
+        );
+        
+        // Try to get venue data from home team meta if available
+        $venue_address = get_term_meta($home_team_id, 'venue_address', true);
+        $venue_city = get_term_meta($home_team_id, 'venue_city', true);
+        $venue_country = get_term_meta($home_team_id, 'venue_country', true);
+        
+        if (!empty($venue_address) || !empty($venue_city) || !empty($venue_country)) {
+            $address_parts = array();
+            if (!empty($venue_address)) {
+                $address_parts[] = $venue_address;
+            }
+            if (!empty($venue_city)) {
+                $address_parts[] = $venue_city;
+            }
+            if (!empty($venue_country)) {
+                $address_parts[] = $venue_country;
+            }
+            
+            $sportsevent['location']['address'] = array(
+                '@type' => 'PostalAddress',
+                'streetAddress' => !empty($venue_address) ? $venue_address : '',
+                'addressLocality' => !empty($venue_city) ? $venue_city : '',
+                'addressCountry' => !empty($venue_country) ? $venue_country : '',
+            );
+        }
+        
+        // Add endDate (non-critical but recommended)
+        if (!empty($start_date) && !empty($date_obj)) {
+            // Football matches typically last ~2 hours (90 minutes + extra time + breaks)
+            $end_date_obj = clone $date_obj;
+            $end_date_obj->modify('+2 hours');
+            $sportsevent['endDate'] = $end_date_obj->format('c');
+        }
+        
+        // Add description (non-critical but recommended)
+        $description = '';
+        if (!empty($post->post_excerpt)) {
+            $description = wp_strip_all_tags($post->post_excerpt);
+        } elseif (!empty($post->post_content)) {
+            $description = wp_trim_words(wp_strip_all_tags($post->post_content), 30);
+        } else {
+            // Generate description from match data
+            $home_team_name = $home_team->name;
+            $away_team_name = $away_team->name;
+            $league_name = !empty($match_data['league']) ? $match_data['league'] : 'Football';
+            $description = sprintf('%s vs %s - %s match', $home_team_name, $away_team_name, $league_name);
+        }
+        if (!empty($description)) {
+            $sportsevent['description'] = $description;
+        }
+        
+        // Add image (non-critical but recommended)
+        $image_url = '';
+        // Try featured image first
+        if (has_post_thumbnail($post->ID)) {
+            $image_id = get_post_thumbnail_id($post->ID);
+            $image_url = wp_get_attachment_image_url($image_id, 'full');
+        }
+        // Fallback to home team logo
+        if (empty($image_url) && !empty($match_data['home_logo'])) {
+            $image_url = $match_data['home_logo'];
+        }
+        // Fallback to away team logo
+        if (empty($image_url) && !empty($match_data['away_logo'])) {
+            $image_url = $match_data['away_logo'];
+        }
+        if (!empty($image_url)) {
+            $sportsevent['image'] = array(
+                '@type' => 'ImageObject',
+                'url' => $image_url,
+            );
+        }
+        
+        // Add performer (non-critical but recommended)
+        // Teams can be performers in the context of a sports event
+        $sportsevent['performer'] = array(
+            array(
+                '@type' => 'SportsTeam',
+                'name' => $home_team->name,
+            ),
+            array(
+                '@type' => 'SportsTeam',
+                'name' => $away_team->name,
+            ),
+        );
+        
+        // Add offers (non-critical but recommended)
+        // For a football match, we can offer free viewing (online coverage)
+        $sportsevent['offers'] = array(
+            '@type' => 'Offer',
+            'url' => $match_url,
+            'price' => '0',
+            'priceCurrency' => 'USD',
+            'availability' => 'https://schema.org/InStock',
+            'validFrom' => !empty($start_date) ? $start_date : date('c'),
+        );
         
         return $sportsevent;
     }
